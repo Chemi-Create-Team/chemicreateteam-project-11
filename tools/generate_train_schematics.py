@@ -22,11 +22,17 @@ def put(blocks, pos, state):
     blocks[pos] = state
 
 
-def door(blocks, x, z, outward):
-    # A Create door's model occupies the outside of the side cell when its facing points inward.
+def door(blocks, x, z, outward, hinge_side=None):
+    # A door's model occupies the outside of the side cell when its facing points inward.
     inward = {"north": "south", "south": "north", "east": "west", "west": "east"}[outward]
     for y, half in ((2, "lower"), (3, "upper")):
-        put(blocks, (x, y, z), create("train_door", half=half, facing=inward))
+        if hinge_side is None:
+            put(blocks, (x, y, z), create("train_door", half=half, facing=inward))
+        else:
+            # The hinge is on the player's right when walking in through the door: that is the clockwise neighbour.
+            clockwise = {"north": "east", "east": "south", "south": "west", "west": "north"}[inward]
+            hinge = "right" if clockwise == hinge_side else "left"
+            put(blocks, (x, y, z), ("platform_doors:swing_door", (("facing", inward), ("half", half), ("hinge", hinge))))
 
 
 def deck(length, bogeys):
@@ -96,7 +102,8 @@ def coach():
                 for y in (2, 3, 4):
                     put(blocks, (x, y, z), part("yw22c_end", direction))
             elif z in (1, 22):
-                door(blocks, x, z, outward)
+                # Hinged towards the nearer end of the car so the opened leaf rests against the vestibule wall.
+                door(blocks, x, z, outward, "north" if z == 1 else "south")
                 put(blocks, (x, 4, z), part("yw22c_window_panel", outward))
             else:
                 put(blocks, (x, 4, z), part("yw22c_window_panel", outward))
@@ -107,8 +114,8 @@ def coach():
                 put(blocks, (x, 3, z), part(upper, outward))
         crown = "yw22c_vented_roof" if z in (4, 8, 12, 16, 20) else "yw22c_roof"
         put(blocks, (1, 5, z), part(crown, "north"))
-    door(blocks, 1, 0, "north")
-    door(blocks, 1, length - 1, "south")
+    door(blocks, 1, 0, "north", "west")
+    door(blocks, 1, length - 1, "south", "west")
     put(blocks, (1, 4, 0), part("yw22c_window_panel", "north"))
     put(blocks, (1, 4, length - 1), part("yw22c_window_panel", "south"))
     # Six open bays: two stacks of three bunks per bay, with a continuous aisle at x=2.

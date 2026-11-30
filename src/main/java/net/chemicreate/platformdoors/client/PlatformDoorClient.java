@@ -21,6 +21,8 @@ public final class PlatformDoorClient {
         if (System.getProperty("platform_doors.shot") != null) DevShot.register();
         bus.addListener(EntityRenderersEvent.RegisterRenderers.class,
             event -> event.registerBlockEntityRenderer(PlatformDoors.UNIT_ENTITY.get(), PlatformDoorRenderer::new));
+        bus.addListener(EntityRenderersEvent.RegisterRenderers.class,
+            event -> event.registerBlockEntityRenderer(PlatformDoors.SWING_DOOR_ENTITY.get(), SwingDoorRenderer::new));
         bus.addListener(ModelEvent.RegisterAdditional.class, event -> {
             for (var part : PlatformDoorRenderer.Part.values()) event.register(part.model);
         });

@@ -137,7 +137,7 @@ class Trains:
             def world(box):
                 return [[p[0]+16*x,p[1]+16*(y+1),p[2]+16*z] for p in box]
             body.extend(world(box) for box in visuals)
-            if block_id.startswith('platform_doors:'):
+            if block_id.split(':')[1] in self.shapes:
                 for s in self.shapes[block_id.split(':')[1]]:
                     collision.append(world(bounds(rotate(p,'y',-yaw,(8,8,8)) for p in corners(s[:3],s[3:]))))
             else:

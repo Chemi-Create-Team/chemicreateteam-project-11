@@ -46,5 +46,6 @@
   "block.platform_doors.yw22c_washstand": "YW22C形 洗面台",
   "platform_doors.bogey.df4_three_axle": "東風4B形 三軸台車",
   "block.platform_doors.df4_cooling_intake": "東風4B形 冷却空気取入口",
-  "block.platform_doors.yw22c_window_panel": "YW22C形 窓間側板"
+  "block.platform_doors.yw22c_window_panel": "YW22C形 窓間側板",
+  "block.platform_doors.swing_door": "客車用開き戸"
 }

@@ -38,6 +38,7 @@
     "platform_doors:yw22c_upper_berth",
     "platform_doors:yw22c_washstand",
     "platform_doors:df4_cooling_intake",
-    "platform_doors:yw22c_window_panel"
+    "platform_doors:yw22c_window_panel",
+    "platform_doors:swing_door"
   ]
 }

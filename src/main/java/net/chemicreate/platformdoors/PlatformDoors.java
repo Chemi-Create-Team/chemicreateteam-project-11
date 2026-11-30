@@ -4,6 +4,15 @@ import java.util.List;
 import net.chemicreate.platformdoors.block.PlatformDoorBlock;
 import net.chemicreate.platformdoors.block.PlatformDoorBlock.Kind;
 import net.chemicreate.platformdoors.block.PlatformDoorBlockEntity;
+import com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour;
+import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
+import com.simibubi.create.content.contraptions.behaviour.DoorMovingInteraction;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorMovementBehaviour;
+import net.chemicreate.platformdoors.door.SwingDoorBlock;
+import net.chemicreate.platformdoors.door.SwingDoorBlockEntity;
+import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.chemicreate.platformdoors.stock.StockParts;
 import net.chemicreate.platformdoors.stock.Df4Bogeys;
 import net.minecraft.core.BlockPos;
@@ -42,9 +51,22 @@ public final class PlatformDoors {
         ENTITIES.register("platform_door", () -> BlockEntityType.Builder.of(PlatformDoors::newUnit,
             UNITS.stream().map(DeferredBlock::get).toArray(PlatformDoorBlock[]::new)).build(null));
 
+    public static final DeferredBlock<SwingDoorBlock> SWING_DOOR = BLOCKS.register("swing_door", () -> new SwingDoorBlock(
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3f, 6f).sound(SoundType.NETHERITE_BLOCK)
+            .noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final DeferredItem<Item> SWING_DOOR_ITEM = ITEMS.register("swing_door",
+        () -> new DoubleHighBlockItem(SWING_DOOR.get(), new Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SwingDoorBlockEntity>> SWING_DOOR_ENTITY =
+        ENTITIES.register("swing_door", () -> BlockEntityType.Builder.of((pos, state) -> new SwingDoorBlockEntity(PlatformDoors.SWING_DOOR_ENTITY.get(), pos, state), SWING_DOOR.get()).build(null));
+
     public PlatformDoors(IEventBus bus) {
-        StockParts.register(BLOCKS, ITEMS, bus);
-        bus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(Df4Bogeys::register));
+        StockParts.register(BLOCKS, ITEMS, bus, SWING_DOOR_ITEM);
+        bus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(() -> {
+            Df4Bogeys.register();
+            // Same station auto-open, contraption animation tick and right-click handling as Create's train door.
+            MovementBehaviour.REGISTRY.register(SWING_DOOR.get(), new SlidingDoorMovementBehaviour());
+            MovingInteractionBehaviour.REGISTRY.register(SWING_DOOR.get(), new DoorMovingInteraction());
+        }));
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);

@@ -91,9 +91,10 @@ public final class RollingStockGameTests {
         var coach = train.carriages.getLast().anyAvailableEntity();
         h.assertTrue(cab != null && coach != null, "Assembly spawned both Create carriage entities");
         var doorBlocks = coach.getContraption().getBlocks().values().stream()
-            .filter(b -> AllBlocks.TRAIN_DOOR.has(b.state())).toList();
-        h.assertTrue(doorBlocks.size() == 12 && coach.getContraption().getSeats().size() == 3,
-            "Assembled coach has four side doors, two gangway doors, and three passenger seats");
+            .filter(b -> b.state().is(PlatformDoors.SWING_DOOR.get())).toList();
+        h.assertTrue(doorBlocks.size() == 12 && coach.getContraption().getBlocks().values().stream()
+                .noneMatch(b -> AllBlocks.TRAIN_DOOR.has(b.state())) && coach.getContraption().getSeats().size() == 3,
+            "Assembled coach has four side swing doors, two gangway swing doors, and three passenger seats");
         var seat = coach.getContraption().getSeats().getFirst();
         var passenger = h.makeMockPlayer(GameType.SURVIVAL);
         passenger.setPos(coach.toGlobalVector(Vec3.atCenterOf(seat), 1));

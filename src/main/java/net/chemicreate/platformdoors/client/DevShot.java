@@ -1,6 +1,8 @@
 package net.chemicreate.platformdoors.client;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.decoration.slidingDoor.DoorControl;
+import com.simibubi.create.content.decoration.slidingDoor.DoorControlBehaviour;
 import com.simibubi.create.content.schematics.SchematicProcessor;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
 import com.simibubi.create.content.trains.track.TrackBlock;
@@ -74,7 +76,27 @@ final class DevShot {
             case 770 -> shot(mc, "df4b-desk.png");
             case 780 -> cam(server, 2.5, -56.9, 56, 0, 3);
             case 840 -> shot(mc, "yw22c-berths.png");
-            case 850 -> mc.stop();
+            case 850 -> { server.execute(() -> doorSetup(server)); cam(server, 10.5, -60.7, 37.0, 0, 0); }
+            case 890 -> shot(mc, "door_front.png");
+            case 895 -> cam(server, 12.2, -60.6, 37.6, 30, 0);
+            case 935 -> shot(mc, "door_closed.png");
+            case 936 -> server.execute(() -> toggleDoor(server));
+            case 938 -> shot(mc, "door_swing1.png");
+            case 940 -> shot(mc, "door_swing2.png");
+            case 942 -> shot(mc, "door_swing3.png");
+            case 975 -> shot(mc, "door_open.png");
+            case 976 -> cam(server, 8.8, -60.6, 42.9, -140, 0);
+            case 1000 -> shot(mc, "door_open_back.png");
+            case 1005 -> cam(server, -4.4, -56.3, 46.5, -90, 4);
+            case 1060 -> shot(mc, "train_door_closed.png");
+            case 1061 -> server.execute(() -> stationDoors(server, DoorControl.ALL));
+            case 1068 -> shot(mc, "train_door_swing1.png");
+            case 1071 -> shot(mc, "train_door_swing2.png");
+            case 1074 -> shot(mc, "train_door_swing3.png");
+            case 1100 -> shot(mc, "train_door_open.png");
+            case 1105 -> cam(server, -5.6, -56.3, 41.2, -58, 6);
+            case 1165 -> shot(mc, "train_doors_side.png");
+            case 1175 -> mc.stop();
             default -> { }
         }
     }
@@ -117,6 +139,27 @@ final class DevShot {
         station.edgePoint.read(binding, level.registryAccess(), false);
     }
 
+    private static final BlockPos DOOR = new BlockPos(10, -60, 40);
+
+    private static void doorSetup(net.minecraft.server.MinecraftServer server) {
+        var level = server.overworld();
+        var door = PlatformDoors.SWING_DOOR.get().defaultBlockState()
+            .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH);
+        level.setBlockAndUpdate(DOOR, door);
+        level.setBlockAndUpdate(DOOR.above(), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+            net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+    }
+
+    private static void toggleDoor(net.minecraft.server.MinecraftServer server) {
+        var level = server.overworld();
+        PlatformDoors.SWING_DOOR.get().setOpen(null, level, level.getBlockState(DOOR), DOOR, true);
+    }
+
+    private static void stationDoors(net.minecraft.server.MinecraftServer server, DoorControl mode) {
+        var station = (StationBlockEntity) server.overworld().getBlockEntity(BASE.offset(1, -1, 2).east(3));
+        station.getBehaviour(DoorControlBehaviour.TYPE).set(mode);
+    }
+
     private static void assemble(net.minecraft.server.MinecraftServer server) {
         var level = server.overworld();
         var station = (StationBlockEntity) level.getBlockEntity(BASE.offset(1, -1, 2).east(3));
@@ -127,6 +170,7 @@ final class DevShot {
             .setIgnoreEntities(false), level.random, 2);
         station.assemble(UUID.randomUUID());
         station.exitAssemblyMode();
+        stationDoors(server, DoorControl.NONE); // doors stay shut until the shot sequence releases them
     }
 
     private DevShot() { }
