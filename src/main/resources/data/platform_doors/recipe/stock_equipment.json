@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "platform_doors:stock_deck"
+  },
+  "result": {
+    "id": "platform_doors:stock_equipment",
+    "count": 1
+  }
+}

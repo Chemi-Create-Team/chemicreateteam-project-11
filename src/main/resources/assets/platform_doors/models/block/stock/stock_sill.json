@@ -1,0 +1,140 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "floor": "platform_doors:block/stock/stock_floor",
+    "beam": "platform_doors:block/stock/stock_beam",
+    "cabinet": "platform_doors:block/stock/stock_cabinet",
+    "strap": "platform_doors:block/stock/stock_strap",
+    "particle": "#beam"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        12,
+        -2
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#floor"
+        },
+        "down": {
+          "texture": "#beam"
+        },
+        "north": {
+          "texture": "#beam"
+        },
+        "south": {
+          "texture": "#beam"
+        },
+        "east": {
+          "texture": "#beam"
+        },
+        "west": {
+          "texture": "#beam"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        3,
+        -1.5
+      ],
+      "to": [
+        16,
+        5,
+        3
+      ],
+      "faces": {
+        "up": {
+          "texture": "#beam"
+        },
+        "down": {
+          "texture": "#beam"
+        },
+        "north": {
+          "texture": "#beam"
+        },
+        "south": {
+          "texture": "#beam"
+        },
+        "east": {
+          "texture": "#beam"
+        },
+        "west": {
+          "texture": "#beam"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        -1.5
+      ],
+      "to": [
+        16,
+        12,
+        1
+      ],
+      "faces": {
+        "up": {
+          "texture": "#beam"
+        },
+        "down": {
+          "texture": "#beam"
+        },
+        "north": {
+          "texture": "#beam"
+        },
+        "south": {
+          "texture": "#beam"
+        },
+        "east": {
+          "texture": "#beam"
+        },
+        "west": {
+          "texture": "#beam"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        10.5,
+        1
+      ],
+      "to": [
+        16,
+        12,
+        4
+      ],
+      "faces": {
+        "up": {
+          "texture": "#beam"
+        },
+        "down": {
+          "texture": "#beam"
+        },
+        "north": {
+          "texture": "#beam"
+        },
+        "south": {
+          "texture": "#beam"
+        },
+        "east": {
+          "texture": "#beam"
+        },
+        "west": {
+          "texture": "#beam"
+        }
+      }
+    }
+  ]
+}

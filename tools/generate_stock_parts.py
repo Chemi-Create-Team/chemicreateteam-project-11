@@ -1,0 +1,145 @@
+"""Generate the registries' collision profiles and matching Minecraft resources. No third-party packages."""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1] / "src/main/resources"
+ASSETS = ROOT / "assets/platform_doors"
+DATA = ROOT / "data/platform_doors"
+ID = "platform_doors:"
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+def walls(depth):
+    return [[0, 0, -2, 16, 16, depth]]
+
+# Low-complexity north-facing selection/collision volumes. Opposite side panels rotate
+# into the opposite edge cell, leaving the aisle and the actual doorways clear.
+shapes = {
+    "deck": [[0, 12, 0, 16, 16, 16], [3, 3, 0, 13, 12, 16]],
+    "sill": [[0, 12, -2, 16, 16, 16], [0, 3, -2, 16, 12, 2]],
+    "equipment": [[1, 3, 1, 15, 14, 15], [4, 14, 3, 12, 16, 13]],
+    "tank": [[0, 3, 3, 16, 13, 13], [2, 5, 1, 14, 11, 15], [3, 13, 4, 13, 16, 12]],
+    "wall": walls(2),
+    "right_cheek": walls(2) + [[14.5, 0, -2, 18, 16, 16]],
+    "windscreen": [[0, 0, -.5, 16, 8, 2.5], [0, 8, 2, 16, 16, 5]],
+    "corner_glass": [[-1, 0, -1, 16, 8, 2.5], [0, 8, 2, 16, 16, 5], [-1, 0, 0, 1.5, 16, 16]],
+    "end": [[-2, 0, -2, 1.5, 16, 16], [-2, 0, -2, 16, 16, 1.5]],
+    "aisle": walls(2) + [[1, 0, 2, 15, 3, 5]],
+    "roof": [[0, 0, 0, 16, 9.5, 16]],
+    "eave": [[0, 0, -2, 16, 3, 16], [0, 3, 2, 16, 6, 16], [0, 6, 8, 16, 8.5, 16]],
+    "lower_berth": [[2, 1.2, -13, 14, 4.15, 16], [2, 12.8, -13, 14, 15.75, 16], [2.2, 0, 15.2, 6.45, 16, 15.8]],
+    "upper_berth": [[2, 9, -13, 14, 11.95, 16], [2.2, 0, 15.2, 6.45, 12, 15.8]],
+    "washstand": [[.5, 0, .5, 15.5, 10.6, 11], [8, 10.6, 1.3, 8.8, 13.7, 4.5]],
+    "pilot": [[-14, 1, -.35, 30, 10.5, 2.65], [-14, 10.5, 1, 30, 15.5, 7],
+              [-13.4, 15.5, -.45, 29.4, 18.8, 3.5], [-14.6, 18.8, -.45, 30.6, 23.5, 3.5],
+              [-16, 23.5, -.45, 32, 28.1, 3.5], [3.5, 8.9, -6, 12, 15, 4]],
+    "motor": [[2, 0, 0, 14, 13, 16], [1, 5, 0, 15, 11, 16]],
+    "generator": [[2, 0, 0, 14, 13, 16]],
+    "desk": walls(2) + [[-2, 0, -2, 1.5, 16, 16], [1.2, 0, 1.4, 15.3, 9.1, 12.4], [2, 9, 2, 14, 13, 7]],
+}
+# ID, English, Japanese, collision profile. Model IDs match the block IDs.
+parts = [
+    ("stock_deck","Carriage Deck","車両用床板","deck"),
+    ("stock_sill","Carriage Side Sill","車両用側梁付き床板","sill"),
+    ("stock_equipment","Underframe Equipment Cabinet","床下機器箱","equipment"),
+    ("stock_tank","Underframe Tank","床下タンク","tank"),
+    ("df4_side","DF4B Side Panel","東風4B形 側板","wall"),
+    ("df4_grille","DF4B Ventilation Grille","東風4B形 通風ルーバー","wall"),
+    ("df4_cooling_intake","DF4B Cooling Air Intake","東風4B形 冷却空気取入口","wall"),
+    ("df4_cab_window","DF4B Cab Side Window","東風4B形 運転室側窓","wall"),
+    ("df4_nose","DF4B Numbered Nose","東風4B形 前面標識板","wall"),
+    ("df4_marker_panel","DF4B Marker Light Panel","東風4B形 標識灯パネル","right_cheek"),
+    ("df4_windscreen","DF4B Cab Windscreen","東風4B形 前面窓","corner_glass"),
+    ("df4_windscreen_center","DF4B Center Windscreen","東風4B形 中央前面窓","windscreen"),
+    ("df4_roof_edge","DF4B Roof Shoulder","東風4B形 屋根肩部","eave"),
+    ("df4_roof","DF4B Roof Crown","東風4B形 屋根中央部","roof"),
+    ("df4_headlamp","DF4B Headlight","東風4B形 前照灯","roof"),
+    ("df4_radiator_roof","DF4B Radiator Fan Roof","東風4B形 冷却ファン付き屋根","roof"),
+    ("df4_pilot","DF4B Pilot and Coupler","東風4B形 排障器・連結器","pilot"),
+    ("df4_diesel","DF4B Diesel Engine Section","東風4B形 ディーゼル機関","motor"),
+    ("df4_generator","DF4B Main Generator","東風4B形 主発電機","generator"),
+    ("df4_desk","DF4B Driver’s Instrument Desk","東風4B形 運転台計器盤","desk"),
+    ("yw22c_side","YW22C Coach Side","YW22C形 客車側板","wall"),
+    ("yw22c_marked_side","YW22C Lettered Coach Side","YW22C形 表記入り側板","wall"),
+    ("yw22c_window","YW22C Compartment Window","YW22C形 寝台室窓","wall"),
+    ("yw22c_aisle_window","YW22C Corridor Window","YW22C形 通路側窓","aisle"),
+    ("yw22c_window_panel","YW22C Window Pillar Panel","YW22C形 窓間側板","wall"),
+    ("yw22c_end","YW22C Vestibule Corner","YW22C形 デッキ妻角","end"),
+    ("yw22c_eave","YW22C Curved Roof Shoulder","YW22C形 丸屋根肩部","eave"),
+    ("yw22c_roof","YW22C Roof Crown","YW22C形 丸屋根中央部","roof"),
+    ("yw22c_vented_roof","YW22C Roof Vent","YW22C形 通風器付き屋根","roof"),
+    ("yw22c_lower_berth","YW22C Lower and Middle Berths","YW22C形 下段・中段寝台","lower_berth"),
+    ("yw22c_upper_berth","YW22C Upper Berth","YW22C形 上段寝台","upper_berth"),
+    ("yw22c_washstand","YW22C Washstand","YW22C形 洗面台","washstand"),
+]
+def ingredient(item):
+    return {"tag":item[1:]} if item.startswith("#") else {"item":item}
+
+plate = "create:iron_sheet"
+alloy = "create:andesite_alloy"
+deck = ID+"stock_deck"
+df_side, yw_side = ID+"df4_side", ID+"yw22c_side"
+glass = "minecraft:glass_pane"
+# Most profiles are cut from a matching panel. Windows, bedding and machinery use their own materials.
+craft = {
+    "stock_deck": ([plate,plate,alloy], 6),
+    "df4_side": ([deck,"minecraft:green_dye","minecraft:lime_dye"], 3),
+    "yw22c_side": ([deck,"minecraft:green_dye","minecraft:yellow_dye"], 3),
+    "df4_cab_window": ([df_side, glass], 2),
+    "df4_headlamp": ([df_side, glass, "minecraft:glowstone_dust"], 1),
+    "df4_marker_panel": ([df_side,"minecraft:redstone_torch"], 2),
+    "df4_radiator_roof": ([df_side, "create:propeller"], 1),
+    "df4_diesel": ([deck, "minecraft:piston", "create:shaft"], 2),
+    "df4_generator": ([deck, "create:shaft", "minecraft:copper_ingot"], 1),
+    "df4_desk": ([df_side, "minecraft:lever", "minecraft:compass"], 1),
+    "yw22c_window": ([yw_side, glass], 2),
+    "yw22c_lower_berth": ([plate, "#minecraft:planks", "#minecraft:wool", "minecraft:ladder"], 1),
+    "yw22c_upper_berth": ([plate, "#minecraft:wool", "minecraft:ladder"], 1),
+    "yw22c_washstand": (["minecraft:bucket", plate, "#minecraft:planks"], 1),
+}
+def recipe_for(name):
+    result = {"id":ID+name,"count":1}
+    if name in craft:
+        ingredients, result["count"] = craft[name]
+        return {"type":"minecraft:crafting_shapeless","category":"building","ingredients":list(map(ingredient,ingredients)),"result":result}, ingredients[0]
+    source = df_side if name.startswith("df4_") else yw_side if name.startswith("yw22c_") else deck
+    if name.startswith("df4_windscreen"): source = ID+"df4_cab_window"
+    if name=="yw22c_aisle_window": source = ID+"yw22c_window"
+    return {"type":"minecraft:stonecutting","ingredient":ingredient(source),"result":result}, source
+
+def generate():
+    write(ROOT/"platform_doors/stock_shapes.json", {key:shapes[shape] for key, en, ja, shape in parts})
+    for key, en, ja, shape in parts:
+        model = ID+"block/stock/"+key
+        write(ASSETS/f"blockstates/{key}.json", {"variants":{
+            "facing="+face:{"model":model,**({"y":angle} if angle else {})}
+            for angle,face in zip((0,90,180,270),("north","east","south","west"))}})
+        # The material profile itself is the inventory icon. Give tall/wide pieces a little more room.
+        item = {"parent":model}
+        if key=="df4_pilot": item["display"]={"gui":{"rotation":[30,225,0],"translation":[0,1,0],"scale":[.32,.32,.32]}}
+        write(ASSETS/f"models/item/{key}.json",item)
+        recipe, unlock = recipe_for(key)
+        write(DATA/f"recipe/{key}.json",recipe)
+        write(DATA/f"advancement/recipes/building_blocks/{key}.json", {
+            "parent":"minecraft:recipes/root","criteria":{
+                "has_material":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":unlock}]}},
+                "has_the_recipe":{"trigger":"minecraft:recipe_unlocked","conditions":{"recipe":ID+key}}},
+            "requirements":[["has_material","has_the_recipe"]],"rewards":{"recipes":[ID+key]}})
+        write(DATA/f"loot_table/blocks/{key}.json",{"type":"minecraft:block","pools":[{"rolls":1,
+            "entries":[{"type":"minecraft:item","name":ID+key}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]})
+    for lang, i, tab in (("ja_jp",2,"中国鉄道の車両部品"),("en_us",1,"Chinese Rolling Stock")):
+        path=ASSETS/f"lang/{lang}.json"
+        s=json.loads(path.read_text())
+        s["itemGroup.platform_doors.rolling_stock"]=tab
+        s["platform_doors.bogey.df4_three_axle"]="東風4B形 三軸台車" if lang=="ja_jp" else "DF4B Three-Axle Bogey"
+        s.update({"block.platform_doors."+p[0]:p[i] for p in parts})
+        write(path,s)
+    path=ROOT/"data/minecraft/tags/block/mineable/pickaxe.json"
+    tag=json.loads(path.read_text())
+    tag["values"]=list(dict.fromkeys([*tag["values"],*(ID+p[0] for p in parts)]))
+    write(path,tag)
+
+if __name__=="__main__":
+    generate()

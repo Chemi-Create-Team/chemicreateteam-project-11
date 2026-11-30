@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "platform_doors:df4_side"
+    },
+    {
+      "item": "create:propeller"
+    }
+  ],
+  "result": {
+    "id": "platform_doors:df4_radiator_roof",
+    "count": 1
+  }
+}

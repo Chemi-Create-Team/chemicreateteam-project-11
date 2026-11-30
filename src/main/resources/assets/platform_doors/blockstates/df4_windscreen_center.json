@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "platform_doors:block/stock/df4_windscreen_center"
+    },
+    "facing=east": {
+      "model": "platform_doors:block/stock/df4_windscreen_center",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "platform_doors:block/stock/df4_windscreen_center",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "platform_doors:block/stock/df4_windscreen_center",
+      "y": 270
+    }
+  }
+}

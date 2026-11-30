@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "platform_doors:stock_deck"
+    },
+    {
+      "item": "minecraft:piston"
+    },
+    {
+      "item": "create:shaft"
+    }
+  ],
+  "result": {
+    "id": "platform_doors:df4_diesel",
+    "count": 2
+  }
+}

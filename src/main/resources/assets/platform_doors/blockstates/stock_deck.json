@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "platform_doors:block/stock/stock_deck"
+    },
+    "facing=east": {
+      "model": "platform_doors:block/stock/stock_deck",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "platform_doors:block/stock/stock_deck",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "platform_doors:block/stock/stock_deck",
+      "y": 270
+    }
+  }
+}

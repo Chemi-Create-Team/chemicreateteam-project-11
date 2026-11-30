@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "platform_doors:yw22c_window"
+  },
+  "result": {
+    "id": "platform_doors:yw22c_aisle_window",
+    "count": 1
+  }
+}

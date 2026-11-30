@@ -4,6 +4,8 @@ import java.util.List;
 import net.chemicreate.platformdoors.block.PlatformDoorBlock;
 import net.chemicreate.platformdoors.block.PlatformDoorBlock.Kind;
 import net.chemicreate.platformdoors.block.PlatformDoorBlockEntity;
+import net.chemicreate.platformdoors.stock.StockParts;
+import net.chemicreate.platformdoors.stock.Df4Bogeys;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -15,6 +17,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -40,6 +43,8 @@ public final class PlatformDoors {
             UNITS.stream().map(DeferredBlock::get).toArray(PlatformDoorBlock[]::new)).build(null));
 
     public PlatformDoors(IEventBus bus) {
+        StockParts.register(BLOCKS, ITEMS, bus);
+        bus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(Df4Bogeys::register));
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);

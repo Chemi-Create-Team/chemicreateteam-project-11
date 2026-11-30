@@ -2,6 +2,7 @@ build/
 bin/
 out/
 .gradle/
+__pycache__/
 .gradletasknamecache
 *.class
 *.jar

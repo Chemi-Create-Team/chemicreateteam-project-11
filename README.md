@@ -1,8 +1,16 @@
 # Create: Platform Doors
 
-Create の駅に設置する可動式ホーム柵です。腰高型とフルハイト型があり、どちらも「戸袋」「可動扉」「固定柵」の3種類を使います。Minecraft **1.21.1**、NeoForge **21.1.219**、Create **6.0.10**、Java **21** で開発・検証しています。サーバーと参加するクライアントの両方に Create とこのアドオンを導入してください。
+Create の駅に設置する可動式ホーム柵と、ブロックから組み立てて運転できる中国の鉄道車両を追加します。Minecraft **1.21.1**、NeoForge **21.1.219**、Create **6.0.10**、Java **21** で開発・検証しています。サーバーと参加するクライアントの両方に Create とこのアドオンを導入してください。
 
-[配布JAR 1.0.0](dist/create-platform-doors-1.0.0.jar?raw=true)
+[配布JAR 1.1.0](dist/create-platform-doors-1.1.0.jar?raw=true) ・ [車両設計図3枚のZIP](dist/df4b-yw22c-schematics.zip?raw=true)
+
+## 東風4B形とYW22C形硬臥車
+
+東風4B形ディーゼル機関車と三段寝台を備えたYW22C形客車を、32種類の車両部品とCreateの台車・座席・列車ドアで組めます。どちらも車幅は52px、屋根の高さは直線レール面から約84pxです。付属の2両編成なら、設計図を線路に合わせて駅で組み立て、運転席から走らせられます。[車両と内装を見る](docs/rolling-stock.md) ・ [設計図の置き方と手組み手順](docs/schematics/README.md)
+
+![東風4B形の運転室側から見た2両編成](docs/images/df4b-exterior.jpg)
+
+## ホーム柵
 
 | 閉扉 | 開扉 |
 | --- | --- |

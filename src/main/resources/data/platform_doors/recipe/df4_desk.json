@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "platform_doors:df4_side"
+    },
+    {
+      "item": "minecraft:lever"
+    },
+    {
+      "item": "minecraft:compass"
+    }
+  ],
+  "result": {
+    "id": "platform_doors:df4_desk",
+    "count": 1
+  }
+}

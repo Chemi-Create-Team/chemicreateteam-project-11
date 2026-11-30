@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "create:iron_sheet"
+    },
+    {
+      "tag": "minecraft:wool"
+    },
+    {
+      "item": "minecraft:ladder"
+    }
+  ],
+  "result": {
+    "id": "platform_doors:yw22c_upper_berth",
+    "count": 1
+  }
+}

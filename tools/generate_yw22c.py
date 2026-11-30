@@ -1,0 +1,209 @@
+"""Build the YW22C modules. North is the exterior of a wall or the pillow end of a bunk."""
+from pathlib import Path
+import json
+import random
+import struct
+import zlib
+
+ASSETS = Path(__file__).resolve().parents[1] / "src/main/resources/assets/platform_doors"
+MODELS = ASSETS / "models/block/stock"
+TEXTURES = ASSETS / "textures/block/stock"
+FACES = ("north", "south", "west", "east", "up", "down")
+PALETTE = {
+    "paint": (32, 81, 56), "lining": (202, 196, 169), "steel": (130, 139, 141),
+    "silver": (175, 183, 179), "gasket": (41, 51, 48), "band": (232, 216, 153),
+    "wood": (134, 94, 63), "sheet": (214, 214, 186), "quilt": (83, 123, 112),
+    "pillow": (221, 214, 194), "ceramic": (191, 194, 180), "water": (107, 152, 149),
+}
+
+def chunk(kind, payload):
+    return (struct.pack(">I", len(payload)) + kind + payload
+            + struct.pack(">I", zlib.crc32(kind + payload) & 0xffffffff))
+
+def save_texture(name, pixels):
+    def scan(row):
+        return b"\x00" + bytes(component for color in row for component in color)
+    image = b"\x89PNG\r\n\x1a\n"
+    image += chunk(b"IHDR", struct.pack(">IIBBBBB", 16, 16, 8, 6, 0, 0, 0))
+    image += chunk(b"IDAT", zlib.compress(b"".join(map(scan, pixels)), 9)) + chunk(b"IEND", b"")
+    (TEXTURES / ("yw_" + name + ".png")).write_bytes(image)
+
+def textures():
+    for name, base in PALETTE.items():
+        rng = random.Random("YW22C-" + name)
+        rows = []
+        for y in range(16):
+            row = []
+            for x in range(16):
+                shade = rng.randrange(-3, 4)
+                if name in ("steel", "silver"):
+                    shade += (0, 2, -1, 2, 0, -2, 1, -1)[y % 8]
+                if name == "wood":
+                    shade += (1, -3, 2, -1, 1, 0)[(y + int(x > 9 and y == 6)) % 6]
+                if name in ("quilt", "sheet", "pillow") and (x + 2*y) % 8 == 0:
+                    shade -= 5
+                row.append(tuple(max(0, min(255, v + shade)) for v in base) + (255,))
+            rows.append(row)
+        save_texture(name, rows)
+    glass = [[(0, 0, 0, 0) for _ in range(16)] for _ in range(16)]
+    for x, y in [(1, 10), (2, 9), (3, 8), (11, 4), (12, 3), (14, 13)]:
+        glass[y][x] = (174, 197, 196, 255)
+    save_texture("glass", glass)
+    glyphs = {"Y":("101","101","010","010","010"),"W":("101","101","101","111","101"),
+              "2":("111","001","111","100","111"),"C":("111","100","100","100","111")}
+    for name, letters in [("class_letters","YW"),("class_number","22C")]:
+        data = [[(0, 0, 0, 0) for _ in range(16)] for _ in range(16)]
+        for index, letter in enumerate(letters):
+            for y, row in enumerate(glyphs[letter]):
+                for x, bit in enumerate(row):
+                    if bit == "1": data[5+y][4*index+x] = (228, 222, 192, 255)
+        save_texture(name, data)
+
+def field(direction, start, end):
+    x, y, z = start
+    X, Y, Z = end
+    plane = {"north": (16-X, 16-Y, 16-x, 16-y), "south": (x, 16-Y, X, 16-y),
+             "west": (z, 16-Y, Z, 16-y), "east": (16-Z, 16-Y, 16-z, 16-y),
+             "up": (x, z, X, Z), "down": (x, 16-Z, X, 16-z)}[direction]
+    # Preserve continuous panel grain without sampling outside an atlas sprite.
+    u, v, U, V = plane
+    return [round(u % 16 if U-u + u%16 <= 16 else 0, 3), round(v % 16 if V-v + v%16 <= 16 else 0, 3),
+            round(U%16 or 16, 3) if U-u + u%16 <= 16 else min(16,U-u),
+            round(V%16 or 16, 3) if V-v + v%16 <= 16 else min(16,V-v)]
+
+def box(start, end, material, overrides=None):
+    overrides = overrides or {}
+    faces = {}
+    for d in FACES:
+        faces[d] = {"texture":"#" + overrides.get(d, material), "uv": field(d, start, end)}
+    return {"from":list(start), "to":list(end), "faces":faces}
+
+def model(name, elements, particle):
+    mats = {f["texture"][1:] for e in elements for f in e["faces"].values()} | {particle}
+    data = {"parent":"minecraft:block/block", "render_type":"minecraft:cutout",
+            "textures":{m:"platform_doors:block/stock/yw_"+m for m in sorted(mats)}, "elements":elements}
+    data["textures"]["particle"] = "#" + particle
+    (MODELS / ("yw22c_"+name+".json")).write_text(json.dumps(data, indent=2)+"\n")
+
+def side(marked):
+    # Same stamped panel inside and out, with the painted stripes restricted to the exterior.
+    parts = [box((0,0,-1.65),(16,16,1.5),"paint",{"south":"lining"}),
+             box((0,.3,-1.85),(16,1.1,-1.65),"steel"),
+             box((0,12.8,-1.9),(16,13.6,-1.65),"band"),box((0,14.3,-1.9),(16,15,-1.65),"band"),
+             box((0,.45,1.5),(16,1.1,1.8),"gasket")]
+    if marked:
+        # Looking at the north face, increasing x is to the viewer's left.
+        for x, X, mat, width in [(9,13.2,"class_letters",7),(2,8.6,"class_number",11)]:
+            parts.append({"from":[x,4.6,-1.97],"to":[X,7.6,-1.97],
+                          "faces":{"north":{"texture":"#"+mat,"uv":[0,5,width,10]}}})
+    return parts
+
+def window(aisle):
+    parts = []
+    def wall(a,b):
+        parts.append(box(a,b,"paint",{"south":"lining"}))
+    wall((0,0,-1.65),(16,1.4,1.5)); wall((0,14,-1.65),(16,16,1.5))
+    wall((0,1.4,-1.65),(1.35,14,1.5)); wall((14.65,1.4,-1.65),(16,14,1.5))
+    parts.append(box((0,14.8,-2),(16,15.55,-1.65),"band"))
+    for x, X, y, Y in [(1.35,14.65,1.4,2.1),(1.35,14.65,13.25,14),
+                        (1.35,2,2.1,13.25),(14,14.65,2.1,13.25),(2,14,8.4,8.9)]:
+        parts.append(box((x,y,-1.72),(X,Y,1.52),"silver"))
+    parts.append(box((2,2.1,-.68),(14,13.25,-.36),"glass"))
+    # Drawn pleats at one end leave sight lines through the glazing.
+    for x, X, y, z in [(2,2.8,2.3,.42),(2.8,3.25,2.8,.67),(3.25,3.8,3.3,.38)]:
+        parts.append(box((x,y,z),(X,13.25,z+.35),"pillow"))
+    if aisle:
+        parts.extend([box((5,-.9,1.5),(12,.15,4.9),"wood"),
+                      box((6,-1.9,1.51),(7,-.9,3.25),"steel"),
+                      box((10,-1.9,1.51),(11,-.9,3.25),"steel"),
+                      box((4,-9.5,1.52),(12,-5,2.6),"wood"),
+                      box((4.2,-8.95,2.6),(11.8,-5.1,3.15),"quilt")])
+    return parts
+
+def window_panel():
+    # Same skin, painted waist, and roof-line stripe as the glazed wall; the two
+    # waist pinstripes in the finished side are on the lower side module.
+    return [box((0,0,-1.65),(16,16,1.5),"paint",{"south":"lining"}),
+            box((0,14.8,-2),(16,15.55,-1.65),"band"),
+            box((0,.45,1.5),(16,1.05,1.67),"wood")]
+
+def end_wall():
+    # Northwest corner. The other end cheeks use the three quarter-turn rotations.
+    parts = [box((-2,0,-2),(12.5,16,1.5),"paint",{"south":"lining"}),
+             box((-2,0,1.5),(1.5,16,12.5),"paint",{"east":"lining"})]
+    # Each cheek borders both the center gangway and an adjacent vestibule door.
+    # Give both openings folded dark rubber jambs so the corner works on either hand.
+    folds = [(12.5,13.1,-1.85),(13.1,13.75,-1.25),(13.75,14.45,-2),
+             (14.45,15.15,-1.3),(15.15,16,-2)]
+    for start, end, outer in folds:
+        parts.append(box((start,0,outer),(end,16,1.75),"gasket"))
+        parts.append(box((outer,0,start),(1.75,16,end),"gasket"))
+    return parts
+
+def eave():
+    # Seven flats follow the rounded roof shoulder without extending into the aisle.
+    profile = [(-2,-.4,-1.35,1.45),(-.4,1.25,.15,3.15),(1.25,3.3,1.7,4.7),
+               (3.3,5.9,3.25,6.15),(5.9,9.2,4.65,7.25),(9.2,12.5,5.85,8),(12.5,16,6.55,8.55)]
+    return [box((0,low,minz),(16,high,maxz),"steel",{"down":"lining"})
+            for minz,maxz,low,high in profile]
+
+def roof(vent):
+    parts = [box((0,6.85,0),(3,8.8,16),"steel",{"down":"lining"}),
+             box((3,7.1,0),(13,9.1,16),"steel",{"down":"lining"}),
+             box((13,6.85,0),(16,8.8,16),"steel",{"down":"lining"})]
+    if vent:
+        # Roof stays within the gauge. The fan grille and interior light are separate from the coach shell.
+        parts.extend([box((5,9.1,5.2),(11,9.5,10.8),"silver"),
+                      box((5.3,6.3,4),(10.7,7.1,12),"silver"),
+                      box((6,6,4.6),(10,6.3,11.4),"pillow")])
+        for z in (6,7.3,8.6):
+            parts.append(box((5.6,9.5,z),(10.4,9.51,z+.55),"gasket"))
+    return parts
+
+def berth(upper):
+    parts = []
+    def shelf(y):
+        parts.extend([box((2,y,-13),(14,y+.8,16),"wood"),
+                      box((2.2,y+.8,-12.85),(13.8,y+2.1,15.8),"sheet"),
+                      box((2.2,y+2.1,-4.1),(13.8,y+2.65,15.6),"quilt"),
+                      box((3.1,y+2.1,-12.3),(12.9,y+2.95,-7.9),"pillow")])
+    if upper:
+        shelf(9)
+    else:
+        shelf(1.2); shelf(12.8)
+    # Guards at the sleeper's feet and a narrow fixed ladder at the aisle side.
+    for x in (2.2,5.85):
+        parts.append(box((x,0,15.2),(x+.58,16,15.8),"silver"))
+    for y in (2.8,8.5,14.2):
+        parts.append(box((2.78,y,15.26),(5.85,y+.55,15.75),"silver"))
+    for y in ((9,) if upper else (12.8,)):
+        top = min(15.9,y+5.25)
+        for x in (7,13.15):
+            parts.append(box((x,y+.8,14.9),(x+.45,top,15.4),"steel"))
+        parts.append(box((7.45,top-.5,14.95),(13.15,top,15.35),"steel"))
+    # Head rail visibly joins the two modules through the ceiling seam.
+    parts.append(box((2,0,-13),(2.75,16,-12.25),"wood"))
+    return parts
+
+def washstand():
+    return [box((1,0,1),(15,9,10),"wood"),
+            box((.5,9,.5),(15.5,9.8,11),"ceramic"),
+            box((.5,9.8,.5),(15.5,10.6,2.8),"ceramic"),box((.5,9.8,9.8),(15.5,10.6,11),"ceramic"),
+            box((.5,9.8,2.8),(2.5,10.6,9.8),"ceramic"),box((13.5,9.8,2.8),(15.5,10.6,9.8),"ceramic"),
+            box((4,9.8,4.5),(12.3,9.89,8.7),"water"),box((8,10.6,1.3),(8.8,13.7,2.1),"silver"),
+            box((8,13,2.1),(8.8,13.7,4.5),"silver"),box((7,5.5,10),(9,6,10.38),"silver")]
+
+def main():
+    TEXTURES.mkdir(parents=True,exist_ok=True)
+    MODELS.mkdir(parents=True,exist_ok=True)
+    textures()
+    for name,parts,particle in [
+        ("side",side(False),"paint"),("marked_side",side(True),"paint"),
+        ("window",window(False),"paint"),("aisle_window",window(True),"paint"),
+        ("window_panel",window_panel(),"paint"),("end",end_wall(),"paint"),
+        ("eave",eave(),"steel"),("roof",roof(False),"steel"),("vented_roof",roof(True),"steel"),
+        ("lower_berth",berth(False),"quilt"),("upper_berth",berth(True),"quilt"),("washstand",washstand(),"ceramic")]:
+        model(name,parts,particle)
+
+if __name__ == "__main__":
+    main()
