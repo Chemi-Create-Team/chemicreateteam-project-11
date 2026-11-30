@@ -1,0 +1,17 @@
+build/
+bin/
+out/
+.gradle/
+.gradletasknamecache
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+!libs/*.jar
+!dist/*.jar
+hs_err_pid*
+replay_pid*
+.idea/
+*.iml
+.vscode/
+run/
+logs/

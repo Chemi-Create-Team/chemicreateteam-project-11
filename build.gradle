@@ -1,0 +1,69 @@
+plugins {
+    id "java-library"
+    id "idea"
+    id "net.neoforged.moddev" version "2.0.141"
+}
+
+group = mod_group_id
+version = mod_version
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = neo_version
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    runs {
+        configureEach {
+            systemProperty "forge.logging.markers", "REGISTRIES"
+            systemProperty "neoforge.enabledGameTestNamespaces", mod_id
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument "--nogui"
+        }
+        gameTestServer {
+            type = "gameTestServer"
+            gameDirectory = file("run/gametest")
+            systemProperty "neoforge.enabledGameTestNamespaces", mod_id
+        }
+    }
+}
+
+repositories {
+    maven { url = "https://maven.blamejared.com" }
+    maven { url = "https://api.modrinth.com/maven" }
+}
+
+configurations {
+    createDistribution { canBeConsumed = false }
+    implementation.extendsFrom(createDistribution)
+}
+
+dependencies {
+    createDistribution("maven.modrinth:create:${create_version_id}") { transitive = false }
+    // Compile against the same Ponder, Flywheel and Registrate bundled with Create at runtime.
+    compileOnly(files(provider {
+        zipTree(configurations.createDistribution.singleFile).matching { include "META-INF/jarjar/*.jar" }.files
+    }))
+}
+
+tasks.named("processResources", ProcessResources).configure {
+    def replaceProperties = [
+        mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_authors: mod_authors,
+        mod_description: mod_description, minecraft_version: minecraft_version,
+        neo_version: neo_version
+    ]
+    inputs.properties replaceProperties
+    filesMatching("META-INF/neoforge.mods.toml") { expand replaceProperties }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = "UTF-8" }

@@ -1,0 +1,63 @@
+package net.chemicreate.platformdoors;
+
+import java.util.List;
+import net.chemicreate.platformdoors.block.PlatformDoorBlock;
+import net.chemicreate.platformdoors.block.PlatformDoorBlock.Kind;
+import net.chemicreate.platformdoors.block.PlatformDoorBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+@Mod(PlatformDoors.MOD_ID)
+public final class PlatformDoors {
+    public static final String MOD_ID = "platform_doors";
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+    private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
+
+    public static final DeferredBlock<PlatformDoorBlock> HALF_POCKET = unit("half_pocket", Kind.POCKET, false);
+    public static final DeferredBlock<PlatformDoorBlock> HALF_DOOR = unit("half_door", Kind.LEAF, false);
+    public static final DeferredBlock<PlatformDoorBlock> HALF_FENCE = unit("half_fence", Kind.FENCE, false);
+    public static final DeferredBlock<PlatformDoorBlock> FULL_POCKET = unit("full_pocket", Kind.POCKET, true);
+    public static final DeferredBlock<PlatformDoorBlock> FULL_DOOR = unit("full_door", Kind.LEAF, true);
+    public static final DeferredBlock<PlatformDoorBlock> FULL_FENCE = unit("full_fence", Kind.FENCE, true);
+    public static final List<DeferredBlock<PlatformDoorBlock>> UNITS = List.of(
+        HALF_POCKET, HALF_DOOR, HALF_FENCE, FULL_POCKET, FULL_DOOR, FULL_FENCE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PlatformDoorBlockEntity>> UNIT_ENTITY =
+        ENTITIES.register("platform_door", () -> BlockEntityType.Builder.of(PlatformDoors::newUnit,
+            UNITS.stream().map(DeferredBlock::get).toArray(PlatformDoorBlock[]::new)).build(null));
+
+    public PlatformDoors(IEventBus bus) {
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        ENTITIES.register(bus);
+        bus.addListener(BuildCreativeModeTabContentsEvent.class, event -> {
+            if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
+                for (var unit : UNITS) event.accept(unit.get());
+            }
+        });
+    }
+
+    private static DeferredBlock<PlatformDoorBlock> unit(String id, Kind kind, boolean fullHeight) {
+        var block = BLOCKS.register(id, () -> new PlatformDoorBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL).strength(3f, 6f).sound(SoundType.METAL).noOcclusion().dynamicShape().pushReaction(PushReaction.BLOCK), kind, fullHeight));
+        ITEMS.registerSimpleBlockItem(block);
+        return block;
+    }
+
+    private static PlatformDoorBlockEntity newUnit(BlockPos pos, BlockState state) {
+        return new PlatformDoorBlockEntity(UNIT_ENTITY.get(), pos, state);
+    }
+}

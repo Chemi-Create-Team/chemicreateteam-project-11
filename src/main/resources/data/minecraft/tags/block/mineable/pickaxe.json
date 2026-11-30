@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "platform_doors:half_pocket",
+    "platform_doors:half_door",
+    "platform_doors:half_fence",
+    "platform_doors:full_pocket",
+    "platform_doors:full_door",
+    "platform_doors:full_fence"
+  ]
+}

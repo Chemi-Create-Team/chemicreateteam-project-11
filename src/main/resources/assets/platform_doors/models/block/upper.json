@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "panel": "platform_doors:block/panel",
+    "frame": "platform_doors:block/frame",
+    "brass": "platform_doors:block/brass",
+    "gasket": "platform_doors:block/gasket",
+    "glass": "platform_doors:block/glass",
+    "lamp_red": "platform_doors:block/lamp_red",
+    "particle": "platform_doors:block/panel"
+  },
+  "elements": [
+
+  ]
+}

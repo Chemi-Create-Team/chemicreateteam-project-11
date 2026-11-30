@@ -1,0 +1,16 @@
+{
+  "block.platform_doors.half_pocket": "Half-height Platform Door Pocket",
+  "block.platform_doors.half_door": "Half-height Platform Door",
+  "block.platform_doors.half_fence": "Half-height Platform Fence",
+  "block.platform_doors.full_pocket": "Full-height Platform Door Pocket",
+  "block.platform_doors.full_door": "Full-height Platform Door",
+  "block.platform_doors.full_fence": "Full-height Platform Fence",
+  "platform_doors.control.slide_left": "Retracts to the left as seen from the platform",
+  "platform_doors.control.slide_right": "Retracts to the right as seen from the platform",
+  "platform_doors.control.normal": "Opens when powered",
+  "platform_doors.control.inverted": "Opens when unpowered",
+  "platform_doors.control.redstone": "Redstone control",
+  "platform_doors.control.all": "Station linked: open the whole row",
+  "platform_doors.control.aligned": "Station linked: open aligned spans",
+  "platform_doors.control.no_station": "No connected train station within 64 blocks"
+}

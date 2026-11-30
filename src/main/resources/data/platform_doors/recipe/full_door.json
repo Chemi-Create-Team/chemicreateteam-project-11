@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "GGG",
+    " B ",
+    " H "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "H": {
+      "item": "platform_doors:half_door"
+    }
+  },
+  "result": {
+    "id": "platform_doors:full_door",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "block.platform_doors.half_pocket": "腰高型ホームドア（戸袋）",
+  "block.platform_doors.half_door": "腰高型ホームドア（可動扉）",
+  "block.platform_doors.half_fence": "腰高型ホーム固定柵",
+  "block.platform_doors.full_pocket": "フルハイト型ホームドア（戸袋）",
+  "block.platform_doors.full_door": "フルハイト型ホームドア（可動扉）",
+  "block.platform_doors.full_fence": "フルハイト型ホーム固定柵",
+  "platform_doors.control.slide_left": "ホーム側から見て左の戸袋に収納",
+  "platform_doors.control.slide_right": "ホーム側から見て右の戸袋に収納",
+  "platform_doors.control.normal": "信号が入ると開扉",
+  "platform_doors.control.inverted": "信号が切れると開扉",
+  "platform_doors.control.redstone": "レッドストーン制御",
+  "platform_doors.control.all": "駅連動：列車ドアが開くと全開口を開扉",
+  "platform_doors.control.aligned": "駅連動：列車ドアに合う開口だけ開扉",
+  "platform_doors.control.no_station": "64ブロック以内に線路に接続された駅が見つかりません"
+}

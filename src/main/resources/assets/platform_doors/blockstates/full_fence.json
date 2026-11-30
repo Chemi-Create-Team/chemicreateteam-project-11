@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "half=upper": {
+      "model": "platform_doors:block/upper"
+    },
+    "facing=south,half=lower": {
+      "model": "platform_doors:block/full_fence"
+    },
+    "facing=west,half=lower": {
+      "model": "platform_doors:block/full_fence",
+      "y": 90
+    },
+    "facing=north,half=lower": {
+      "model": "platform_doors:block/full_fence",
+      "y": 180
+    },
+    "facing=east,half=lower": {
+      "model": "platform_doors:block/full_fence",
+      "y": 270
+    }
+  }
+}
