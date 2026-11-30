@@ -54,14 +54,14 @@ public final class RollingStockGameTests {
             h.assertTrue(station.enterAssemblyMode(null), "Enter the real station assembly screen");
             var template = level.getStructureManager().getOrCreate(
                 ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "trains/df4b_yw22c"));
-            h.assertTrue(template.getSize().equals(new net.minecraft.core.Vec3i(3, 5, 46)), "Find the downloadable consist");
+            h.assertTrue(template.getSize().equals(new net.minecraft.core.Vec3i(3, 6, 46)), "Find the downloadable consist");
             template.placeInWorld(level, base, base, new StructurePlaceSettings().addProcessor(SchematicProcessor.INSTANCE).setIgnoreEntities(false),
                 level.random, Block.UPDATE_CLIENTS);
             h.assertTrue(level.getEntitiesOfClass(SuperGlueEntity.class, new AABB(base).expandTowards(2, 4, 45)).size() == 2,
                 "Each carriage has a separate printable glue box");
             // Full player cross-section through every berth bay, including the folding-table spans.
-            var aisle = new AABB(2.04, 2.001, 24, 2.64, 3.801, 43.9).move(base);
-            h.assertTrue(level.noCollision(aisle), "The sleeper has a continuous, walkable side aisle");
+            var aisle = new AABB(2.04, 2.001, 24, 2.64, 4.999, 43.9).move(base); // three blocks of headroom above the floor
+            h.assertTrue(level.noCollision(aisle), "The sleeper has a continuous side aisle with a three-block ceiling");
             var bogey = (AbstractBogeyBlockEntity) level.getBlockEntity(base.offset(1, 0, 3));
             h.assertTrue(bogey != null && bogey.getBogeyData().getString("BogeyStyle").equals("platform_doors:df4_three_axle"),
                 "Placing the schematic loads the locomotive's three-axle bogey NBT");

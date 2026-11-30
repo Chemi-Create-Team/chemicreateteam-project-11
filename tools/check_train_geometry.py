@@ -148,11 +148,11 @@ class Trains:
         return merge(body), collision
 
 
-def aisle_width(boxes):
+def aisle_width(boxes, headroom=28.8):
     # Largest straight strip in the corridor, floor to 1.8-block player height through bays 2..21.
     left, right = 32, 48
     for a,b in boxes:
-        if b[1] <= 48.00001 or a[1] >= 76.8 or b[2] <= 32.00001 or a[2] >= 352-.00001:
+        if b[1] <= 48.00001 or a[1] >= 48 + headroom or b[2] <= 32.00001 or a[2] >= 352-.00001:
             continue
         if b[0] <= 40:
             left = max(left,b[0])
@@ -176,8 +176,11 @@ if __name__ == '__main__':
         (low, high), boxes = trains.measure(name)
         width, length, height = high[0]-low[0], high[2]-low[2], high[1]-rail_head
         print(f'{name}: width {width:.2f}px, length {length:.2f}px, height above rail {height:.2f}px')
-        assert abs(width-52) < 1 and abs(height-84) < 1, f'Outside the specified loading gauge: {name}'
+        assert abs(width-52) < 1 and abs(height-100) < 1, f'Outside the specified loading gauge: {name}'
         if name == 'yw22c':
             width = aisle_width(boxes)
             print(f'Straight sleeper aisle at standing height: {width:.2f}px (player 9.60px)')
             assert width >= 9.6
+            width = aisle_width(boxes, 48)
+            print(f'Straight sleeper aisle with a full three-block ceiling: {width:.2f}px')
+            assert width >= 9.6, 'The sleeper interior must be 3 blocks tall'

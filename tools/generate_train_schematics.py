@@ -54,11 +54,14 @@ def locomotive():
         for x, direction in ((driver, port), (marker, starboard)):
             put(blocks, (x, 3, z), part("df4_windscreen", direction))
         put(blocks, (1, 3, z), part("df4_windscreen_center", end))
+        for x, direction in ((driver, port), (marker, starboard), (1, end)):
+            put(blocks, (x, 4, z), part("df4_side", direction))  # third interior layer: solid front header
     for z in range(length):
         for x, outward in ((0, "west"), (2, "east")):
-            put(blocks, (x, 4, z), part("df4_roof_edge", outward))
+            put(blocks, (x, 5, z), part("df4_roof_edge", outward))
             if z in (0, 20):
                 continue
+            put(blocks, (x, 4, z), part("df4_side", outward))  # third interior layer
             if (x, z) in ((0, 3), (2, 17)):
                 door(blocks, x, z, outward)
                 continue
@@ -67,7 +70,7 @@ def locomotive():
             upper = "df4_cab_window" if z <= 3 or z >= 17 else "df4_grille"
             put(blocks, (x, 3, z), part(upper, outward))
         roof = "df4_headlamp" if z in (0, 20) else "df4_radiator_roof" if 14 <= z <= 16 else "df4_roof"
-        put(blocks, (1, 4, z), part(roof, "south" if z == 20 else "north"))
+        put(blocks, (1, 5, z), part(roof, "south" if z == 20 else "north"))
     # Controls face their driver, matching Create's CarriageContraption.inControl check.
     for z, facing in ((1, "south"), (19, "north")):
         put(blocks, (1, 2, z), create("controls", facing=facing))
@@ -87,23 +90,27 @@ def coach():
         put(blocks, (1, 0, z), part("stock_equipment" if z < 10 else "stock_tank", "north"))
     for z in range(length):
         for x, outward in ((0, "west"), (2, "east")):
-            put(blocks, (x, 4, z), part("yw22c_eave", outward))
+            put(blocks, (x, 5, z), part("yw22c_eave", outward))
             if z in (0, 23):
                 direction = {(0, 0): "north", (2, 0): "east", (2, 23): "south", (0, 23): "west"}[x, z]
-                for y in (2, 3):
+                for y in (2, 3, 4):
                     put(blocks, (x, y, z), part("yw22c_end", direction))
             elif z in (1, 22):
                 door(blocks, x, z, outward)
+                put(blocks, (x, 4, z), part("yw22c_window_panel", outward))
             else:
+                put(blocks, (x, 4, z), part("yw22c_window_panel", outward))
                 put(blocks, (x, 2, z), part("yw22c_marked_side" if z == 4 else "yw22c_side", outward))
                 upper = "yw22c_window_panel" if z % 2 else "yw22c_window"
                 if x == 2 and z in (4, 10, 16):
                     upper = "yw22c_aisle_window"
                 put(blocks, (x, 3, z), part(upper, outward))
         crown = "yw22c_vented_roof" if z in (4, 8, 12, 16, 20) else "yw22c_roof"
-        put(blocks, (1, 4, z), part(crown, "north"))
+        put(blocks, (1, 5, z), part(crown, "north"))
     door(blocks, 1, 0, "north")
     door(blocks, 1, length - 1, "south")
+    put(blocks, (1, 4, 0), part("yw22c_window_panel", "north"))
+    put(blocks, (1, 4, length - 1), part("yw22c_window_panel", "south"))
     # Six open bays: two stacks of three bunks per bay, with a continuous aisle at x=2.
     for z in (3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20):
         put(blocks, (1, 2, z), part("yw22c_lower_berth", "west"))
@@ -121,7 +128,7 @@ def glue(start, length):
     nbt = Compound({
         "id": String("create:super_glue"), "Pos": position, "Rotation": List[Float]([0, 0]),
         "Motion": List[Double]([0, 0, 0]), "From": List[Double]([-1.5, 0, -length / 2]),
-        "To": List[Double]([1.5, 5, length / 2]),
+        "To": List[Double]([1.5, 6, length / 2]),
     })
     return Compound({"pos": position, "blockPos": List[Int]([1, 0, int(mid)]), "nbt": nbt})
 
@@ -142,7 +149,7 @@ def write(name, cars):
             entries.append(entry)
         boxes.append(glue(offset, length))
         offset += length + 1
-    tag = File({"DataVersion": Int(3955), "size": List[Int]([3, 5, offset - 1]),
+    tag = File({"DataVersion": Int(3955), "size": List[Int]([3, 6, offset - 1]),
                 "palette": List[Compound](palette), "blocks": List[Compound](entries), "entities": List[Compound](boxes)})
     encoded = io.BytesIO()
     tag.write(encoded)

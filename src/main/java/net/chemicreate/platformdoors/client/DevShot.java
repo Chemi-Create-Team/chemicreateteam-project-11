@@ -1,0 +1,133 @@
+package net.chemicreate.platformdoors.client;
+
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.schematics.SchematicProcessor;
+import com.simibubi.create.content.trains.station.StationBlockEntity;
+import com.simibubi.create.content.trains.track.TrackBlock;
+import com.simibubi.create.content.trains.track.TrackShape;
+import java.nio.file.Path;
+import java.util.UUID;
+import net.chemicreate.platformdoors.PlatformDoors;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/**
+ * Dev-only visual check, active only with -Dplatform_doors.shot=OUTPUT_DIR. Builds a flat world, lays a straight track,
+ * places and assembles trains/df4b_yw22c at a station, writes side / bogey / interior PNGs and quits.
+ */
+final class DevShot {
+    private static final BlockPos BASE = new BlockPos(0, -59, 23);
+    private static int tick = -1, wait;
+    private static boolean created;
+
+    static void register() {
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick(Minecraft.getInstance()));
+    }
+
+    private static void tick(Minecraft mc) {
+        if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) {
+            if (mc.screen instanceof TitleScreen && !created && ++wait > 60) {
+                created = true;
+                mc.createWorldOpenFlows().createFreshLevel("devshot" + System.currentTimeMillis(),
+                    new LevelSettings("devshot", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+                        new net.minecraft.world.level.GameRules(), WorldDataConfiguration.DEFAULT),
+                    WorldOptions.defaultWithRandomSeed(), reg -> reg.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
+            }
+            return;
+        }
+        tick++;
+        var server = mc.getSingleplayerServer();
+        mc.options.hideGui = true;
+        switch (tick) {
+            case 1 -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1200, 720);
+            case 100 -> server.execute(() -> setup(server));
+            case 200 -> server.execute(() -> assemble(server));
+            case 280 -> cam(server, -17.5, -55.5, 57, -90, 3);
+            case 340 -> shot(mc, "train_side.png");
+            case 350 -> cam(server, -7, -58, 57, -90, 8);
+            case 410 -> shot(mc, "train_side_close.png");
+            case 420 -> cam(server, 2.5, -56.9, 49, 0, -8);
+            case 480 -> shot(mc, "train_inside.png");
+            case 490 -> cam(server, 1.5, -56.9, 66, 180, 0);
+            case 550 -> shot(mc, "train_inside2.png");
+            case 560 -> cam(server, -12, -52, 57, -90, 25);
+            case 565 -> shot(mc, "train_high.png");
+            case 570 -> cam(server, -12, -55, 78, -145, 6);
+            case 630 -> shot(mc, "yw22c-exterior.png");
+            case 640 -> cam(server, -12, -55.2, 19, -44, 8);
+            case 700 -> shot(mc, "df4b-exterior.png");
+            case 710 -> cam(server, 1.5, -56.9, 27.5, 180, 12);
+            case 770 -> shot(mc, "df4b-desk.png");
+            case 780 -> cam(server, 2.5, -56.9, 56, 0, 3);
+            case 840 -> shot(mc, "yw22c-berths.png");
+            case 850 -> mc.stop();
+            default -> { }
+        }
+    }
+
+    private static void command(net.minecraft.server.MinecraftServer server, String text) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), text);
+    }
+
+    private static void cam(net.minecraft.server.MinecraftServer server, double x, double y, double z, float yaw, float pitch) {
+        server.execute(() -> command(server, "tp @p %s %s %s %s %s".formatted(x, y, z, yaw, pitch)));
+    }
+
+    private static void shot(Minecraft mc, String name) {
+        var dir = Path.of(System.getProperty("platform_doors.shot"));
+        try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            java.nio.file.Files.createDirectories(dir);
+            image.writeToFile(dir.resolve(name));
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    private static void setup(net.minecraft.server.MinecraftServer server) {
+        var level = server.overworld();
+        command(server, "gamerule doDaylightCycle false");
+        command(server, "gamerule doWeatherCycle false");
+        command(server, "time set 6000");
+        command(server, "weather clear");
+        command(server, "gamemode spectator @p");
+        var target = BASE.offset(1, -1, 2);
+        for (int z = 0; z < 82; z++)
+            level.setBlockAndUpdate(new BlockPos(BASE.getX() + 1, BASE.getY() - 1, z),
+                AllBlocks.TRACK.getDefaultState().setValue(TrackBlock.SHAPE, TrackShape.ZO));
+        var stationPos = target.east(3);
+        level.setBlockAndUpdate(stationPos, AllBlocks.TRACK_STATION.getDefaultState());
+        var station = (StationBlockEntity) level.getBlockEntity(stationPos);
+        var binding = new CompoundTag();
+        binding.put("TargetTrack", NbtUtils.writeBlockPos(target.subtract(stationPos)));
+        binding.putBoolean("TargetDirection", true);
+        station.edgePoint.read(binding, level.registryAccess(), false);
+    }
+
+    private static void assemble(net.minecraft.server.MinecraftServer server) {
+        var level = server.overworld();
+        var station = (StationBlockEntity) level.getBlockEntity(BASE.offset(1, -1, 2).east(3));
+        station.enterAssemblyMode(null);
+        var template = level.getStructureManager().getOrCreate(
+            ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "trains/df4b_yw22c"));
+        template.placeInWorld(level, BASE, BASE, new StructurePlaceSettings().addProcessor(SchematicProcessor.INSTANCE)
+            .setIgnoreEntities(false), level.random, 2);
+        station.assemble(UUID.randomUUID());
+        station.exitAssemblyMode();
+    }
+
+    private DevShot() { }
+}
