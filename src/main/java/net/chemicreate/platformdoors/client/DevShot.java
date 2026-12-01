@@ -85,33 +85,35 @@ final class DevShot {
                 case 1 -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1600, 960);
                 case 100 -> server.execute(() -> setup(server));
                 case 200 -> server.execute(() -> assemble(server, true));
-                case 280 -> cam(server, 8, -55.9, 19.5, 35, 3);
+                case 280 -> cam(server, 8, -56.9, 19.5, 35, 3);
                 case 340 -> shot(mc, "df4_34.png");
-                case 350 -> cam(server, -9, -56.2, 34.5, -90, 1);
+                case 350 -> cam(server, -9, -57.2, 34.5, -90, 1);
                 case 410 -> shot(mc, "df4_side.png");
-                case 420 -> cam(server, 1.5, -56.9, 27.5, 180, 12);
+                case 420 -> cam(server, 1.5, -57.9, 27.5, 180, 12);
                 case 480 -> shot(mc, "df4_cab.png");
-                case 490 -> cam(server, 1.5, -58.2, 15.5, 0, 1);
+                case 490 -> cam(server, 1.5, -59.2, 15.5, 0, 1);
                 case 550 -> shot(mc, "df4_front.png");
-                case 560 -> cam(server, 12, -54, 6, 28, 6);
+                case 560 -> cam(server, 12, -55.0, 6, 28, 6);
                 case 620 -> shot(mc, "df4_far.png");
-                case 640 -> cam(server, -3.0, -59.6, 22.0, -56, -4);
+                case 640 -> cam(server, -3.0, -60.6, 22.0, -56, -4);
                 case 700 -> shot(mc, "df4_bogie.png");
-                case 710 -> cam(server, -3.2, -59.5, 27.2, -90, -2);
+                case 710 -> cam(server, -3.2, -60.5, 27.2, -90, -2);
                 case 770 -> shot(mc, "df4_bogie2.png");
-                case 780 -> look(server, 4.3, -60.4, 17.7, 2.0, -58.4, 23); // low front 3/4, like the reference photo
+                case 780 -> look(server, 4.3, -61.4, 17.7, 2.0, -59.4, 23); // low front 3/4, like the reference photo
                 case 840 -> shot(mc, "df4_34low.png");
                 case 850 -> cam(server, 1.5, -47, 27, 180, 90); // straight down over the nose, front at the top
                 case 910 -> shot(mc, "df4_top.png");
-                case 920 -> look(server, 5.2, -55.2, 17.0, 1.5, -58.0, 22.0); // high 3/4 from above the front
+                case 920 -> look(server, 5.2, -56.2, 17.0, 1.5, -59.0, 22.0); // high 3/4 from above the front
                 case 980 -> shot(mc, "df4_high34.png");
-                case 990 -> look(server, 5.6, -59.9, 17.8, 3.4, -59.3, 20.4); // close-up of the east nose corner
+                case 990 -> look(server, 5.6, -60.9, 17.8, 3.4, -60.3, 20.4); // close-up of the east nose corner
                 case 1050 -> shot(mc, "df4_corner_e.png");
-                case 1060 -> look(server, -0.6, -59.9, 17.8, 1.6, -59.3, 20.4); // and the west one
+                case 1060 -> look(server, -0.6, -60.9, 17.8, 1.6, -60.3, 20.4); // and the west one
                 case 1120 -> shot(mc, "df4_corner_w.png");
-                case 1130 -> look(server, -3.8, -60.1, 15.8, 1.2, -58.6, 21.6); // front-left 3/4, slightly low: matches df4_bulge_ref.jpg
+                case 1130 -> look(server, -0.9, -59.4, 21.0, 0.5, -58.9, 24.0); // matches df4_bulge_ref.jpg (camera ~5.5 blocks from the nose, 30 deg west)
                 case 1190 -> shot(mc, "df4_bulge.png");
-                case 1200 -> mc.stop();
+                case 1340 -> look(server, 3.0, -59.9, 20.6, 1.5, -58.9, 24.0); // matches df4_front_ref.png (low, 20 deg east)
+                case 1400 -> shot(mc, "df4_front_ref.png");
+                case 1550 -> mc.stop();
                 default -> { }
             }
             return;

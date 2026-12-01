@@ -58,7 +58,8 @@ def skin(elements, ybase, rigid=False, zshift=0.0):
 
 WALLS = {'side': (d.sidewall, 0), 'cooling_intake': (d.cooling_intake, 0), 'hatch': (d.hatch, 0),
          'grille': (d.upper_louvre, 16), 'cab_window': (d.cab_window, 16), 'cab_wall': (d.plain_upper, 16)}
-SKIRTS = {'skirt': d.skirt, 'tank_side': d.skirt, 'battery_side': d.skirt, 'reservoir_side': d.skirt}
+equipment = lambda: d.skirt(10)   # the equipment variants carry a shorter green side over the solebar; the tank etc. hang below
+SKIRTS = {'skirt': d.skirt, 'tank_side': equipment, 'battery_side': equipment, 'reservoir_side': equipment}
 
 
 def groups():

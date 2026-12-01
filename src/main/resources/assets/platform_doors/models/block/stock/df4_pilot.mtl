@@ -4,9 +4,6 @@ map_Kd #green
 newmtl cast
 map_Kd #cast
 
-newmtl belt
-map_Kd #belt
-
 newmtl underframe
 map_Kd #underframe
 

@@ -27,10 +27,11 @@ X0, X1 = -2.0, 50.0  # body width 52
 FRONT = -2.0
 A, ZD, EXP = 26.0, 14.0, 2.0   # plan arc: half width, depth of its tangent point with the side wall, superellipse exponent
 U = (26.0, 25.2, 24.3, 20.4, 15.0, 1.8)   # arc vertices (distance from the centre line, side wall first); windscreen/forehead/roof share them
-ROOF = {26.0: 0.0, 25.2: 1.6, 24.3: 2.4, 20.4: 4.1, 15.0: 5.1, 1.8: 6.0}   # roof section: height above the eave band at each U
+ROOF = {26.0: 0.0, 25.2: 1.9, 24.3: 3.0, 20.4: 4.9, 15.0: 5.7, 1.8: 6.0}   # roof section: height above the eave band at each U
 SKIRT = 3.0         # green eave band above the ceiling
 CAB_HC, HOOD_HC = 9.0, 9.6
-BROW = ((0, 6.0), (1.5, 7.2), (4.5, 8.3), (9, 8.85), (18, 9.0))   # centre-line roof rise d px behind the front edge
+BL = 7.0   # how far the brow's front edge lies behind the furthest point: it overhangs the windscreen top (lean 12) by 5 px
+BROW = ((0, 6.6), (1.5, 7.6), (4.5, 8.5), (9, 8.9), (18, 9.0))   # centre-line roof rise d px behind the front edge
 TILES = {'front_w': (-2, 16, -1, 17, 36), 'front_c': (16, 32, 0, 16, 32), 'front_e': (32, 50, -1, 17, 36)}   # x0, x1, y0, y1, texels
 
 
@@ -250,15 +251,15 @@ def windscreen(m):
     for j, p in enumerate(patches(lo, hi)):
         k = min(j, n - 1 - j)             # mirror-symmetric role: 0 side, 1..2 narrow, 3 corner pane, 4 narrow, 5 big pane, 6 pillar
         right = j > n - 1 - j
-        t = (.15, .92)
+        t = (.08, .95)
         if k == 0:                         # side window towards the cab's side window (z 13.3..15.2)
             ze = FRONT + ZD                # the side wall starts where the arc ends
             s = ((13.3 - ze) / (24 - ze), (15.2 - ze) / (24 - ze)) if right else ((24 - 15.2) / (24 - ze), (24 - 13.3) / (24 - ze))
             p.window(m, 'green', (*s, *t))
         elif k == 3:
-            p.window(m, 'green', (.12, .88, *t))
+            p.window(m, 'green', (.08, .92, *t))
         elif k == 5:
-            p.window(m, 'green', (1.8 / p.w, 11.6 / p.w, *t) if not right else (1.6 / p.w, 11.4 / p.w, *t), glass='wiper', frame=1.8)
+            p.window(m, 'green', (1.4 / p.w, 11.9 / p.w, *t) if not right else (1.3 / p.w, 11.8 / p.w, *t), glass='wiper', frame=1.4)
         else:
             p.piece(m, 0, 1, 0, 1, 'green')
 
@@ -287,11 +288,11 @@ def roof_front(m, headlamp=False):
     """y 32..: green forehead leaning back, the brow overhanging it (the overhang fades out at the sides), then the roof sinking
     to the front. The roof rings run from the arc to the straight line z = 16 where the next roof block starts."""
     f0, f1 = plan(32), plan(35)
-    eave = ring(plan(35, lean=0.0), 32 + SKIRT)
+    eave = ring(plan(35, lean=BL), 32 + SKIRT)
     strip(m, ring(f0, 32), ring(f1, 35), 'green')
     cap(m, f0, 32, 'cab_wall', False)
     strip(m, ring(f1, 35)[::-1], eave[::-1], 'roof', want=(0, -1, 0), back=None)   # brow underside
-    pts = plan(35, lean=0.0)
+    pts = plan(35, lean=BL)
     rings = (0, .083, .25, .5, 1.0)
     def top(j, f):
         x, z = pts[j]
@@ -329,34 +330,34 @@ def lamp(m):
             tri = [(cx, cy, z), c[k], c[(k + 1) % 12]]
             m.add(tri, tex, want=(0, 0, face), back=None,
                   uv=[(8 + (p[0] - cx) * 8 / ap * (1 if face < 0 else -1) / 1.04, 8 - (p[1] - cy) * 8 / ap / 1.04) for p in tri] if uv else None)
-    tube(4.2, -2.4, 9.5, 'metal')
+    tube(4.2, BL-2.4, 9.5, 'metal')
     disc(4.2, 9.5, 'metal', 1)
-    tube(3.4, -2.8, -2.4, 'seal')
-    disc(3.4, -2.8, 'lamp', -1, uv=True)
-    ring_out, ring_in = ring12(4.2, -2.4), ring12(3.4, -2.4)
+    tube(3.4, BL-2.8, BL-2.4, 'seal')
+    disc(3.4, BL-2.8, 'lamp', -1, uv=True)
+    ring_out, ring_in = ring12(4.2, BL-2.4), ring12(3.4, BL-2.4)
     for k in range(12):
         m.add([ring_out[k], ring_out[(k + 1) % 12], ring_in[(k + 1) % 12], ring_in[k]], 'metal', want=(0, 0, -1), back=None)
     # pedestal: a tapered bar down into the roof
     bx = [(19.8, 36.0), (28.2, 36.0), (28.2, cy), (19.8, cy)]
     for (xa, ya), (xb, yb), want in zip(bx, bx[1:] + bx[:1], ((0, -1, 0), (1, 0, 0), (0, 1, 0), (-1, 0, 0))):
-        m.add([(xa, ya, -2.3), (xa, ya, 9.3), (xb, yb, 9.3), (xb, yb, -2.3)], 'metal', want=want, back=None)
-    m.add([(19.8, 36.0, -2.3), (28.2, 36.0, -2.3), (28.2, cy, -2.3), (19.8, cy, -2.3)], 'metal', want=(0, 0, -1), back=None)
+        m.add([(xa, ya, BL-2.3), (xa, ya, 9.3), (xb, yb, 9.3), (xb, yb, BL-2.3)], 'metal', want=want, back=None)
+    m.add([(19.8, 36.0, BL-2.3), (28.2, 36.0, BL-2.3), (28.2, cy, BL-2.3), (19.8, cy, BL-2.3)], 'metal', want=(0, 0, -1), back=None)
 
 
 PU = (26.0, 25.2, 24.3, 20.4, 14.0, 5.5, 1.8)   # pilot arc vertices (the skirt's slots sit on the 14..5.5 facets)
 
 
 def pilot(m):
-    """Row 0 (y -32..0): the valance (green, mint belt), the grey apron and the red skirt - three separate volumes, all 52 wide."""
+    """Row 0 (y -16..0, the floor row): the green valance with the number plate, the grey apron and the red skirt - three volumes
+    that together are only 12 px (the apron and pilot are ~20% of the front height in the photos), all 52 wide."""
     val = lambda y: plan(y, us=PU, back=16.0)          # the valance continues the elevation profile below the lower band
     flat = lambda y: plan(y, us=PU, back=16.0, lean=0)
-    volume(m, val, [(-12, 0), (0, 0)], 'green', top='cast')   # the top closes the cab floor where the outer floor cubes were left out
-    volume(m, val, [(-8.6, 0), (-8.3, -.3), (-5.3, -.3), (-5, 0)], 'belt')
-    volume(m, flat, [(-22, -1.8), (-12, -1.8)], 'underframe', top='metal', bottom='underframe')
+    volume(m, val, [(-3.6, 0), (0, 0)], 'green', top='cast')   # the top closes the cab floor where the outer floor cubes were left out
+    volume(m, flat, [(-11.0, -1.8), (-3.6, -1.8)], 'underframe', top='metal', bottom='underframe')
     plan_ = lambda y: plan(y, us=PU[:-1], back=16.0, lean=0, extra=(2.5, FRONT + 4))
-    n = len(plan_(-30)) - 1
-    levels = [(-31, -4.0), (-29.4, -4.8), (-21.8, -4.8), (-20.8, -5.2)]
-    slots = [(-29.1, -27.8), (-26.7, -25.4), (-24.3, -23.0)]
+    n = len(plan_(-16)) - 1
+    levels = [(-16, -4.0), (-15.4, -4.8), (-11.6, -4.8), (-10.9, -5.2)]
+    slots = [(-15.2, -14.4), (-13.8, -13.0), (-12.4, -11.7)]
     for i, ((y0, l0), (y1, l1)) in enumerate(zip(levels, levels[1:])):
         lo, hi = ring(plan_(y0), y0, l0), ring(plan_(y1), y1, l1)
         for j, p in enumerate(patches(lo, hi)):
@@ -457,7 +458,7 @@ def cab_groups():
     groups = [(name, (16 * c, 16 * (r - 2), 0), to_cell(whole, c, r)) for (c, r), name in CELLS.items()]
     pil = Mesh()
     pilot(pil)
-    return groups + [('df4_pilot', (16, -32, 0), pil)]
+    return groups + [('df4_pilot', (16, -16, 0), pil)]
 
 
 # --- Blockbench file --------------------------------------------------------------------------------------------------

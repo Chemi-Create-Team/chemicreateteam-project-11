@@ -124,6 +124,11 @@ def locomotive():
         put(blocks, (1, 2, z), part("df4_generator", "north"))
     for z in range(8, 12):
         put(blocks, (1, 2, z), part("df4_diesel", "north"))
+    # The DF4B's floor sits level with the bogey blocks (a Create bogey stands on the rail, one block above the track block):
+    # the body is one block lower than the coach's. The bogey cells and the pilot cells replace the centre floor cube there.
+    for z in (0, 3, 17, length - 1):
+        del blocks[1, 1, z]
+    blocks = {(x, y - 1 if y else 0, z): state for (x, y, z), state in blocks.items()}
     return blocks, length, "platform_doors:df4_three_axle"
 
 

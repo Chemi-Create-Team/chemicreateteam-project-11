@@ -192,11 +192,11 @@ def aisle_width(boxes, headroom=28.8):
     return right-left
 
 
-def cab_headroom(boxes):
-    # Floor top is 48px. Lowest overhead surface (anything starting a block or more above the floor) over the three interior
+def cab_headroom(boxes, floor=48):
+    # Floor top is 48px (32px for the DF4B, whose floor is level with the bogey blocks). Lowest overhead surface (anything starting a block or more above the floor) over the three interior
     # columns (x 18..62px, clear of the side plates) in the seat and engine bays z=1..19 (16..320px). Desk, seat and engine tops stand on the floor and the thin door leaves are not ceilings.
-    low = min(a[1] for a,b in boxes if a[1] >= 63.9 and b[0]-a[0] > 4 and b[2]-a[2] > 4 and b[0] > 18 and a[0] < 62 and b[2] > 18 and a[2] < 318)
-    return low - 48
+    low = min(a[1] for a,b in boxes if a[1] >= floor + 15.9 and b[0]-a[0] > 4 and b[2]-a[2] > 4 and b[0] > 18 and a[0] < 62 and b[2] > 18 and a[2] < 318)
+    return low - floor
 
 
 if __name__ == '__main__':
@@ -212,13 +212,19 @@ if __name__ == '__main__':
         (low, high), boxes = trains.measure(name)
         width, length, height = high[0]-low[0], high[2]-low[2], high[1]-rail_head
         print(f'{name}: width {width:.2f}px, length {length:.2f}px, height above rail {height:.2f}px')
-        # The DF4B is 5.5 blocks (88px) tall with a two-block body under its roof; the coach keeps its three-block interior (100px).
-        assert abs(width-52) < 1 and abs(height-(88 if name == 'df4b' else 100)) < 1, f'Outside the specified loading gauge: {name}'
+        # The DF4B is 4.5 blocks (72px) tall (4.75 m at 1 m per block would be 76px; 52px wide to 72px high matches the photos' front
+        # proportions) with its floor level with the bogey blocks and a two-block body under its roof; the coach keeps its three-block interior (100px).
+        assert abs(width-52) < 1 and abs(height-(72 if name == 'df4b' else 100)) < 1, f'Outside the specified loading gauge: {name}'
         if name == 'df4b':
             assert 336 <= length <= 352, f'21 cells of 16px plus the nose and pilot, not {length}px'
-            clear = cab_headroom(boxes)
+            clear = cab_headroom(boxes, 32)
             print(f'DF4B clear height above the floor in the cabs and engine room: {clear:.2f}px ({clear/16:.2f} blocks)')
             assert clear >= 28.8, 'The cab needs 1.8 blocks of headroom'
+            # Front proportions against the photos: the cab front is 52px wide and stands 61.6px from the pilot's lower edge (the
+            # pilot cell starts 16px above the track block base) to the headlamp top; the apron and pilot are the lowest 12px.
+            front = high[1] - 16
+            print(f'DF4B cab front: {width:.1f}px wide, {front:.1f}px from pilot to headlamp top ({width/front:.2f}), apron+pilot {12/front:.0%}')
+            assert 0.80 <= width / front <= 0.90 and 0.17 <= 12 / front <= 0.22, 'The cab front is too tall or its apron too big for the photos'
             # The side skin is a bulged mesh: its outer face sits further in at the eave (y 32) than at the window sill (y 16).
             wall = trains.assets['platform_doors'].read('assets/platform_doors/models/block/stock/df4_cab_wall.obj').decode()
             outer = {}
@@ -228,7 +234,7 @@ if __name__ == '__main__':
                     outer[round(float(y) * 16, 2)] = min(outer.get(round(float(y) * 16, 2), 99), float(z) * 16)
             tuck = outer[16.0] - outer[0.0]
             print(f'DF4B side skin tucks in {tuck:.2f}px from the sill band to the eave')
-            assert 1.0 <= tuck <= 2.5, 'The DF4B body side must be a bulged (tumblehome) mesh, not a flat wall'
+            assert 2.5 <= tuck <= 6.0, 'The DF4B body side must be a bulged (tumblehome) mesh, not a flat wall'
         if name == 'yw22c':
             assert abs(length-388) < .5, f'24 cells of 16px plus the 2px end walls, not {length}px'
             width = aisle_width(boxes)

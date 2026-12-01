@@ -180,8 +180,8 @@ public final class RollingStockGameTests {
     public static void theLocomotiveIsTwoBlocksUnderItsRoof(GameTestHelper h) {
         var template = h.getLevel().getStructureManager().getOrCreate(
             ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "trains/df4b"));
-        h.assertTrue(template.getSize().equals(new net.minecraft.core.Vec3i(5, 5, 21)),
-            "The DF4B is 21 blocks long and 5 blocks of schematic high (5.5 blocks with the rail): " + template.getSize());
+        h.assertTrue(template.getSize().equals(new net.minecraft.core.Vec3i(5, 4, 21)),
+            "The DF4B is 21 blocks long and 4 blocks of schematic high (4.5 blocks, 72px, with the rail): " + template.getSize());
         var settings = new StructurePlaceSettings();
         var registry = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
         // Hood shoulders, cab shoulders and the raked front roof corners together cover both sides of all 21 cells.
@@ -189,11 +189,12 @@ public final class RollingStockGameTests {
         for (var id : new String[] {"df4_roof_edge", "df4_cab_roof_edge", "df4_visor"})
             shoulders.addAll(template.filterBlocks(BlockPos.ZERO, settings,
                 registry.get(ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, id))));
-        h.assertTrue(shoulders.size() == 42 && shoulders.stream().allMatch(b -> b.pos().getY() == 4),
-            "Both roof shoulders of all 21 cells sit directly on the two-block body at height 4: " + shoulders.size());
+        h.assertTrue(shoulders.size() == 42 && shoulders.stream().allMatch(b -> b.pos().getY() == 3),
+            "Both roof shoulders of all 21 cells sit directly on the two-block body at height 3: " + shoulders.size());
         var concrete = template.filterBlocks(BlockPos.ZERO, settings, Blocks.GRAY_CONCRETE);
-        // 21 x 3 cubes minus the outer two of each end cell: the curved cab front narrows there, only the centre cube stays.
-        h.assertTrue(concrete.size() == 59 && concrete.stream().allMatch(b -> b.pos().getY() == 1), "Three-wide grey floor");
+        // 21 x 3 cubes minus the outer two of each end cell (the curved cab front narrows there), the pilot cells and the two bogey
+        // cells: the floor is level with the bogey blocks, one block above the rail, at height 0.
+        h.assertTrue(concrete.size() == 55 && concrete.stream().allMatch(b -> b.pos().getY() == 0), "Three-wide grey floor");
         h.succeed();
     }
 

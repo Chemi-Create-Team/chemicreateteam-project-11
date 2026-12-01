@@ -299,11 +299,13 @@ def sidewall():
     return panel_frame(16) + [box((1.4, 14.6, -1.9), (14.6, 16, -1.75), 'panel')]
 
 
-def skirt():
-    # Green lower body side with a thin mint stripe 8px above the bottom, hanging to a light-grey solebar at the bogie top.
-    return [box((0,0,14.25),(16,16,16),'panel',faces={'south':'cab_wall'}),
-            box((0,5.7,14.1),(16,7.3,14.25),'belt'),
-            box((0,-4,14.1),(16,0,16),'underframe')]
+def skirt(top=3):
+    # Green lower body side (model y 0..16 = the floor row, one block above the rail) with a thin mint stripe, hanging to a
+    # light-grey solebar 3px tall at the bottom. The equipment variants raise the green part (top = height of the solebar)
+    # and hang their tank / boxes below it.
+    belt = [box((0,top+5.7,14.1),(16,top+7.3,14.25),'belt')] if top + 7.3 <= 16 else []
+    return [box((0,top,14.25),(16,16,16),'panel',faces={'south':'cab_wall'}), *belt,
+            box((0,top-3,14.1),(16,top,16),'underframe')]
 
 
 def louvre_panel(top, bottom, tex):
@@ -362,10 +364,10 @@ def hatch():
 # Underframe equipment slung from the skirted side panels (the cell hangs below the floor: y < 0 is under the solebar).
 def tank_side():
     # Fuel tank: eight-sided section, light grey, three straps per cell.
-    tank = [box((0,-13,14.8),(16,-4,32),'underframe'), box((0,-15,17.2),(16,-13,29.6),'underframe'),
-            box((0,-14,15.4),(16,-13,17.2),'underframe')]
+    tank = [box((0,-3,14.8),(16,6,32),'underframe'), box((0,-5,17.2),(16,-3,29.6),'underframe'),
+            box((0,-4,15.4),(16,-3,17.2),'underframe')]
     for x in (0, 7.4, 15):
-        tank.append(box((x,-14.2,14.6),(x+1,-4,32),'metal'))
+        tank.append(box((x,-4.2,14.6),(x+1,6,32),'metal'))
     return tank
 
 
@@ -373,17 +375,17 @@ def battery_side():
     # Two battery boxes per cell with lids and handles.
     boxes = []
     for x in (.8, 8.6):
-        boxes += [box((x,-12.5,14.6),(x+6.6,-4,25),'underframe'), box((x-.2,-5.8,14.5),(x+6.8,-4.6,25.2),'metal'),
-                  box((x+2.2,-8.6,14.3),(x+4.4,-7.8,14.6),'sill')]
+        boxes += [box((x,-2.5,14.6),(x+6.6,6,25),'underframe'), box((x-.2,4.2,14.5),(x+6.8,5.4,25.2),'metal'),
+                  box((x+2.2,1.4,14.3),(x+4.4,2.2,14.6),'sill')]
     return boxes
 
 
 def reservoir_side():
     # Two air reservoirs lying along the car, with end bands.
-    el = octagon(20.5, -8.2, 0.4, 7.6, 10, 'underframe', axis='x') + octagon(20.5, -8.2, 8.4, 15.6, 10, 'underframe', axis='x')
+    el = octagon(20.5, 1.8, 0.4, 7.6, 8, 'underframe', axis='x') + octagon(20.5, 1.8, 8.4, 15.6, 8, 'underframe', axis='x')
     for x in (0.2, 7.4, 8.6, 15.2):
-        el += octagon(20.5, -8.2, x - .2 if x > 1 else x, x + .6, 10.6, 'metal', axis='x')
-    return el + [box((7.1,-7,16),(8.9,-4,20),'metal')]
+        el += octagon(20.5, 1.8, x - .2 if x > 1 else x, x + .6, 8.6, 'metal', axis='x')
+    return el + [box((7.1,3,16),(8.9,6,20),'metal')]
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -412,9 +414,9 @@ def lower_corner(port):
 
 def pilot_details():
     # Number plate on the valance, coupler recess fittings. Pilot cell x: body spans -16..32.
-    el = [box((2, 24, -.2), (14, 26.8, 1.3), 'metal', faces={'north': ('number', [0, 2, 16, 13])})]
-    el += [box((4.5, 8.9, -4.6), (11.5, 13.9, 4), 'cast'),
-           box((3.5, 9.5, -6), (8, 15, -3.65), 'seal'), box((8, 9.5, -6), (12, 11.4, -3.65), 'seal')]
+    el = [box((2, 12.6, -.2), (14, 15.4, 1.3), 'metal', faces={'north': ('number', [0, 2, 16, 13])})]
+    el += [box((4.5, 4.4, -4.6), (11.5, 9.4, 4), 'cast'),
+           box((3.5, 5.0, -6), (8, 10.4, -3.65), 'seal'), box((8, 5.0, -6), (12, 6.9, -3.65), 'seal')]
     return el
 
 
@@ -489,8 +491,8 @@ def main():
     # The side walls, skirts and door leaves are meshes (tools/generate_df4_sides.py -> df4_sides.bbmodel); only the underframe
     # equipment hung below them stays as flat boxes (details of the composite models, moved 1.6px in with the tucked solebar).
     models = {'diesel': diesel(), 'generator': generator(), 'nose_header': sidewall(),
-              'tank_side_detail': moved(tank_side(), 1.6), 'battery_side_detail': moved(battery_side(), 1.6),
-              'reservoir_side_detail': moved(reservoir_side(), 1.6),
+              'tank_side_detail': moved(tank_side(), 0.5), 'battery_side_detail': moved(battery_side(), 0.5),
+              'reservoir_side_detail': moved(reservoir_side(), 0.5),
               # details of the mesh blocks (the shells come from bbmodel_to_obj.py)
               'desk_detail': lower_corner(True), 'marker_panel_detail': lower_corner(False), 'pilot_detail': pilot_details(),
               'cab_roof_detail': roof_details('cab'), 'roof_detail': roof_details('hood'),
