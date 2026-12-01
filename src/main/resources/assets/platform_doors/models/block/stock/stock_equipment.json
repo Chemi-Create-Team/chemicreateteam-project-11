@@ -1,7 +1,6 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "floor": "platform_doors:block/stock/stock_floor",
     "beam": "platform_doors:block/stock/stock_beam",
     "cabinet": "platform_doors:block/stock/stock_cabinet",
     "strap": "platform_doors:block/stock/stock_strap",

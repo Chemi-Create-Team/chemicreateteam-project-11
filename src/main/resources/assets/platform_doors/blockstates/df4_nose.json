@@ -1,19 +1,82 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "platform_doors:block/stock/df4_nose"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "header": "false"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/df4_nose"
+      }
     },
-    "facing=east": {
-      "model": "platform_doors:block/stock/df4_nose",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "header": "true"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/df4_nose_header"
+      }
     },
-    "facing=south": {
-      "model": "platform_doors:block/stock/df4_nose",
-      "y": 180
+    {
+      "when": {
+        "facing": "east",
+        "header": "false"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/df4_nose",
+        "y": 90
+      }
     },
-    "facing=west": {
-      "model": "platform_doors:block/stock/df4_nose",
-      "y": 270
+    {
+      "when": {
+        "facing": "east",
+        "header": "true"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/df4_nose_header",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "header": "false"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/df4_nose",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "header": "true"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/df4_nose_header",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "header": "false"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/df4_nose",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "header": "true"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/df4_nose_header",
+        "y": 270
+      }
     }
-  }
+  ]
 }

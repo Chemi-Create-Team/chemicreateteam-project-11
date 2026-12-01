@@ -130,12 +130,9 @@ def window(aisle, right):
         put(.2,-8.95,2.6,9.3,-5.1,3.15,"quilt")
     return parts
 
-def window_panel():
-    # Same skin, painted waist, and roof-line stripe as the glazed wall; the two
-    # waist pinstripes in the finished side are on the lower side module.
-    return [box((0,0,-1.65),(16,16,1.5),"paint",{"south":"lining"}),
-            box((0,14.8,-2),(16,15.55,-1.65),"band"),
-            box((0,.45,1.5),(16,1.05,1.67),"wood")]
+def end_header():
+    # Plain end wall over a gangway door: same skin as the corner cheeks, same face line as the end corners.
+    return [box((0,0,-2),(16,16,1.5),"paint",{"south":"lining"})]
 
 def end_wall():
     # Northwest corner. The other end cheeks use the three quarter-turn rotations.
@@ -210,13 +207,13 @@ def main():
     for name,parts,particle in [
         ("eave_cap_a",eave(-2,0),"steel"),("eave_cap_b",eave(16,18),"steel"),
         ("roof_cap_a",roof(False,-2,0),"steel"),("roof_cap_b",roof(False,16,18),"steel"),
-        ("end_panel",window_panel(),"paint"),
+        ("end_header",end_header(),"paint"),
         ("end",end_wall(),"paint"),
         ("eave",eave(),"steel"),("roof",roof(False),"steel"),("vented_roof",roof(True),"steel"),
         ("lower_berth",berth(False),"quilt"),("upper_berth",berth(True),"quilt"),("washstand",washstand(),"ceramic")]:
         model(name,parts,particle)
     # Wall pieces standing in the outer cell, drawn 16px along local z.
-    for name,parts in [("side",side(False)),("marked_side",side(True)),("window_panel",window_panel()),
+    for name,parts in [("side",side(False)),("marked_side",side(True)),
                        *((f"{kind}_{half}",window(kind=="aisle_window",half=="right"))
                          for kind in ("window","aisle_window") for half in ("left","right"))]:
         model(name,parts,"paint",shift=True)

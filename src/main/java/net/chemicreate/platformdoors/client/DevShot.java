@@ -33,9 +33,13 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Dev-only visual check, active only with -Dplatform_doors.shot=OUTPUT_DIR. Builds a flat world, lays a straight track,
  * places and assembles trains/df4b_yw22c at a station, writes side / bogey / interior PNGs and quits.
+ * -Dplatform_doors.makeWorld=NAME instead builds the delivery world NAME (track, station, platform, the unassembled
+ * df4b_yw22c blocks), saves and quits; -Dplatform_doors.openWorld=NAME (with .shot) opens it, assembles and takes the shots.
  */
 final class DevShot {
     private static final BlockPos BASE = new BlockPos(-1, -59, 23);
+    private static final String MAKE = System.getProperty("platform_doors.makeWorld");
+    private static final String OPEN = System.getProperty("platform_doors.openWorld");
     private static int tick = -1, wait;
     private static boolean created;
 
@@ -47,8 +51,12 @@ final class DevShot {
         if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) {
             if (mc.screen instanceof TitleScreen && !created && ++wait > 60) {
                 created = true;
-                mc.createWorldOpenFlows().createFreshLevel("devshot" + System.currentTimeMillis(),
-                    new LevelSettings("devshot", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+                if (OPEN != null) {
+                    mc.createWorldOpenFlows().openWorld(OPEN, () -> { });
+                    return;
+                }
+                mc.createWorldOpenFlows().createFreshLevel(MAKE != null ? MAKE : "devshot" + System.currentTimeMillis(),
+                    new LevelSettings(MAKE != null ? MAKE : "devshot", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
                         new net.minecraft.world.level.GameRules(), WorldDataConfiguration.DEFAULT),
                     WorldOptions.defaultWithRandomSeed(), reg -> reg.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
             }
@@ -57,10 +65,23 @@ final class DevShot {
         tick++;
         var server = mc.getSingleplayerServer();
         mc.options.hideGui = true;
+        if (MAKE != null) {
+            switch (tick) {
+                case 100 -> server.execute(() -> makeWorld(server));
+                case 260 -> server.execute(() -> command(server, "save-all flush"));
+                case 300 -> mc.stop();
+                default -> { }
+            }
+            return;
+        }
+        if (OPEN != null) {
+            worldTick(mc, server);
+            return;
+        }
         switch (tick) {
             case 1 -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1200, 720);
             case 100 -> server.execute(() -> setup(server));
-            case 200 -> server.execute(() -> assemble(server));
+            case 200 -> server.execute(() -> assemble(server, true));
             case 280 -> cam(server, -17.5, -55.5, 57, -90, 3);
             case 340 -> shot(mc, "train_side.png");
             case 350 -> cam(server, -7, -58, 57, -90, 8);
@@ -119,6 +140,58 @@ final class DevShot {
         }
     }
 
+    /** The delivery world: straight track, a Create station on it, a platform, and the unassembled DF4B + YW22C blocks. */
+    private static void makeWorld(net.minecraft.server.MinecraftServer server) {
+        var level = server.overworld();
+        for (var rule : new String[] {"doDaylightCycle", "doWeatherCycle", "doMobSpawning"}) command(server, "gamerule " + rule + " false");
+        command(server, "difficulty peaceful");
+        command(server, "time set 6000");
+        command(server, "weather clear");
+        trackAndStation(server);
+        // Platform beside the train at door-sill height (floor top = BASE.y + 2). The station sits in a pit at its edge.
+        var stone = net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState();
+        var line = net.minecraft.world.level.block.Blocks.YELLOW_CONCRETE.defaultBlockState();
+        var stationPos = BASE.offset(2, -1, 2).east(3);
+        for (int x = stationPos.getX(); x <= stationPos.getX() + 4; x++)
+            for (int z = 18; z <= 75; z++)
+                for (int y = BASE.getY() - 1; y <= BASE.getY() + 1; y++) {
+                    var pos = new BlockPos(x, y, z);
+                    if (pos.equals(stationPos) || x == stationPos.getX() && z == stationPos.getZ() && y > stationPos.getY()) continue;
+                    level.setBlockAndUpdate(pos, x == stationPos.getX() && y == BASE.getY() + 1 ? line : stone);
+                }
+        var template = level.getStructureManager().getOrCreate(
+            ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "trains/df4b_yw22c"));
+        template.placeInWorld(level, BASE, BASE, new StructurePlaceSettings().addProcessor(SchematicProcessor.INSTANCE)
+            .setIgnoreEntities(false), level.random, 2);
+        command(server, "setworldspawn -6 -60 40");
+        command(server, "gamemode creative @p");
+        command(server, "tp @p -6.5 -60 40.5 -90 4");
+    }
+
+    /** Opened delivery world: show the loaded blocks, assemble at the station like a player would, and take the shots. */
+    private static void worldTick(Minecraft mc, net.minecraft.server.MinecraftServer server) {
+        switch (tick) {
+            case 1 -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1200, 720);
+            case 80 -> { command(server, "gamemode spectator @p"); cam(server, -17.5, -55.5, 57, -90, 3); }
+            case 140 -> shot(mc, "world_before.png");
+            case 150 -> server.execute(() -> assemble(server, false));
+            case 230 -> cam(server, -17.5, -55.5, 57, -90, 3);
+            case 290 -> shot(mc, "coach_side.png");
+            case 300 -> cam(server, 2.5, -56.9, 49, 0, -8);
+            case 360 -> shot(mc, "coach_inside.png");
+            case 370 -> cam(server, 1.5, -56.9, 66, 180, 0);
+            case 430 -> shot(mc, "coach_inside2.png");
+            case 440 -> cam(server, 11, -55.5, 57, 90, 3);
+            case 500 -> shot(mc, "coach_platform.png");
+            case 510 -> cam(server, -9, -57.5, 74, -150, 8);
+            case 570 -> shot(mc, "coach_end.png");
+            case 580 -> cam(server, -5.5, -58.9, 52, -90, 6);
+            case 640 -> shot(mc, "coach_underframe.png");
+            case 650 -> mc.stop();
+            default -> { }
+        }
+    }
+
     private static void command(net.minecraft.server.MinecraftServer server, String text) {
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), text);
     }
@@ -138,12 +211,16 @@ final class DevShot {
     }
 
     private static void setup(net.minecraft.server.MinecraftServer server) {
-        var level = server.overworld();
         command(server, "gamerule doDaylightCycle false");
         command(server, "gamerule doWeatherCycle false");
         command(server, "time set 6000");
         command(server, "weather clear");
         command(server, "gamemode spectator @p");
+        trackAndStation(server);
+    }
+
+    private static void trackAndStation(net.minecraft.server.MinecraftServer server) {
+        var level = server.overworld();
         var target = BASE.offset(2, -1, 2);
         for (int z = 0; z < 82; z++)
             level.setBlockAndUpdate(new BlockPos(BASE.getX() + 2, BASE.getY() - 1, z),
@@ -165,21 +242,22 @@ final class DevShot {
         var seat = PlatformDoors.HARD_SEAT.get().defaultBlockState();
         for (int z = 100; z < 116; z++) {
             for (int x = 100; x <= 102; x++) {
-                part(level, x, SEAT_Y - 1, z, "stock_sill", x == 100 ? Direction.WEST : x == 102 ? Direction.EAST : Direction.NORTH);
+                level.setBlockAndUpdate(new BlockPos(x, SEAT_Y - 1, z), net.minecraft.world.level.block.Blocks.GRAY_CONCRETE.defaultBlockState());
             }
             // Walls stand in the cells outside the floor; ground-level seats are in the lowest cell, so the walls start above.
             for (int x : new int[] {99, 103}) {
                 boolean west = x == 99;
-                part(level, x, SEAT_Y - 1, z, "stock_sill_edge", west ? Direction.WEST : Direction.EAST);
+                part(level, x, SEAT_Y - 1, z, "yw22c_side", west ? Direction.WEST : Direction.EAST);
+                level.setBlockAndUpdate(new BlockPos(x, SEAT_Y - 1, z), level.getBlockState(new BlockPos(x, SEAT_Y - 1, z))
+                    .setValue(net.chemicreate.platformdoors.stock.SkirtedStockPartBlock.SKIRT, true));
                 for (int y = SEAT_Y + 1; y <= SEAT_Y + 2; y++)
-                    part(level, x, y, z, z % 3 == 2 ? "yw22c_window_panel" : (z % 3 == 0) == west ? "yw22c_window_left" : "yw22c_window_right",
+                    part(level, x, y, z, (z % 2 == 0) == west ? "yw22c_window_left" : "yw22c_window_right",
                         west ? Direction.WEST : Direction.EAST);
             }
             for (int x : new int[] {100, 102})
                 part(level, x, SEAT_Y + 3, z, "yw22c_eave", x == 100 ? Direction.WEST : Direction.EAST);
             part(level, 101, SEAT_Y + 3, z, "yw22c_roof", Direction.NORTH);
             for (int x : new int[] {99, 103}) level.setBlockAndUpdate(new BlockPos(x, SEAT_Y, z), net.minecraft.world.level.block.Blocks.GREEN_CONCRETE.defaultBlockState());
-            part(level, 101, SEAT_Y - 1, z, "stock_deck", Direction.NORTH);
         }
         // Bays: a south-facing bench at z faces the north-facing one at z + 2; the next bay's backs touch at z + 2 / z + 3.
         for (int z = 102; z < 114; z += 3) {
@@ -221,15 +299,19 @@ final class DevShot {
         station.getBehaviour(DoorControlBehaviour.TYPE).set(mode);
     }
 
-    private static void assemble(net.minecraft.server.MinecraftServer server) {
+    private static void assemble(net.minecraft.server.MinecraftServer server, boolean place) {
         var level = server.overworld();
         var station = (StationBlockEntity) level.getBlockEntity(BASE.offset(2, -1, 2).east(3));
         station.enterAssemblyMode(null);
-        var template = level.getStructureManager().getOrCreate(
-            ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "trains/df4b_yw22c"));
-        template.placeInWorld(level, BASE, BASE, new StructurePlaceSettings().addProcessor(SchematicProcessor.INSTANCE)
-            .setIgnoreEntities(false), level.random, 2);
+        if (place) {
+            var template = level.getStructureManager().getOrCreate(
+                ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "trains/df4b_yw22c"));
+            template.placeInWorld(level, BASE, BASE, new StructurePlaceSettings().addProcessor(SchematicProcessor.INSTANCE)
+                .setIgnoreEntities(false), level.random, 2);
+        }
         station.assemble(UUID.randomUUID());
+        var train = station.getStation().getPresentTrain();
+        System.out.println("[DEVSHOT] assembled train: " + (train == null ? "none" : train.carriages.size() + " carriages, doubleEnded " + train.doubleEnded));
         station.exitAssemblyMode();
         stationDoors(server, DoorControl.NONE); // doors stay shut until the shot sequence releases them
     }

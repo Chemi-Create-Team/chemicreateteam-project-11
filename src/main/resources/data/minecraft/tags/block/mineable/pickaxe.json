@@ -7,8 +7,6 @@
     "platform_doors:full_pocket",
     "platform_doors:full_door",
     "platform_doors:full_fence",
-    "platform_doors:stock_deck",
-    "platform_doors:stock_sill",
     "platform_doors:stock_equipment",
     "platform_doors:stock_tank",
     "platform_doors:df4_side",
@@ -36,14 +34,10 @@
     "platform_doors:yw22c_upper_berth",
     "platform_doors:yw22c_washstand",
     "platform_doors:df4_cooling_intake",
-    "platform_doors:yw22c_window_panel",
     "platform_doors:swing_door",
-    "platform_doors:stock_sill_edge",
-    "platform_doors:df4_front_panel",
     "platform_doors:yw22c_window_left",
     "platform_doors:yw22c_window_right",
     "platform_doors:yw22c_aisle_window_left",
-    "platform_doors:yw22c_aisle_window_right",
-    "platform_doors:yw22c_end_panel"
+    "platform_doors:yw22c_aisle_window_right"
   ]
 }

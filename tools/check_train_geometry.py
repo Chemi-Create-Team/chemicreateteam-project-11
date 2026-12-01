@@ -129,6 +129,10 @@ class Trains:
             block_id, props = local['Name'], local.get('Properties', {})
             if block_id.startswith('platform_doors:yw22c_') and block_id.endswith(('window_left', 'window_right')):
                 coach_windows[props['facing']] += 1
+            if block_id == 'minecraft:gray_concrete':  # the interior floor: a plain full cube
+                body.append([[16*x,16*(y+1),16*z], [16*x+16,16*(y+2),16*z+16]])
+                collision.append(body[-1])
+                continue
             states = self.variant(block_id, props)
             if not isinstance(states, list):
                 states = [states]
@@ -149,8 +153,8 @@ class Trains:
             else:
                 # The stock Create chair / closed door geometry bounds are used for native furniture.
                 collision.extend(world(box) for box in visuals)
-        if name in ('yw22c', 'df4b_yw22c') and tuple(coach_windows.values()) != (12, 12):
-            raise ValueError(f'{name} must have six two-block window pairs on each side: {coach_windows}')
+        if name in ('yw22c', 'df4b_yw22c') and tuple(coach_windows.values()) != (20, 20):
+            raise ValueError(f'{name} must have ten two-block window pairs on each side: {coach_windows}')
         return merge(body), collision
 
 
@@ -185,6 +189,7 @@ if __name__ == '__main__':
         print(f'{name}: width {width:.2f}px, length {length:.2f}px, height above rail {height:.2f}px')
         assert abs(width-52) < 1 and abs(height-100) < 1, f'Outside the specified loading gauge: {name}'
         if name == 'yw22c':
+            assert abs(length-388) < .5, f'24 cells of 16px plus the 2px end walls, not {length}px'
             width = aisle_width(boxes)
             print(f'Straight sleeper aisle at standing height: {width:.2f}px (player 9.60px)')
             assert width >= 9.6

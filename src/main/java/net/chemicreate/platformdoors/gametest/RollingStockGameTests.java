@@ -94,7 +94,19 @@ public final class RollingStockGameTests {
     /** Walls stand outside the 3-wide floor: the interior columns are free and every window is a left/right pair. */
     private static void checkCoachWalls(GameTestHelper h, BlockPos coach) {
         var level = h.getLevel();
-        int left = 0;
+        int left = 0, glazed = 0;
+        for (int z = 0; z < 24; z++) {
+            for (int x : new int[] {1, 2, 3}) {
+                h.assertTrue(level.getBlockState(coach.offset(x, 1, z)).is(net.minecraft.world.level.block.Blocks.GRAY_CONCRETE),
+                    "Interior floor is plain grey concrete at " + coach.offset(x, 1, z));
+            }
+            for (int x : new int[] {0, 4}) {
+                var edge = level.getBlockState(coach.offset(x, 1, z));
+                h.assertTrue(edge.getBlock() instanceof net.chemicreate.platformdoors.stock.SkirtedStockPartBlock
+                        && edge.getValue(net.chemicreate.platformdoors.stock.SkirtedStockPartBlock.SKIRT),
+                    "Floor-level outer cell holds the side panel drawn as underframe band at " + coach.offset(x, 1, z));
+            }
+        }
         for (int z = 2; z <= 21; z++) {
             for (int y = 2; y <= 4; y++) {
                 for (int x : new int[] {1, 3}) {
@@ -109,6 +121,7 @@ public final class RollingStockGameTests {
             for (int x : new int[] {0, 4}) {
                 var state = level.getBlockState(coach.offset(x, 3, z));
                 var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+                if (id.endsWith("window_left") || id.endsWith("window_right")) glazed++;
                 if (id.endsWith("window_left")) {
                     left++;
                     var facing = state.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING);
@@ -119,7 +132,8 @@ public final class RollingStockGameTests {
                 }
             }
         }
-        h.assertTrue(left == 12, "Six window pairs on each side of the coach, found " + left);
+        h.assertTrue(left == 20 && glazed == 40, "Continuous run of ten window pairs on each side, no wall between: "
+            + left + " pairs, " + glazed + " halves");
     }
 
     private static void checkBoardingAndDrive(GameTestHelper h, Train train, int placedBlocks) {

@@ -1,7 +1,7 @@
 {
   "type": "minecraft:stonecutting",
   "ingredient": {
-    "item": "platform_doors:stock_deck"
+    "item": "create:iron_sheet"
   },
   "result": {
     "id": "platform_doors:stock_equipment",

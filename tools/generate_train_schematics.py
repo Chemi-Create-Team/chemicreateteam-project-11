@@ -8,8 +8,16 @@ from nbtlib import Compound, Double, File, Float, Int, List, String
 OUT = Path(__file__).resolve().parents[1] / "src/main/resources/data/platform_doors/structure/trains"
 
 
-def part(name, facing):
-    return ("platform_doors:" + name, (("facing", facing),))
+FLOOR = ("minecraft:gray_concrete", ())  # the interior floor: an ordinary grey smooth block
+
+
+def part(name, facing, **flags):
+    # Boolean states of the skirted side panel and the header-capable end/nose part are always written out.
+    if name in ("df4_side", "yw22c_side"):
+        flags.setdefault("skirt", "false")
+    if name in ("df4_nose", "yw22c_end"):
+        flags.setdefault("header", "false")
+    return ("platform_doors:" + name, tuple(sorted({"facing": facing, **flags}.items())))
 
 
 def create(name, **properties):
@@ -48,14 +56,15 @@ def door(blocks, x, z, outward, hinge_side=None):
             put(blocks, (x, y, z), ("platform_doors:swing_door", (("facing", inward), ("half", half), ("hinge", hinge))))
 
 
-def deck(length, bogeys):
+def deck(length, bogeys, side):
+    # Grey floor in the three inner columns; the outer cells at floor level hold the side panel as the dark underframe band
+    # (skirt=true), so the walls above stand on it and the body is joined to the floor by face contact.
     blocks = {}
     for z in range(length):
-        put(blocks, (0, 1, z), part("stock_sill", "west"))
-        put(blocks, (1, 1, z), part("stock_deck", "north"))
-        put(blocks, (2, 1, z), part("stock_sill", "east"))
-        put(blocks, (-1, 1, z), part("stock_sill_edge", "west"))
-        put(blocks, (3, 1, z), part("stock_sill_edge", "east"))
+        for x in range(3):
+            put(blocks, (x, 1, z), FLOOR)
+        put(blocks, (-1, 1, z), part(side, "west", skirt="true"))
+        put(blocks, (3, 1, z), part(side, "east", skirt="true"))
     for z in bogeys:
         put(blocks, (1, 0, z), create("small_bogey", axis="z"))
     return blocks
@@ -63,7 +72,7 @@ def deck(length, bogeys):
 
 def locomotive():
     length = 21
-    blocks = deck(length, (3, 17))
+    blocks = deck(length, (3, 17), "df4_side")
     for z in range(7, 14):
         put(blocks, (1, 0, z), part("stock_tank" if 8 <= z <= 12 else "stock_equipment", "north"))
     for z, end, driver, marker, port, starboard in (
@@ -76,9 +85,9 @@ def locomotive():
             put(blocks, (x, 3, z), part("df4_windscreen", direction))
         put(blocks, (1, 3, z), part("df4_windscreen_center", end))
         # Third interior layer: solid front header. The driver-side corner faces the front, the other one is a side wall.
-        put(blocks, (driver, 4, z), part("df4_front_panel", port))
+        put(blocks, (driver, 4, z), part("df4_nose", port, header="true"))
         put(blocks, (wall_x(marker), 4, z), part("df4_side", starboard))
-        put(blocks, (1, 4, z), part("df4_front_panel", end))
+        put(blocks, (1, 4, z), part("df4_nose", end, header="true"))
     for z in range(length):
         for x, outward in ((0, "west"), (2, "east")):
             put(blocks, (x, 5, z), part("df4_roof_edge", outward))
@@ -107,22 +116,22 @@ def locomotive():
 
 
 def upper_wall(x, z):
-    # Two-block windows in bays z=3..20: pairs at z=3,4 / 6,7 / ... / 18,19, one pillar panel between them. The
-    # corridor-side (x=2) pairs over the three seats also carry the folding table.
-    if not 3 <= z <= 20 or (z - 3) % 3 == 2:
-        return "yw22c_window_panel"
-    first = (z - 3) % 3 == 0
+    # Continuous run of two-block windows over z=2..21, left/right halves alternating with no wall between pairs. The
+    # corridor-side (x=2) pairs over the three seats (z=4, 10, 16) also carry the folding table.
+    first = (z - 2) % 2 == 0
     # Seen from outside the car the lower-z block is on the left of the west wall and on the right of the east wall.
     half = "left" if first == (x == 0) else "right"
-    aisle = "aisle_" if x == 2 and (z - 3) // 3 % 2 == 0 else ""
+    aisle = "aisle_" if x == 2 and (z - 2) // 2 % 3 == 1 else ""
     return f"yw22c_{aisle}window_{half}"
 
 
 def coach():
+    # 24 cells z=0..23 (end walls, which stand 2px past the end cells, are included in the 24): end walls 0 and 23, side doors 1 and 22, windows 2..21,
+    # berth bays 3..20 (three cells each), washstand 21, gangway doors at both ends, bogeys under cells 3 and 20.
     length = 24
-    blocks = deck(length, (3, 20))
-    for z in (7, 8, 10, 11, 15, 16):
-        put(blocks, (1, 0, z), part("stock_equipment" if z < 10 else "stock_tank", "north"))
+    blocks = deck(length, (3, 20), "yw22c_side")
+    for z in (6, 7, 8, 10, 11, 13, 15, 16, 17):
+        put(blocks, (1, 0, z), part("stock_equipment" if z in (6, 7, 8, 13, 17) else "stock_tank", "north"))
     for z in range(length):
         for x, outward in ((0, "west"), (2, "east")):
             put(blocks, (x, 5, z), part("yw22c_eave", outward))
@@ -133,17 +142,17 @@ def coach():
             elif z in (1, 22):
                 # Hinged towards the nearer end of the car so the opened leaf rests against the vestibule wall.
                 door(blocks, x, z, outward, "north" if z == 1 else "south")
-                put(blocks, (wall_x(x), 4, z), part("yw22c_window_panel", outward))
+                put(blocks, (wall_x(x), 4, z), part("yw22c_side", outward))
             else:
-                put(blocks, (wall_x(x), 4, z), part("yw22c_window_panel", outward))
+                put(blocks, (wall_x(x), 4, z), part("yw22c_side", outward))
                 put(blocks, (wall_x(x), 2, z), part("yw22c_marked_side" if z == 4 else "yw22c_side", outward))
                 put(blocks, (wall_x(x), 3, z), part(upper_wall(x, z), outward))
         crown = "yw22c_vented_roof" if z in (4, 8, 12, 16, 20) else "yw22c_roof"
         put(blocks, (1, 5, z), part(crown, "north"))
     door(blocks, 1, 0, "north", "west")
     door(blocks, 1, length - 1, "south", "west")
-    put(blocks, (1, 4, 0), part("yw22c_end_panel", "north"))
-    put(blocks, (1, 4, length - 1), part("yw22c_end_panel", "south"))
+    put(blocks, (1, 4, 0), part("yw22c_end", "north", header="true"))
+    put(blocks, (1, 4, length - 1), part("yw22c_end", "south", header="true"))
     # Six open bays: two stacks of three bunks per bay, with a continuous aisle at x=2.
     for z in (3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20):
         put(blocks, (1, 2, z), part("yw22c_lower_berth", "west"))

@@ -17,15 +17,12 @@ def walls(depth):
 # Low-complexity north-facing selection/collision volumes. Opposite side panels rotate
 # into the opposite edge cell, leaving the aisle and the actual doorways clear.
 shapes = {
-    "deck": [[0, 12, 0, 16, 16, 16], [3, 3, 0, 13, 12, 16]],
-    "sill": [[0, 12, 0, 16, 16, 16], [0, 3, 0, 16, 12, 2]],
     "equipment": [[1, 3, 1, 15, 14, 15], [4, 14, 3, 12, 16, 13]],
     "tank": [[0, 3, 3, 16, 13, 13], [2, 5, 1, 14, 11, 15], [3, 13, 4, 13, 16, 12]],
     "wall": walls(2),
     # Side walls stand in the cell outside the 48px floor. Their model is drawn at local z 14..17.5 so the wall face is where it
     # always was; only the 14..16 part is solid, the 1.5px inside the interior column has no shape.
     "side": [[0, 0, 14, 16, 16, 16]],
-    "sill_edge": [[0, 12, 14, 16, 16, 16], [0, 3, 14, 16, 12, 16]],
     "right_cheek": walls(2) + [[14.5, 0, -2, 18, 16, 16]],
     "windscreen": [[0, 0, -.5, 16, 8, 2.5], [0, 8, 2, 16, 16, 5]],
     "corner_glass": [[-1, 0, -1, 16, 8, 2.5], [0, 8, 2, 16, 16, 5], [-1, 0, 0, 1.5, 16, 16]],
@@ -44,9 +41,6 @@ shapes = {
 }
 # ID, English, Japanese, collision profile. Model IDs match the block IDs.
 parts = [
-    ("stock_deck","Carriage Deck","車両用床板","deck"),
-    ("stock_sill","Carriage Side Sill","車両用側梁付き床板","sill"),
-    ("stock_sill_edge","Carriage Sill Edge","車両用側梁縁","sill_edge"),
     ("stock_equipment","Underframe Equipment Cabinet","床下機器箱","equipment"),
     ("stock_tank","Underframe Tank","床下タンク","tank"),
     ("df4_side","DF4B Side Panel","東風4B形 側板","side"),
@@ -54,7 +48,6 @@ parts = [
     ("df4_cooling_intake","DF4B Cooling Air Intake","東風4B形 冷却空気取入口","side"),
     ("df4_cab_window","DF4B Cab Side Window","東風4B形 運転室側窓","side"),
     ("df4_nose","DF4B Numbered Nose","東風4B形 前面標識板","wall"),
-    ("df4_front_panel","DF4B Front Header Panel","東風4B形 前面上部板","wall"),
     ("df4_marker_panel","DF4B Marker Light Panel","東風4B形 標識灯パネル","right_cheek"),
     ("df4_windscreen","DF4B Cab Windscreen","東風4B形 前面窓","corner_glass"),
     ("df4_windscreen_center","DF4B Center Windscreen","東風4B形 中央前面窓","windscreen"),
@@ -72,8 +65,6 @@ parts = [
     ("yw22c_window_right","YW22C Compartment Window (Right Half)","YW22C形 寝台室窓（右半分）","side"),
     ("yw22c_aisle_window_left","YW22C Corridor Window (Left Half)","YW22C形 通路側窓（左半分）","side"),
     ("yw22c_aisle_window_right","YW22C Corridor Window (Right Half)","YW22C形 通路側窓（右半分）","side"),
-    ("yw22c_window_panel","YW22C Window Pillar Panel","YW22C形 窓間側板","side"),
-    ("yw22c_end_panel","YW22C End Header Panel","YW22C形 妻面上部板","wall"),
     ("yw22c_end","YW22C Vestibule Corner","YW22C形 デッキ妻角","end"),
     ("yw22c_eave","YW22C Curved Roof Shoulder","YW22C形 丸屋根肩部","eave"),
     ("yw22c_roof","YW22C Roof Crown","YW22C形 丸屋根中央部","roof"),
@@ -86,21 +77,18 @@ def ingredient(item):
     return {"tag":item[1:]} if item.startswith("#") else {"item":item}
 
 plate = "create:iron_sheet"
-alloy = "create:andesite_alloy"
-deck = ID+"stock_deck"
 df_side, yw_side = ID+"df4_side", ID+"yw22c_side"
 glass = "minecraft:glass_pane"
 # Most profiles are cut from a matching panel. Windows, bedding and machinery use their own materials.
 craft = {
-    "stock_deck": ([plate,plate,alloy], 6),
-    "df4_side": ([deck,"minecraft:green_dye","minecraft:lime_dye"], 3),
-    "yw22c_side": ([deck,"minecraft:green_dye","minecraft:yellow_dye"], 3),
+    "df4_side": ([plate,"minecraft:green_dye","minecraft:lime_dye"], 3),
+    "yw22c_side": ([plate,"minecraft:green_dye","minecraft:yellow_dye"], 3),
     "df4_cab_window": ([df_side, glass], 2),
     "df4_headlamp": ([df_side, glass, "minecraft:glowstone_dust"], 1),
     "df4_marker_panel": ([df_side,"minecraft:redstone_torch"], 2),
     "df4_radiator_roof": ([df_side, "create:propeller"], 1),
-    "df4_diesel": ([deck, "minecraft:piston", "create:shaft"], 2),
-    "df4_generator": ([deck, "create:shaft", "minecraft:copper_ingot"], 1),
+    "df4_diesel": ([plate, "minecraft:piston", "create:shaft"], 2),
+    "df4_generator": ([plate, "create:shaft", "minecraft:copper_ingot"], 1),
     "df4_desk": ([df_side, "minecraft:lever", "minecraft:compass"], 1),
     "yw22c_window_left": ([yw_side, glass], 2),
     "yw22c_lower_berth": ([plate, "#minecraft:planks", "#minecraft:wool", "minecraft:ladder"], 1),
@@ -108,15 +96,19 @@ craft = {
     "yw22c_washstand": (["minecraft:bucket", plate, "#minecraft:planks"], 1),
 }
 WINDOWS = ("yw22c_window_right","yw22c_aisle_window_left","yw22c_aisle_window_right")
-# Roof parts grow 2px at a car end with no neighbour (see StockParts.CAPPED): model family, and the axis it extends along.
+# Roof parts grow 2px at a car end with no neighbour (see CappedStockPartBlock): model family, and the axis it extends along.
 CAPPED = {"yw22c_roof":"yw22c_roof","yw22c_vented_roof":"yw22c_roof","yw22c_eave":"yw22c_eave","df4_roof":"df4_roof",
           "df4_headlamp":"df4_roof","df4_radiator_roof":"df4_roof","df4_roof_edge":"df4_roof_edge"}
+# Parts with an extra boolean state and the model it selects: skirt = the dark underframe band of a floor-level side panel,
+# header = the plain wall over a door / windscreen (see SkirtedStockPartBlock, HeaderStockPartBlock).
+FLAGGED = {"df4_side":("skirt","platform_doors:block/stock/stock_skirt"), "yw22c_side":("skirt","platform_doors:block/stock/stock_skirt"),
+           "df4_nose":("header",ID+"block/stock/df4_nose_header"), "yw22c_end":("header",ID+"block/stock/yw22c_end_header")}
 def recipe_for(name):
     result = {"id":ID+name,"count":1}
     if name in craft:
         ingredients, result["count"] = craft[name]
         return {"type":"minecraft:crafting_shapeless","category":"building","ingredients":list(map(ingredient,ingredients)),"result":result}, ingredients[0]
-    source = df_side if name.startswith("df4_") else yw_side if name.startswith("yw22c_") else deck
+    source = df_side if name.startswith("df4_") else yw_side if name.startswith("yw22c_") else plate
     if name.startswith("df4_windscreen"): source = ID+"df4_cab_window"
     if name in WINDOWS: source = ID+"yw22c_window_left"
     return {"type":"minecraft:stonecutting","ingredient":ingredient(source),"result":result}, source
@@ -132,6 +124,11 @@ def generate():
                                   for angle,face in turns]+[
                 {"when":{"facing":face,"end_"+end:"true"},"apply":{"model":f"{fam}_cap_{end}",**({"y":angle} if angle else {})}}
                 for angle,face in turns for end in "ab"]}
+        elif key in FLAGGED:
+            flag, flagged = FLAGGED[key]
+            cases = [({flag:"false"},model),({flag:"true"},flagged)]
+            state = {"multipart":[{"when":{"facing":face,**when},"apply":{"model":m,**({"y":angle} if angle else {})}}
+                                  for angle,face in turns for when,m in cases]}
         else:
             state = {"variants":{"facing="+face:{"model":model,**({"y":angle} if angle else {})} for angle,face in turns}}
         write(ASSETS/f"blockstates/{key}.json", state)

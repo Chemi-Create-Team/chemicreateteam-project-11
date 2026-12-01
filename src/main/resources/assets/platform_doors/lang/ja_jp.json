@@ -14,8 +14,6 @@
   "platform_doors.control.aligned": "駅連動：列車ドアに合う開口だけ開扉",
   "platform_doors.control.no_station": "64ブロック以内に線路に接続された駅が見つかりません",
   "itemGroup.platform_doors.rolling_stock": "中国鉄道の車両部品",
-  "block.platform_doors.stock_deck": "車両用床板",
-  "block.platform_doors.stock_sill": "車両用側梁付き床板",
   "block.platform_doors.stock_equipment": "床下機器箱",
   "block.platform_doors.stock_tank": "床下タンク",
   "block.platform_doors.df4_side": "東風4B形 側板",
@@ -44,14 +42,10 @@
   "block.platform_doors.yw22c_washstand": "YW22C形 洗面台",
   "platform_doors.bogey.df4_three_axle": "東風4B形 三軸台車",
   "block.platform_doors.df4_cooling_intake": "東風4B形 冷却空気取入口",
-  "block.platform_doors.yw22c_window_panel": "YW22C形 窓間側板",
   "block.platform_doors.swing_door": "客車用開き戸",
   "block.platform_doors.hard_seat": "硬座座席",
-  "block.platform_doors.stock_sill_edge": "車両用側梁縁",
-  "block.platform_doors.df4_front_panel": "東風4B形 前面上部板",
   "block.platform_doors.yw22c_window_left": "YW22C形 寝台室窓（左半分）",
   "block.platform_doors.yw22c_window_right": "YW22C形 寝台室窓（右半分）",
   "block.platform_doors.yw22c_aisle_window_left": "YW22C形 通路側窓（左半分）",
-  "block.platform_doors.yw22c_aisle_window_right": "YW22C形 通路側窓（右半分）",
-  "block.platform_doors.yw22c_end_panel": "YW22C形 妻面上部板"
+  "block.platform_doors.yw22c_aisle_window_right": "YW22C形 通路側窓（右半分）"
 }

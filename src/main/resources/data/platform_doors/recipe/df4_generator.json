@@ -3,7 +3,7 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "platform_doors:stock_deck"
+      "item": "create:iron_sheet"
     },
     {
       "item": "create:shaft"

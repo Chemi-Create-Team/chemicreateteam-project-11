@@ -14,8 +14,6 @@
   "platform_doors.control.aligned": "Station linked: open aligned spans",
   "platform_doors.control.no_station": "No connected train station within 64 blocks",
   "itemGroup.platform_doors.rolling_stock": "Chinese Rolling Stock",
-  "block.platform_doors.stock_deck": "Carriage Deck",
-  "block.platform_doors.stock_sill": "Carriage Side Sill",
   "block.platform_doors.stock_equipment": "Underframe Equipment Cabinet",
   "block.platform_doors.stock_tank": "Underframe Tank",
   "block.platform_doors.df4_side": "DF4B Side Panel",
@@ -44,14 +42,10 @@
   "block.platform_doors.yw22c_washstand": "YW22C Washstand",
   "platform_doors.bogey.df4_three_axle": "DF4B Three-Axle Bogey",
   "block.platform_doors.df4_cooling_intake": "DF4B Cooling Air Intake",
-  "block.platform_doors.yw22c_window_panel": "YW22C Window Pillar Panel",
   "block.platform_doors.swing_door": "YW22C Coach Swing Door",
   "block.platform_doors.hard_seat": "YZ22 Hard Seat",
-  "block.platform_doors.stock_sill_edge": "Carriage Sill Edge",
-  "block.platform_doors.df4_front_panel": "DF4B Front Header Panel",
   "block.platform_doors.yw22c_window_left": "YW22C Compartment Window (Left Half)",
   "block.platform_doors.yw22c_window_right": "YW22C Compartment Window (Right Half)",
   "block.platform_doors.yw22c_aisle_window_left": "YW22C Corridor Window (Left Half)",
-  "block.platform_doors.yw22c_aisle_window_right": "YW22C Corridor Window (Right Half)",
-  "block.platform_doors.yw22c_end_panel": "YW22C End Header Panel"
+  "block.platform_doors.yw22c_aisle_window_right": "YW22C Corridor Window (Right Half)"
 }

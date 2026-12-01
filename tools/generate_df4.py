@@ -427,7 +427,7 @@ def main():
               'roof': roof(), 'headlamp': roof('headlamp'), 'radiator_roof': roof('fan'),
               'pilot': pilot(), 'diesel': diesel(), 'generator': generator()}
     models.update({'roof_edge_cap_a': roof_edge(-2, 0), 'roof_edge_cap_b': roof_edge(16, 18),
-                   'roof_cap_a': roof('cap', -2, 0), 'roof_cap_b': roof('cap', 16, 18), 'front_panel': sidewall()})
+                   'roof_cap_a': roof('cap', -2, 0), 'roof_cap_b': roof('cap', 16, 18), 'nose_header': sidewall()})
     for name, elems in models.items():
         default = 'roof' if name.startswith(('roof','headlamp','radiator_roof')) else (
             'cast' if name in ('diesel','generator','pilot') else 'green')

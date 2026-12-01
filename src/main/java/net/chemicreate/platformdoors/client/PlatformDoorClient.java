@@ -18,7 +18,7 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 @Mod(value = PlatformDoors.MOD_ID, dist = Dist.CLIENT)
 public final class PlatformDoorClient {
     public PlatformDoorClient(IEventBus bus) {
-        if (System.getProperty("platform_doors.shot") != null) DevShot.register();
+        if (System.getProperty("platform_doors.shot") != null || System.getProperty("platform_doors.makeWorld") != null) DevShot.register();
         bus.addListener(EntityRenderersEvent.RegisterRenderers.class,
             event -> event.registerBlockEntityRenderer(PlatformDoors.UNIT_ENTITY.get(), PlatformDoorRenderer::new));
         bus.addListener(EntityRenderersEvent.RegisterRenderers.class,
