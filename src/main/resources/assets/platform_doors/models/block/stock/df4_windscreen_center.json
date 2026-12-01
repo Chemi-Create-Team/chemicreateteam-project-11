@@ -1,1 +1,14 @@
-{"parent":"minecraft:block/block","render_type":"minecraft:cutout","textures":{"cab_wall":"platform_doors:block/stock/df4_cab_wall","glass":"platform_doors:block/stock/df4_glass","green":"platform_doors:block/stock/df4_green","seal":"platform_doors:block/stock/df4_seal","wiper":"platform_doors:block/stock/df4_wiper","particle":"#green"},"elements":[{"from":[0,0,-2],"to":[16,3.7,0.6],"faces":{"north":{"texture":"#green","uv":[0,0,16,3.7]},"south":{"texture":"#cab_wall","uv":[0,0,16,3.7]},"east":{"texture":"#green","uv":[0,0,2.6,3.7]},"west":{"texture":"#green","uv":[0,0,2.6,3.7]},"up":{"texture":"#green","uv":[0,0,16,2.6]},"down":{"texture":"#green","uv":[0,0,16,2.6]}},"rotation":{"axis":"x","angle":22.5,"origin":[8,0,-2]}},{"from":[0,3.7,-2],"to":[16,4.4,0.6],"faces":{"north":{"texture":"#seal","uv":[0,0,16,0.7]},"south":{"texture":"#cab_wall","uv":[0,0,16,0.7]},"east":{"texture":"#seal","uv":[0,0,2.6,0.7]},"west":{"texture":"#seal","uv":[0,0,2.6,0.7]},"up":{"texture":"#seal","uv":[0,0,16,2.6]},"down":{"texture":"#seal","uv":[0,0,16,2.6]}},"rotation":{"axis":"x","angle":22.5,"origin":[8,0,-2]}},{"from":[7.1,4.4,-2],"to":[8.9,17.4,0.6],"faces":{"north":{"texture":"#green","uv":[0,0,1.8,13.0]},"south":{"texture":"#cab_wall","uv":[0,0,1.8,13.0]},"east":{"texture":"#green","uv":[0,0,2.6,13.0]},"west":{"texture":"#green","uv":[0,0,2.6,13.0]},"up":{"texture":"#green","uv":[0,0,1.8,2.6]},"down":{"texture":"#green","uv":[0,0,1.8,2.6]}},"rotation":{"axis":"x","angle":22.5,"origin":[8,0,-2]}},{"from":[0,4.4,-1.35],"to":[7.1,17.4,-0.95],"faces":{"north":{"texture":"#wiper","uv":[0,0,16,16]},"south":{"texture":"#wiper","uv":[0,0,16,16]},"east":{"texture":"#glass","uv":[0,0,0.4,13.0]},"west":{"texture":"#glass","uv":[0,0,0.4,13.0]},"up":{"texture":"#glass","uv":[0,0,7.1,0.4]},"down":{"texture":"#glass","uv":[0,0,7.1,0.4]}},"rotation":{"axis":"x","angle":22.5,"origin":[8,0,-2]}},{"from":[8.9,4.4,-1.35],"to":[16,17.4,-0.95],"faces":{"north":{"texture":"#wiper","uv":[0,0,16,16]},"south":{"texture":"#wiper","uv":[0,0,16,16]},"east":{"texture":"#glass","uv":[0,0,0.4,13.0]},"west":{"texture":"#glass","uv":[0,0,0.4,13.0]},"up":{"texture":"#glass","uv":[0,0,7.1,0.4]},"down":{"texture":"#glass","uv":[0,0,7.1,0.4]}},"rotation":{"axis":"x","angle":22.5,"origin":[8,0,-2]}}]}
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "green": "platform_doors:block/stock/df4_green",
+    "cab_wall": "platform_doors:block/stock/df4_cab_wall",
+    "seal": "platform_doors:block/stock/df4_seal",
+    "wiper": "platform_doors:block/stock/df4_wiper",
+    "particle": "platform_doors:block/stock/df4_green"
+  },
+  "model": "platform_doors:models/block/stock/df4_windscreen_center.obj"
+}

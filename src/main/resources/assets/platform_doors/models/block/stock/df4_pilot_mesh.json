@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "green": "platform_doors:block/stock/df4_green",
+    "belt": "platform_doors:block/stock/df4_belt",
+    "underframe": "platform_doors:block/stock/df4_underframe",
+    "metal": "platform_doors:block/stock/df4_metal",
+    "plow": "platform_doors:block/stock/df4_plow",
+    "seal": "platform_doors:block/stock/df4_seal",
+    "particle": "platform_doors:block/stock/df4_green"
+  },
+  "model": "platform_doors:models/block/stock/df4_pilot.obj"
+}

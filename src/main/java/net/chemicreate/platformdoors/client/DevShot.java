@@ -40,7 +40,7 @@ final class DevShot {
     private static final BlockPos BASE = new BlockPos(-1, -59, 23);
     private static final String MAKE = System.getProperty("platform_doors.makeWorld");
     private static final String OPEN = System.getProperty("platform_doors.openWorld");
-    /** With -Dplatform_doors.loco=1 only the three locomotive reference shots are taken (3/4 front, side, cab). */
+    /** With -Dplatform_doors.loco=1 only the locomotive reference shots are taken (3/4 front, side, cab, front, far, bogies, low 3/4, top). */
     private static final boolean LOCO = System.getProperty("platform_doors.loco") != null;
     private static int tick = -1, wait;
     private static boolean created;
@@ -82,7 +82,7 @@ final class DevShot {
         }
         if (LOCO) {
             switch (tick) {
-                case 1 -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1200, 720);
+                case 1 -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1600, 960);
                 case 100 -> server.execute(() -> setup(server));
                 case 200 -> server.execute(() -> assemble(server, true));
                 case 280 -> cam(server, 8, -55.9, 19.5, 35, 3);
@@ -91,7 +91,7 @@ final class DevShot {
                 case 410 -> shot(mc, "df4_side.png");
                 case 420 -> cam(server, 1.5, -56.9, 27.5, 180, 12);
                 case 480 -> shot(mc, "df4_cab.png");
-                case 490 -> cam(server, 2.5, -56.6, 17, 0, 3);
+                case 490 -> cam(server, 1.5, -58.2, 15.5, 0, 1);
                 case 550 -> shot(mc, "df4_front.png");
                 case 560 -> cam(server, 12, -54, 6, 28, 6);
                 case 620 -> shot(mc, "df4_far.png");
@@ -99,7 +99,11 @@ final class DevShot {
                 case 700 -> shot(mc, "df4_bogie.png");
                 case 710 -> cam(server, -3.2, -59.5, 27.2, -90, -2);
                 case 770 -> shot(mc, "df4_bogie2.png");
-                case 780 -> mc.stop();
+                case 780 -> look(server, 4.3, -60.4, 17.7, 2.0, -58.4, 23); // low front 3/4, like the reference photo
+                case 840 -> shot(mc, "df4_34low.png");
+                case 850 -> cam(server, 1.5, -47, 27, 180, 90); // straight down over the nose, front at the top
+                case 910 -> shot(mc, "df4_top.png");
+                case 920 -> mc.stop();
                 default -> { }
             }
             return;
@@ -229,6 +233,10 @@ final class DevShot {
 
     private static void cam(net.minecraft.server.MinecraftServer server, double x, double y, double z, float yaw, float pitch) {
         server.execute(() -> command(server, "tp @p %s %s %s %s %s".formatted(x, y, z, yaw, pitch)));
+    }
+
+    private static void look(net.minecraft.server.MinecraftServer server, double x, double y, double z, double tx, double ty, double tz) {
+        server.execute(() -> command(server, "tp @p %s %s %s facing %s %s %s".formatted(x, y, z, tx, ty, tz)));
     }
 
     private static void shot(Minecraft mc, String name) {

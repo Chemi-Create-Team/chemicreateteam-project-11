@@ -26,22 +26,21 @@ shapes = {
     # Lower half of a 2px plate against the south edge (north = outside); the top-half shape is this one raised 8px in Java.
     "lower_plate": [[0, 0, 14, 16, 8, 16]],
     "right_cheek": walls(2) + [[14.5, 0, -2, 18, 16, 16]],
-    # The windscreen leans back 22.5 degrees. Corner blocks are turned across the diagonal for the other side, so their
+    # The windscreen leans back in small steps (about 9 degrees overall). Corner blocks are turned across the diagonal for the other side, so their
     # shapes are symmetric under swapping x and z.
     "windscreen": [[0, 0, -2, 16, 6, 2.6], [0, 6, 0, 16, 16, 6.5]],
     "corner_glass": [[-2, 0, -2, 16, 8, 2.6], [-2, 0, -2, 2.6, 8, 16], [0, 8, 0, 16, 16, 6.5], [0, 8, 0, 6.5, 16, 16],
                      [-2, 8, 0, 1.5, 16, 16], [0, 8, -2, 16, 16, 1.5]],
-    "visor": [[-2, 0, 2, 16, 12.5, 16], [2, 0, -2, 16, 12.5, 16]],
+    "visor": [[-2, 0, 2, 16, 9, 16], [2, 0, -2, 16, 9, 16]],
     "end": [[-2, 0, -2, 1.5, 16, 16], [-2, 0, -2, 16, 16, 1.5]],
     "roof": [[0, 0, 0, 16, 9.5, 16]],
     "eave": [[0, 0, -2, 16, 3, 16], [0, 3, 2, 16, 6, 16], [0, 6, 8, 16, 8.5, 16]],
-    # DF4B roof: two-block body under a 12.5px crown (13.5px with the fan or ridge), stepped rounded shoulders.
-    "df4_eave": [[0, 0, -2, 16, 2.8, 16], [0, 2.8, 0, 16, 5.4, 16], [0, 5.4, 5, 16, 8, 16], [0, 8, 10, 16, 10.4, 16], [0, 10.4, 14, 16, 11.7, 16]],
-    # Cab roof: rounder shoulder, crown 12.5px.
-    "cab_eave": [[0, 0, -2, 16, 2.8, 16], [0, 2.8, 0, 16, 6, 16], [0, 6, 3, 16, 8.5, 16], [0, 8.5, 8, 16, 10.5, 16], [0, 10.5, 12, 16, 12.5, 16]],
-    "cab_crown": [[0, 0, 0, 16, 12.5, 16]],
-    "df4_roof": [[0, 0, 0, 16, 11.8, 16]],
-    "df4_fan_roof": [[0, 0, 0, 16, 13.5, 16]],
+    # DF4B roof: a shallow arc over the two-block body, crown 9.6px over the ceiling (9px over the cab), no dome.
+    "df4_eave": [[0, 0, -2, 16, 3, 16], [0, 3, 0, 16, 4.6, 16], [0, 4.6, 4, 16, 6.4, 16], [0, 6.4, 9, 16, 7.9, 16], [0, 7.9, 14, 16, 8.8, 16]],
+    "cab_eave": [[0, 0, -2, 16, 3, 16], [0, 3, 0, 16, 4.4, 16], [0, 4.4, 4, 16, 6.1, 16], [0, 6.1, 9, 16, 7.5, 16], [0, 7.5, 14, 16, 8.4, 16]],
+    "cab_crown": [[0, 0, 0, 16, 9, 16]],
+    "df4_roof": [[0, 0, 0, 16, 9.6, 16]],
+    "df4_fan_roof": [[0, 0, 0, 16, 11.4, 16]],
     "lower_berth": [[2, 1.2, -13, 14, 4.15, 16], [2, 12.8, -13, 14, 15.75, 16], [2.2, 0, 15.2, 6.45, 16, 15.8]],
     "upper_berth": [[2, 9, -13, 14, 11.95, 16], [2.2, 0, 15.2, 6.45, 12, 15.8]],
     "washstand": [[.5, 0, .5, 15.5, 10.6, 11], [8, 10.6, 1.3, 8.8, 13.7, 4.5]],

@@ -1,0 +1,12 @@
+newmtl green
+map_Kd #green
+
+newmtl cab_wall
+map_Kd #cab_wall
+
+newmtl seal
+map_Kd #seal
+
+newmtl wiper
+map_Kd #wiper
+

@@ -1,0 +1,18 @@
+newmtl green
+map_Kd #green
+
+newmtl belt
+map_Kd #belt
+
+newmtl underframe
+map_Kd #underframe
+
+newmtl metal
+map_Kd #metal
+
+newmtl plow
+map_Kd #plow
+
+newmtl seal
+map_Kd #seal
+

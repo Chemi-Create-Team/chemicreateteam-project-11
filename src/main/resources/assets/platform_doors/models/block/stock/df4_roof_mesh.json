@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "roof": "platform_doors:block/stock/df4_roof",
+    "cab_wall": "platform_doors:block/stock/df4_cab_wall",
+    "particle": "platform_doors:block/stock/df4_roof"
+  },
+  "model": "platform_doors:models/block/stock/df4_roof.obj"
+}

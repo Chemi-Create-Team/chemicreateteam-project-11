@@ -1,0 +1,9 @@
+newmtl green
+map_Kd #green
+
+newmtl cab_wall
+map_Kd #cab_wall
+
+newmtl roof
+map_Kd #roof
+

@@ -1,0 +1,6 @@
+newmtl roof
+map_Kd #roof
+
+newmtl cab_wall
+map_Kd #cab_wall
+

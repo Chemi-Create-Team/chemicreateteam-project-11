@@ -1,0 +1,465 @@
+"""Create the Blockbench sources tools/models/df4/df4_cab_end.bbmodel and df4_roof.bbmodel (the DF4B's curved body parts).
+
+One-off / reproducible: the meshes are parametric (plan radius, windscreen lean, roof cross-section ...). After the first run
+the .bbmodel files are the source of truth: edit them in Blockbench and run tools/bbmodel_to_obj.py.
+Frame: model pixels, the north cab end. x 0..48 across the three floor columns (body -2..50), y 0 = floor top,
+z 0 = front edge of the first cell (the body front is z = -2, the cab runs towards +z). Meshes are drawn in the cells where they
+stand; every group's pivot is its block cell's corner.  Face winding is counter-clockwise seen from outside.
+Usage: python tools/generate_df4_bbmodel.py [preview.obj]
+"""
+import base64
+import json
+import math
+import sys
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TEXTURES = ROOT / 'src/main/resources/assets/platform_doors/textures/block/stock'
+OUT = ROOT / 'tools/models/df4'
+
+R = 11.0            # plan radius of the body's front corners (12-gon: three 30 degree chords per corner)
+X0, X1 = -2.0, 50.0  # body width 52
+FRONT = -2.0
+LEAN = 0.25         # windscreen leans back 0.25 px per px (14 degrees); the forehead a little more
+FORE = 0.45
+SKIRT = 3.0         # green eave band above the ceiling
+CAB_HC, HOOD_HC = 9.0, 9.6
+BROW = ((0, 6.0), (1.5, 7.2), (4.5, 8.3), (9, 8.85), (18, 9.0))   # centre-line roof rise d px behind the front edge
+
+
+def sub(a, b): return tuple(p - q for p, q in zip(a, b))
+def add(a, b): return tuple(p + q for p, q in zip(a, b))
+def mul(a, k): return tuple(p * k for p in a)
+def dot(a, b): return sum(p * q for p, q in zip(a, b))
+def cross(a, b): return (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+def length(a): return math.sqrt(dot(a, a))
+def unit(a): return mul(a, 1 / length(a))
+
+
+def normal(pts):
+    n = (0, 0, 0)
+    for i in range(len(pts)):
+        n = add(n, cross(pts[i], pts[(i + 1) % len(pts)]))
+    return n   # Newell: length = 2 * area
+
+
+def auto_uv(pts, fit=False):
+    # 1 px = 1 texel on the face's own plane (u to the viewer's right, v down); big faces are squeezed into 16.
+    n = unit(normal(pts))
+    if abs(n[1]) > .85:
+        r, t = (1, 0, 0), (0, 0, 1)
+    else:
+        r = unit(cross((0, 1, 0), n))
+        t = mul(cross(n, r), -1)
+    uv = [(dot(p, r), dot(p, t)) for p in pts]
+    for axis in (0, 1):
+        lo, hi = min(q[axis] for q in uv), max(q[axis] for q in uv)
+        k = 16 / (hi - lo) if fit or hi - lo > 16 else 1
+        uv = [tuple((q[a] - lo) * k if a == axis else q[a] for a in (0, 1)) for q in uv]
+    return uv
+
+
+class Mesh:
+    def __init__(self):
+        self.faces = []   # {'v': [xyz...], 'uv': [(u, v)...], 'tex': name}
+
+    def add(self, pts, tex, uv=None, want=None, back='cab_wall', fit=False):
+        """One face (3-4 points, ccw from outside; `want` flips it to face that direction). back: texture of the reverse side."""
+        pts = [tuple(p) for p in pts]
+        keep = [i for i, p in enumerate(pts) if length(sub(p, pts[i - 1])) > 1e-6]
+        pts = [pts[i] for i in keep]
+        uv = [uv[i] for i in keep] if uv else None
+        if len(pts) < 3 or length(normal(pts)) < 1e-6:
+            return
+        if want is not None and dot(normal(pts), want) < 0:
+            pts, uv = pts[::-1], uv[::-1] if uv else None
+        if len(pts) == 4:
+            n = unit(normal(pts))
+            if abs(dot(n, sub(pts[2], pts[0]))) > 1e-3 or abs(dot(n, sub(pts[3], pts[0]))) > 1e-3:   # warped: two triangles
+                for tri in ((0, 1, 2), (0, 2, 3)):
+                    self.add([pts[i] for i in tri], tex, [uv[i] for i in tri] if uv else None, back=back, fit=fit)
+                return
+        uv = uv or auto_uv(pts, fit)
+        self.faces.append({'v': pts, 'uv': uv, 'tex': tex})
+        if back:
+            self.faces.append({'v': pts[::-1], 'uv': uv[::-1], 'tex': back})
+
+    def poly(self, pts, tex, want=None, back=None):
+        """Convex polygon as a triangle fan."""
+        for i in range(1, len(pts) - 1):
+            self.add([pts[0], pts[i], pts[i + 1]], tex, want=want, back=back)
+
+
+# --- a quad patch with bilinear (s, t) parameters: windows are cut out of it ------------------------------------------
+class Patch:
+    def __init__(self, bl, tl, tr, br):   # same order as Mesh.add: ccw seen from outside
+        self.bl, self.tl, self.tr, self.br = bl, tl, tr, br
+        self.w, self.h = length(sub(br, bl)), length(sub(tl, bl))
+        self.n = unit(normal([bl, tl, tr, br]))
+
+    def at(self, s, t):
+        return add(add(self.bl, mul(sub(self.br, self.bl), s)), mul(sub(self.tl, self.bl), t))
+
+    def piece(self, mesh, s0, s1, t0, t1, tex, **kw):
+        if s1 - s0 > 1e-6 and t1 - t0 > 1e-6:
+            mesh.add([self.at(s0, t0), self.at(s0, t1), self.at(s1, t1), self.at(s1, t0)], tex, **kw)
+
+    def window(self, mesh, body, g, frame=1.3, depth=.9, glass='glass'):
+        """g = (s0, s1, t0, t1) glass rectangle in parameters. A dark frame ring, then the glass set back by `depth`."""
+        s0, s1, t0, t1 = g
+        fs, ft = frame / self.w, frame / self.h
+        f = (max(0, s0 - fs), min(1, s1 + fs), max(0, t0 - ft), min(1, t1 + ft))
+        self.piece(mesh, 0, 1, 0, f[2], body)
+        self.piece(mesh, 0, 1, f[3], 1, body)
+        self.piece(mesh, 0, f[0], f[2], f[3], body)
+        self.piece(mesh, f[1], 1, f[2], f[3], body)
+        self.piece(mesh, f[0], f[1], f[2], t0, 'seal')
+        self.piece(mesh, f[0], f[1], t1, f[3], 'seal')
+        self.piece(mesh, f[0], s0, t0, t1, 'seal')
+        self.piece(mesh, s1, f[1], t0, t1, 'seal')
+        inset = lambda p: sub(p, mul(self.n, depth))
+        c = [self.at(s0, t0), self.at(s0, t1), self.at(s1, t1), self.at(s1, t0)]
+        mid = self.at((s0 + s1) / 2, (t0 + t1) / 2)
+        for i in range(4):
+            a, b = c[i], c[(i + 1) % 4]
+            toward = sub(mid, mul(add(a, b), .5))
+            mesh.add([a, inset(a), inset(b), b], 'seal', want=toward, back=None)
+        mesh.add([inset(p) for p in c], glass, want=self.n, back=glass, fit=True)
+
+
+# --- plan outlines and rings -------------------------------------------------------------------------------------------
+def outline(z_back, cuts=(), center=False, r=R, front=FRONT, extra=()):
+    """Plan of the body, port side to starboard: side wall (running back to z_back), three chords per corner, flat front.
+    cuts: extra x positions on the flat front; extra: (x, z) points of the port half between the corner and the centre."""
+    cx, cz = X0 + r, front + r
+    left = [(X0, z_back)] + [(cx + r * math.cos(math.radians(a)), cz + r * math.sin(math.radians(a))) for a in (180, 210, 240, 270)]
+    mid = (X0 + X1) / 2
+    left += [(x, front) for x in cuts if cx < x < mid] + list(extra)
+    return left + ([(mid, front)] if center else []) + [(X0 + X1 - x, z) for x, z in reversed(left)]
+
+
+def ring(pts, y, lean=0.0):
+    return [(x, y, z + lean) for x, z in pts]
+
+
+def strip(mesh, lo, hi, tex, **kw):
+    for j in range(len(lo) - 1):
+        mesh.add([lo[j], hi[j], hi[j + 1], lo[j + 1]], tex, **kw)
+
+
+def patches(lo, hi):
+    return [Patch(lo[j], hi[j], hi[j + 1], lo[j + 1]) for j in range(len(lo) - 1)]
+
+
+def lean_at(y):
+    return LEAN * (y - 16) if y <= 32 else LEAN * 16 + FORE * (y - 32)
+
+
+# --- the cab end -----------------------------------------------------------------------------------------------------------
+def triangulate(pts):
+    """Ear clipping of a simple polygon given as (x, z) points; index triples."""
+    idx = list(range(len(pts)))
+    cr = lambda a, b, c: (pts[b][0]-pts[a][0])*(pts[c][1]-pts[a][1]) - (pts[b][1]-pts[a][1])*(pts[c][0]-pts[a][0])
+    if sum(cr(0, i, i + 1) for i in range(1, len(pts) - 1)) < 0:
+        idx.reverse()
+    tris = []
+    while len(idx) > 3:
+        for i in range(len(idx)):
+            a, b, c = idx[i - 1], idx[i], idx[(i + 1) % len(idx)]
+            if cr(a, b, c) <= 1e-9 or any(o not in (a, b, c) and cr(a, b, o) > 1e-9 and cr(b, c, o) > 1e-9 and cr(c, a, o) > 1e-9
+                                         for o in idx):
+                continue
+            tris.append((a, b, c))
+            idx.remove(b)
+            break
+        else:
+            raise ValueError('cannot triangulate')
+    return tris + [tuple(idx)]
+
+
+def cap(mesh, pts, y, tex, up, lean=0.0):
+    for tri in triangulate(pts):
+        mesh.add([(pts[i][0], y, pts[i][1] + lean) for i in tri], tex, want=(0, 1 if up else -1, 0), back=None)
+
+
+def volume(mesh, plan, levels, tex, top=None, bottom=None):
+    """A closed block: the plan polygon (open at the back, which is hidden) swept through levels [(y, lean)]."""
+    for (y0, l0), (y1, l1) in zip(levels, levels[1:]):
+        lo, hi = ring(plan, y0, l0), ring(plan, y1, l1)
+        for j in range(len(plan) - 1):
+            t = tex(j) if callable(tex) else tex
+            mesh.add([lo[j], hi[j], hi[j + 1], lo[j + 1]], t, back=None)
+    if top:
+        cap(mesh, plan, levels[-1][0], top, True, levels[-1][1])
+    if bottom:
+        cap(mesh, plan, levels[0][0], bottom, False, levels[0][1])
+
+
+BACK = 24
+
+
+def lower_cab(m):
+    """y 0..16: vertical walls, 12-gon corners; the mint swoosh is stamped on the corner chords."""
+    pts = outline(BACK, cuts=(16,))
+    lo, hi = ring(pts, 0), ring(pts, 16)
+    for j in range(len(pts) - 1):
+        (x0, _), (x1, _) = pts[j], pts[j + 1]
+        quad = [lo[j], hi[j], hi[j + 1], lo[j + 1]]
+        if x0 == x1 or 16 <= min(x0, x1) and max(x0, x1) <= 32:
+            m.add(quad, 'green')
+            continue
+        port = x0 + x1 < 48
+        u = (lambda x: min(16, max(0, x))) if port else (lambda x: min(16, max(0, x - 32)))
+        m.add(quad, 'wing_port' if port else 'wing_starboard', uv=[(u(x0), 16), (u(x0), 0), (u(x1), 0), (u(x1), 16)])
+
+
+def windscreen(m):
+    """y 16..32: the plan shifts back with the lean. Corner pane on the middle chord, two big panes, a 3.6 px pillar."""
+    pts = outline(BACK, cuts=(22.2,))
+    n = len(pts) - 1
+    lo, hi = ring(pts, 16, lean_at(16)), ring(pts, 32, lean_at(32))
+    for j, p in enumerate(patches(lo, hi)):
+        k = min(j, n - 1 - j)             # mirror-symmetric role: 0 side, 1..3 corner chords, 4 pane, 5 pillar
+        right = j > n - 1 - j
+        t = (.30, .92)
+        if k == 0:                         # side window towards the cab's side window
+            s = ((10.4 - 9) / 15, (12.6 - 9) / 15) if right else ((24 - 12.6) / 15, (24 - 10.4) / 15)
+            p.window(m, 'green', (*s, *t))
+        elif k == 2:
+            p.window(m, 'green', (.2, .8, *t))
+        elif k == 4:
+            p.window(m, 'green', (1.8 / 13.2, 11.6 / 13.2, *t) if not right else (1.6 / 13.2, 11.4 / 13.2, *t), glass='wiper', frame=1.8)
+        else:
+            p.piece(m, 0, 1, 0, 1, 'green')
+
+
+def roof_rise(u, hc):
+    pts = [(0, SKIRT), (1.474, 4.3), (5.5, 5.7), (11, 7.2), (18, 8.5), (26, 9.0)]
+    u = min(u, 52 - u)
+    for (u0, h0), (u1, h1) in zip(pts, pts[1:]):
+        if u <= u1:
+            h = h0 + (h1 - h0) * (u - u0) / (u1 - u0)
+            return SKIRT + (h - SKIRT) * (hc - SKIRT) / (9.0 - SKIRT)
+    return hc
+
+
+def brow(d):
+    for (d0, h0), (d1, h1) in zip(BROW, BROW[1:]):
+        if d <= d1:
+            return h0 + (h1 - h0) * max(0, d - d0) / (d1 - d0)
+    return BROW[-1][1]
+
+
+def roof_front(m, headlamp=False):
+    """y 32..: green forehead leaning back, the thick grey brow overhanging it, then the polygonal roof sinking to the front."""
+    pts = outline(BACK, cuts=(16,), center=True)
+    f0, f1 = lean_at(32), lean_at(35)
+    strip(m, ring(pts, 32, f0), ring(pts, 32 + SKIRT, f1), 'green')
+    cap(m, [(x, z) for x, z in pts], 32, 'cab_wall', False, f0)
+    eave = ring(pts, 32 + SKIRT, 0)
+    for j in range(len(pts) - 1):      # brow underside
+        m.add([eave[j], ring(pts, 32 + SKIRT, f1)[j], ring(pts, 32 + SKIRT, f1)[j + 1], eave[j + 1]], 'roof', want=(0, -1, 0), back=None)
+    depths = [d for d, _ in BROW] + [30]
+    top = lambda j, d: (pts[j][0], 32 + roof_rise(pts[j][0] - X0, CAB_HC) if False else
+                        32 + SKIRT + (roof_rise(pts[j][0] - X0, CAB_HC) - SKIRT) * (brow(d) - SKIRT) / (CAB_HC - SKIRT), pts[j][1] + d)
+    for j in range(1, len(pts) - 2):
+        a, b = top(j, 0), top(j + 1, 0)
+        m.add([eave[j], a, b, eave[j + 1]], 'roof', back=None)
+        for d0, d1 in zip(depths, depths[1:]):
+            m.add([top(j, d0), top(j, d1), top(j + 1, d1), top(j + 1, d0)], 'roof', want=(0, 1, 0), back=None)
+    if headlamp:
+        lamp(m)
+
+
+def prism(m, section, z0, z1, tex, caps=True):
+    """Extrusion of a convex (x, y) section along z (a cylinder or bar); ccw section seen from +z."""
+    n = len(section)
+    for j in range(n):
+        (xa, ya), (xb, yb) = section[j], section[(j + 1) % n]
+        m.add([(xa, ya, z0), (xa, ya, z1), (xb, yb, z1), (xb, yb, z0)], tex, want=(ya - yb, xb - xa, 0) if False else None, back=None)
+
+
+def lamp(m):
+    """Cylindrical (12-gon) headlamp housing on its base, its lens flush with the brow."""
+    cx, cy = 24.0, 32 + 9.4
+    ring12 = lambda ap, z: [(cx + ap / math.cos(math.radians(15)) * math.cos(math.radians(15 + 30 * k)),
+                             cy + ap / math.cos(math.radians(15)) * math.sin(math.radians(15 + 30 * k)), z) for k in range(12)]
+    def tube(ap, z0, z1, tex):
+        a, b = ring12(ap, z0), ring12(ap, z1)
+        for k in range(12):
+            m.add([a[k], b[k], b[(k + 1) % 12], a[(k + 1) % 12]], tex, want=sub(mul(add(a[k], a[(k + 1) % 12]), .5), (cx, cy, z0)), back=None)
+    def disc(ap, z, tex, face, uv=False):
+        c = ring12(ap, z)
+        for k in range(12):
+            tri = [(cx, cy, z), c[k], c[(k + 1) % 12]]
+            m.add(tri, tex, want=(0, 0, face), back=None,
+                  uv=[(8 + (p[0] - cx) * 8 / ap * (1 if face < 0 else -1) / 1.04, 8 - (p[1] - cy) * 8 / ap / 1.04) for p in tri] if uv else None)
+    tube(4.2, -2.4, 9.5, 'metal')
+    disc(4.2, 9.5, 'metal', 1)
+    tube(3.4, -2.8, -2.4, 'seal')
+    disc(3.4, -2.8, 'lamp', -1, uv=True)
+    ring_out, ring_in = ring12(4.2, -2.4), ring12(3.4, -2.4)
+    for k in range(12):
+        m.add([ring_out[k], ring_out[(k + 1) % 12], ring_in[(k + 1) % 12], ring_in[k]], 'metal', want=(0, 0, -1), back=None)
+    # pedestal: a tapered bar down into the roof
+    bx = [(19.8, 36.0), (28.2, 36.0), (28.2, cy), (19.8, cy)]
+    for (xa, ya), (xb, yb), want in zip(bx, bx[1:] + bx[:1], ((0, -1, 0), (1, 0, 0), (0, 1, 0), (-1, 0, 0))):
+        m.add([(xa, ya, -2.3), (xa, ya, 9.3), (xb, yb, 9.3), (xb, yb, -2.3)], 'metal', want=want, back=None)
+    m.add([(19.8, 36.0, -2.3), (28.2, 36.0, -2.3), (28.2, cy, -2.3), (19.8, cy, -2.3)], 'metal', want=(0, 0, -1), back=None)
+
+
+def pilot(m):
+    """Row 0 (y -32..0): the valance (green, mint belt), the grey apron and the red skirt - three separate volumes, all 52 wide."""
+    plan = outline(10)
+    volume(m, plan, [(-12, 0), (0, 0)], 'green')
+    volume(m, plan, [(-8.6, 0), (-8.3, -.3), (-5.3, -.3), (-5, 0)], 'belt')
+    volume(m, plan, [(-22, -1.8), (-12, -1.8)], 'underframe', top='metal', bottom='underframe')
+    plan = outline(10, extra=((18.5, FRONT), (21.5, FRONT + 4)))
+    n = len(plan) - 1
+    recess = lambda j: 'seal' if n // 2 - 1 <= j <= n // 2 + 1 else 'plow'
+    volume(m, plan, [(-31, -4.0), (-29.4, -4.8), (-21.8, -4.8), (-20.8, -5.2)], recess, top='plow', bottom='plow')
+
+
+def cab_end():
+    m = Mesh()
+    lower_cab(m)
+    windscreen(m)
+    roof_front(m, headlamp=True)
+    return m
+
+
+# --- roof sections: cross-section extruded along z ---------------------------------------------------------------------------
+def roof_piece(hc, x0, x1, z0, z1):
+    m = Mesh()
+    xs = sorted({x0, x1} | {X0 + u for u in (1.474, 5.5, 11, 18, 26, 34, 40.5, 46.5, 50.526) if x0 < X0 + u < x1})
+    top = [(x, 32 + roof_rise(x - X0, hc)) for x in xs]
+    if x0 == X0:
+        m.add([(X0, 32, z0), (X0, 32, z1), (X0, 32 + SKIRT, z1), (X0, 32 + SKIRT, z0)], 'green', want=(-1, 0, 0))
+    for (xa, ya), (xb, yb) in zip(top, top[1:]):
+        m.add([(xa, ya, z0), (xa, ya, z1), (xb, yb, z1), (xb, yb, z0)], 'roof', want=(0, 1, 0), back=None)
+    m.add([(x0, 32, z0), (x1, 32, z0), (x1, 32, z1), (x0, 32, z1)], 'cab_wall', want=(0, -1, 0), back=None)
+    section = [(x0, 32)] + ([(X0, 32 + SKIRT)] if x0 == X0 else []) + top + [(x1, 32)]
+    for z, want in ((z0, -1), (z1, 1)):
+        for i in range(1, len(section) - 1):
+            m.add([(p[0], p[1], z) for p in (section[0], section[i], section[i + 1])], 'roof', want=(0, 0, want), back=None)
+    return m
+
+
+def cab_roof():
+    return [('df4_cab_roof_edge', (0, 32, 16), roof_piece(CAB_HC, X0, 16, 16, 32)),
+            ('df4_cab_roof', (16, 32, 16), roof_piece(CAB_HC, 16, 32, 16, 32)),
+            ('df4_roof_edge', (0, 32, 64), roof_piece(HOOD_HC, X0, 16, 64, 80)),
+            ('df4_roof', (16, 32, 64), roof_piece(HOOD_HC, 16, 32, 64, 80))]
+
+
+# --- cells ------------------------------------------------------------------------------------------------------------
+def clip(face, axis, value, keep_low):
+    pts, uv, out = face['v'], face['uv'], ([], [])
+    inside = lambda p: p[axis] <= value + 1e-9 if keep_low else p[axis] >= value - 1e-9
+    for i, (p, q) in enumerate(zip(pts, uv)):
+        p2, q2 = pts[(i + 1) % len(pts)], uv[(i + 1) % len(pts)]
+        if inside(p):
+            out[0].append(p); out[1].append(q)
+        if inside(p) != inside(p2):
+            k = (value - p[axis]) / (p2[axis] - p[axis])
+            out[0].append(tuple(a + (b - a) * k for a, b in zip(p, p2)))
+            out[1].append(tuple(a + (b - a) * k for a, b in zip(q, q2)))
+    return {'v': out[0], 'uv': out[1], 'tex': face['tex']} if len(out[0]) >= 3 else None
+
+
+def to_cell(mesh, col, row):
+    """The part of the mesh that belongs to the block cell (col 0..2, row 2..4 above the floor row); the edge cells run on outwards."""
+    box = [(None if col == 0 else 16 * col, None if col == 2 else 16 * col + 16),
+           (16 * (row - 2), None if row == 4 else 16 * (row - 1)), (None, 16)]
+    out = Mesh()
+    for face in mesh.faces:
+        for axis, (lo, hi) in enumerate(box):
+            for value, keep_low in ((lo, False), (hi, True)):
+                if face and value is not None:
+                    face = clip(face, axis, value, keep_low)
+        if face and length(normal(face['v'])) > 1e-4:
+            v, uv = face['v'], face['uv']
+            if len(v) > 4:      # fan: Blockbench faces stay triangles and quads
+                for i in range(1, len(v) - 1):
+                    out.faces.append({'v': [v[0], v[i], v[i + 1]], 'uv': [uv[0], uv[i], uv[i + 1]], 'tex': face['tex']})
+            else:
+                out.faces.append(face)
+    return out
+
+
+CELLS = {(0, 2): 'df4_desk', (2, 2): 'df4_marker_panel', (0, 3): 'df4_windscreen', (1, 3): 'df4_windscreen_center',
+         (2, 3): 'df4_windscreen_s', (0, 4): 'df4_visor', (1, 4): 'df4_headlamp', (2, 4): 'df4_visor_s'}
+
+
+def cab_groups():
+    whole = cab_end()
+    groups = [(name, (16 * c, 16 * (r - 2), 0), to_cell(whole, c, r)) for (c, r), name in CELLS.items()]
+    pil = Mesh()
+    pilot(pil)
+    return groups + [('df4_pilot', (16, -32, 0), pil)]
+
+
+# --- Blockbench file --------------------------------------------------------------------------------------------------
+def bbmodel(name, groups):
+    textures, tex_id, elements, outliner, uid = [], {}, [], [], lambda: str(uuid.uuid4())
+    for gname, origin, mesh in groups:
+        verts, vkey, faces = {}, {}, {}
+        for i, f in enumerate(mesh.faces):
+            keys = []
+            for p in f['v']:
+                c = tuple(round(a, 4) for a in p)
+                if c not in vkey:
+                    vkey[c] = f'{len(vkey):04x}'
+                    verts[vkey[c]] = list(c)
+                keys.append(vkey[c])
+            if f['tex'] not in tex_id:
+                tex_id[f['tex']] = len(textures)
+                png = (TEXTURES / f"df4_{f['tex']}.png").read_bytes()
+                textures.append({'path': '', 'name': f"df4_{f['tex']}.png", 'folder': '', 'namespace': '', 'id': str(len(textures)),
+                                 'particle': False, 'render_mode': 'default', 'render_sides': 'auto', 'frame_time': 1,
+                                 'frame_order_type': 'loop', 'frame_order': '', 'frame_interpolate': False, 'visible': True,
+                                 'internal': True, 'saved': True, 'uuid': uid(),
+                                 'relative_path': '../../../src/main/resources/assets/platform_doors/textures/block/stock/'
+                                                  + f"df4_{f['tex']}.png",
+                                 'source': 'data:image/png;base64,' + base64.b64encode(png).decode()})
+            faces[f'f{i:04x}'] = {'uv': {k: [round(q[0], 3), round(q[1], 3)] for k, q in zip(keys, f['uv'])},
+                                  'vertices': keys, 'texture': tex_id[f['tex']]}
+        eid = uid()
+        elements.append({'name': gname + '_mesh', 'color': 0, 'origin': [0, 0, 0], 'rotation': [0, 0, 0], 'export': True,
+                         'visibility': True, 'locked': False, 'render_order': 'default', 'allow_mirror_modeling': True,
+                         'vertices': verts, 'faces': faces, 'type': 'mesh', 'uuid': eid})
+        outliner.append({'name': gname, 'origin': list(origin), 'color': 0, 'uuid': uid(), 'export': True, 'mirror_uv': False,
+                         'isOpen': False, 'locked': False, 'visibility': True, 'autouv': 0, 'children': [eid]})
+    return {'meta': {'format_version': '4.10', 'model_format': 'free', 'box_uv': False}, 'name': name, 'model_identifier': '',
+            'visible_box': [1, 1, 0], 'variable_placeholders': '', 'variable_placeholder_buttons': [], 'timeline_setups': [],
+            'unhandled_marker_colors': [], 'resolution': {'width': 16, 'height': 16}, 'elements': elements,
+            'outliner': outliner, 'textures': textures}
+
+
+def preview(path, groups):
+    """Global-frame OBJ with one flat colour per texture (for a quick Blender look); not used by the game."""
+    from PIL import Image
+    lines, mats, n = [], {}, 0
+    for _, _, mesh in groups:
+        for f in mesh.faces:
+            if f['tex'] not in mats:
+                px = list(Image.open(TEXTURES / f"df4_{f['tex']}.png").convert('RGB').getdata())
+                mats[f['tex']] = [sum(c[i] for c in px) / len(px) / 255 for i in range(3)]
+            lines.append(f"usemtl {f['tex']}")
+            lines += [f'v {p[0]/16:.5f} {p[1]/16:.5f} {p[2]/16:.5f}' for p in f['v']]
+            lines.append('f ' + ' '.join(str(n + i + 1) for i in range(len(f['v']))))
+            n += len(f['v'])
+    mtl = ''.join(f'newmtl {k}\nKd {c[0]:.3f} {c[1]:.3f} {c[2]:.3f}\n' for k, c in mats.items())
+    Path(path).write_text('mtllib preview.mtl\n' + '\n'.join(lines) + '\n')
+    Path(path).with_name('preview.mtl').write_text(mtl)
+
+
+if __name__ == '__main__':
+    OUT.mkdir(parents=True, exist_ok=True)
+    cab, roof = cab_groups(), cab_roof()
+    for name, groups in (('df4_cab_end', cab), ('df4_roof', roof)):
+        (OUT / f'{name}.bbmodel').write_text(json.dumps(bbmodel(name, groups), separators=(',', ':')) + '\n')
+        print(name, {g: len(m.faces) for g, _, m in groups})
+    if len(sys.argv) > 1:
+        preview(sys.argv[1], cab + roof)

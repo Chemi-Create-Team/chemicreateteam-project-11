@@ -88,6 +88,14 @@ class Trains:
 
     @cache
     def geometry(self, model, y):
+        ns, name = model.split(':')
+        data = self.assets[ns].json(f'assets/{ns}/models/{name}.json')
+        if data.get('loader') == 'neoforge:composite':   # OBJ mesh shell plus JSON details
+            return [box for child in data['children'].values() for box in self.geometry(child['parent'], y)]
+        if data.get('loader') == 'neoforge:obj':   # mesh: its vertex bounds (OBJ units are blocks of the cell)
+            obj = self.assets[ns].read(f"assets/{ns}/{data['model'].split(':')[1]}")
+            points = [tuple(16 * float(c) for c in line.split()[1:4]) for line in obj.decode().splitlines() if line.startswith('v ')]
+            return [bounds(rotate(p, 'y', -y, (8, 8, 8)) for p in points)]
         boxes = []
         for e in self.elements(model):
             vertices = list(corners(e['from'], e['to']))

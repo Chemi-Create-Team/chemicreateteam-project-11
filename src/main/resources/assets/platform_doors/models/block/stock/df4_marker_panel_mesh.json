@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "wing_starboard": "platform_doors:block/stock/df4_wing_starboard",
+    "cab_wall": "platform_doors:block/stock/df4_cab_wall",
+    "green": "platform_doors:block/stock/df4_green",
+    "particle": "platform_doors:block/stock/df4_green"
+  },
+  "model": "platform_doors:models/block/stock/df4_marker_panel.obj"
+}
