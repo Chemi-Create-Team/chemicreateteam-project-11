@@ -1,1 +1,12 @@
-{"parent":"minecraft:block/block","render_type":"minecraft:cutout","textures":{"cab_wall":"platform_doors:block/stock/df4_cab_wall","green":"platform_doors:block/stock/df4_green","panel":"platform_doors:block/stock/df4_panel","particle":"#green"},"elements":[{"from":[0,0,14.25],"to":[16,16,17],"faces":{"north":{"texture":"#panel","uv":[0,0,16,16]},"south":{"texture":"#cab_wall","uv":[0,0,16,16]},"east":{"texture":"#panel","uv":[0,0,2.75,16]},"west":{"texture":"#panel","uv":[0,0,2.75,16]},"up":{"texture":"#panel","uv":[0,0,16,2.75]},"down":{"texture":"#panel","uv":[0,0,16,2.75]}}},{"from":[0,0,14.05],"to":[1.4,16,14.25],"faces":{"north":{"texture":"#panel","uv":[0,0,1.4,16]},"south":{"texture":"#panel","uv":[0,0,1.4,16]},"east":{"texture":"#panel","uv":[0,0,0.2,16]},"west":{"texture":"#panel","uv":[0,0,0.2,16]},"up":{"texture":"#panel","uv":[0,0,1.4,0.2]},"down":{"texture":"#panel","uv":[0,0,1.4,0.2]}}},{"from":[14.6,0,14.05],"to":[16,16,14.25],"faces":{"north":{"texture":"#panel","uv":[0,0,1.4,16]},"south":{"texture":"#panel","uv":[0,0,1.4,16]},"east":{"texture":"#panel","uv":[0,0,0.2,16]},"west":{"texture":"#panel","uv":[0,0,0.2,16]},"up":{"texture":"#panel","uv":[0,0,1.4,0.2]},"down":{"texture":"#panel","uv":[0,0,1.4,0.2]}}},{"from":[1.4,14.6,14.1],"to":[14.6,16,14.25],"faces":{"north":{"texture":"#panel","uv":[0,0,13.2,1.4]},"south":{"texture":"#panel","uv":[0,0,13.2,1.4]},"east":{"texture":"#panel","uv":[0,0,0.15,1.4]},"west":{"texture":"#panel","uv":[0,0,0.15,1.4]},"up":{"texture":"#panel","uv":[0,0,13.2,0.15]},"down":{"texture":"#panel","uv":[0,0,13.2,0.15]}}}]}
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "panel": "platform_doors:block/stock/df4_panel",
+    "cab_wall": "platform_doors:block/stock/df4_cab_wall",
+    "particle": "platform_doors:block/stock/df4_green"
+  },
+  "model": "platform_doors:models/block/stock/df4_side.obj"
+}

@@ -109,7 +109,9 @@ final class DevShot {
                 case 1050 -> shot(mc, "df4_corner_e.png");
                 case 1060 -> look(server, -0.6, -59.9, 17.8, 1.6, -59.3, 20.4); // and the west one
                 case 1120 -> shot(mc, "df4_corner_w.png");
-                case 1130 -> mc.stop();
+                case 1130 -> look(server, -3.8, -60.1, 15.8, 1.2, -58.6, 21.6); // front-left 3/4, slightly low: matches df4_bulge_ref.jpg
+                case 1190 -> shot(mc, "df4_bulge.png");
+                case 1200 -> mc.stop();
                 default -> { }
             }
             return;

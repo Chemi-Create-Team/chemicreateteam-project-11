@@ -1,0 +1,18 @@
+newmtl panel
+map_Kd #panel
+
+newmtl cab_wall
+map_Kd #cab_wall
+
+newmtl light_metal
+map_Kd #light_metal
+
+newmtl glass
+map_Kd #glass
+
+newmtl belt
+map_Kd #belt
+
+newmtl metal
+map_Kd #metal
+

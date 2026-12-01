@@ -219,6 +219,16 @@ if __name__ == '__main__':
             clear = cab_headroom(boxes)
             print(f'DF4B clear height above the floor in the cabs and engine room: {clear:.2f}px ({clear/16:.2f} blocks)')
             assert clear >= 28.8, 'The cab needs 1.8 blocks of headroom'
+            # The side skin is a bulged mesh: its outer face sits further in at the eave (y 32) than at the window sill (y 16).
+            wall = trains.assets['platform_doors'].read('assets/platform_doors/models/block/stock/df4_cab_wall.obj').decode()
+            outer = {}
+            for line in wall.splitlines():
+                if line.startswith('v '):
+                    _, x, y, z = line.split()
+                    outer[round(float(y) * 16, 2)] = min(outer.get(round(float(y) * 16, 2), 99), float(z) * 16)
+            tuck = outer[16.0] - outer[0.0]
+            print(f'DF4B side skin tucks in {tuck:.2f}px from the sill band to the eave')
+            assert 1.0 <= tuck <= 2.5, 'The DF4B body side must be a bulged (tumblehome) mesh, not a flat wall'
         if name == 'yw22c':
             assert abs(length-388) < .5, f'24 cells of 16px plus the 2px end walls, not {length}px'
             width = aisle_width(boxes)

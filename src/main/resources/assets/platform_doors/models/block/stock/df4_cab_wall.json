@@ -1,1 +1,13 @@
-{"parent":"minecraft:block/block","render_type":"minecraft:cutout","textures":{"belt":"platform_doors:block/stock/df4_belt","cab_wall":"platform_doors:block/stock/df4_cab_wall","green":"platform_doors:block/stock/df4_green","panel":"platform_doors:block/stock/df4_panel","particle":"#green"},"elements":[{"from":[0,0,14.25],"to":[16,16,17.35],"faces":{"north":{"texture":"#panel","uv":[0,0,16,16]},"south":{"texture":"#cab_wall","uv":[0,0,16,16]},"east":{"texture":"#panel","uv":[0,0,3.1,16]},"west":{"texture":"#panel","uv":[0,0,3.1,16]},"up":{"texture":"#panel","uv":[0,0,16,3.1]},"down":{"texture":"#panel","uv":[0,0,16,3.1]}}},{"from":[0,0,14.05],"to":[16,3.4,14.25],"faces":{"north":{"texture":"#belt","uv":[0,0,16,3.4]},"south":{"texture":"#belt","uv":[0,0,16,3.4]},"east":{"texture":"#belt","uv":[0,0,0.2,3.4]},"west":{"texture":"#belt","uv":[0,0,0.2,3.4]},"up":{"texture":"#belt","uv":[0,0,16,0.2]},"down":{"texture":"#belt","uv":[0,0,16,0.2]}}},{"from":[0,3.4,14.05],"to":[1.4,16,14.25],"faces":{"north":{"texture":"#panel","uv":[0,0,1.4,12.6]},"south":{"texture":"#panel","uv":[0,0,1.4,12.6]},"east":{"texture":"#panel","uv":[0,0,0.2,12.6]},"west":{"texture":"#panel","uv":[0,0,0.2,12.6]},"up":{"texture":"#panel","uv":[0,0,1.4,0.2]},"down":{"texture":"#panel","uv":[0,0,1.4,0.2]}}},{"from":[14.6,3.4,14.05],"to":[16,16,14.25],"faces":{"north":{"texture":"#panel","uv":[0,0,1.4,12.6]},"south":{"texture":"#panel","uv":[0,0,1.4,12.6]},"east":{"texture":"#panel","uv":[0,0,0.2,12.6]},"west":{"texture":"#panel","uv":[0,0,0.2,12.6]},"up":{"texture":"#panel","uv":[0,0,1.4,0.2]},"down":{"texture":"#panel","uv":[0,0,1.4,0.2]}}}]}
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "panel": "platform_doors:block/stock/df4_panel",
+    "cab_wall": "platform_doors:block/stock/df4_cab_wall",
+    "belt": "platform_doors:block/stock/df4_belt",
+    "particle": "platform_doors:block/stock/df4_green"
+  },
+  "model": "platform_doors:models/block/stock/df4_cab_wall.obj"
+}

@@ -1,0 +1,12 @@
+newmtl panel
+map_Kd #panel
+
+newmtl cab_wall
+map_Kd #cab_wall
+
+newmtl belt
+map_Kd #belt
+
+newmtl grille
+map_Kd #grille
+

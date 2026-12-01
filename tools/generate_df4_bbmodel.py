@@ -15,6 +15,9 @@ import sys
 import uuid
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from df4_section import inset, lean_at
+
 ROOT = Path(__file__).resolve().parents[1]
 TEXTURES = ROOT / 'src/main/resources/assets/platform_doors/textures/block/stock'
 OUT = ROOT / 'tools/models/df4'
@@ -25,8 +28,6 @@ FRONT = -2.0
 A, ZD, EXP = 26.0, 14.0, 2.0   # plan arc: half width, depth of its tangent point with the side wall, superellipse exponent
 U = (26.0, 25.2, 24.3, 20.4, 15.0, 1.8)   # arc vertices (distance from the centre line, side wall first); windscreen/forehead/roof share them
 ROOF = {26.0: 0.0, 25.2: 1.6, 24.3: 2.4, 20.4: 4.1, 15.0: 5.1, 1.8: 6.0}   # roof section: height above the eave band at each U
-LEAN = 0.25         # windscreen leans back 0.25 px per px (14 degrees); the forehead a little more
-FORE = 0.45
 SKIRT = 3.0         # green eave band above the ceiling
 CAB_HC, HOOD_HC = 9.0, 9.6
 BROW = ((0, 6.0), (1.5, 7.2), (4.5, 8.3), (9, 8.85), (18, 9.0))   # centre-line roof rise d px behind the front edge
@@ -88,7 +89,9 @@ class Mesh:
         uv = uv or auto_uv(pts, fit)
         self.faces.append({'v': pts, 'uv': uv, 'tex': tex})
         if back:
-            self.faces.append({'v': pts[::-1], 'uv': uv[::-1], 'tex': back})
+            # the inside skin sits 0.05 px behind the outer face: coplanar duplicates z-fight (cutout layers draw both sides)
+            inner = [sub(p, mul(unit(normal(pts)), 0.05)) for p in pts]
+            self.faces.append({'v': inner[::-1], 'uv': uv[::-1], 'tex': back})
 
     def poly(self, pts, tex, want=None, back=None):
         """Convex polygon as a triangle fan."""
@@ -104,7 +107,9 @@ class Patch:
         self.n = unit(normal([bl, tl, tr, br]))
 
     def at(self, s, t):
-        return add(add(self.bl, mul(sub(self.br, self.bl), s)), mul(sub(self.tl, self.bl), t))
+        # true bilinear patch: the top edge need not be parallel to the bottom edge (the elevation rings lean by different amounts)
+        return tuple(self.bl[i] * (1 - s) * (1 - t) + self.br[i] * s * (1 - t) + self.tl[i] * (1 - s) * t + self.tr[i] * s * t
+                     for i in range(3))
 
     def piece(self, mesh, s0, s1, t0, t1, tex, **kw):
         if s1 - s0 > 1e-6 and t1 - t0 > 1e-6:
@@ -139,17 +144,14 @@ def h(u):
     return 1 - (1 - (min(abs(u), A) / A) ** EXP) ** (1 / EXP)
 
 
-def lean_at(y):
-    y = max(y, 16)
-    return LEAN * (y - 16) if y <= 32 else LEAN * 16 + FORE * (y - 32)
-
-
 def plan(y, us=U, back=24.0, lean=None, extra=None):
-    """Plan (x, z) at height y, side wall back point first. The centre leans back with height but the tangent point with the side
-    wall stays put, so the front curvature fades into the sides. extra: (u, z) notch point appended to each half."""
+    """Plan (x, z) at height y, side wall back point first. The centre leans back by lean_at(y) (the elevation profile) but the
+    tangent point with the side wall stays put, so the front curvature fades into the sides. The half width follows the side
+    tumblehome inset(y), so the arc meets the bulged side skin at every height. extra: (u, z) notch point appended to each half."""
     L = lean_at(y) if lean is None else lean
-    half = [(24 - u, FRONT + L + (ZD - L) * h(u)) for u in us] + ([(24 - extra[0], extra[1])] if extra else [])
-    return [(X0, back)] + half + [(48 - x, z) for x, z in reversed(half)] + [(X1, back)]
+    k = (26.0 - inset(y)) / 26.0
+    half = [(24 - u * k, FRONT + L + (ZD - L) * h(u)) for u in us] + ([(24 - extra[0] * k, extra[1])] if extra else [])
+    return [(24 - 26 * k, back)] + half + [(48 - x, z) for x, z in reversed(half)] + [(24 + 26 * k, back)]
 
 
 def ring(pts, y, lean=0.0):
@@ -193,15 +195,16 @@ def cap(mesh, pts, y, tex, up, lean=0.0):
 
 def volume(mesh, plan, levels, tex, top=None, bottom=None):
     """A closed block: the plan polygon (open at the back, which is hidden) swept through levels [(y, lean)]."""
+    P = plan if callable(plan) else (lambda y: plan)
     for (y0, l0), (y1, l1) in zip(levels, levels[1:]):
-        lo, hi = ring(plan, y0, l0), ring(plan, y1, l1)
-        for j in range(len(plan) - 1):
+        lo, hi = ring(P(y0), y0, l0), ring(P(y1), y1, l1)
+        for j in range(len(lo) - 1):
             t = tex(j) if callable(tex) else tex
             mesh.add([lo[j], hi[j], hi[j + 1], lo[j + 1]], t, back=None)
     if top:
-        cap(mesh, plan, levels[-1][0], top, True, levels[-1][1])
+        cap(mesh, P(levels[-1][0]), levels[-1][0], top, True, levels[-1][1])
     if bottom:
-        cap(mesh, plan, levels[0][0], bottom, False, levels[0][1])
+        cap(mesh, P(levels[0][0]), levels[0][0], bottom, False, levels[0][1])
 
 
 
@@ -214,28 +217,40 @@ def tile_uv(tile, p):
     return ((p[0] - x0) / (x1 - x0) * 16, (y1 - p[1]) / (y1 - y0) * 16)
 
 
+LOWER_RINGS = (0, 4.5, 9, 16)   # elevation rings of the lower cab: recede to the lower band, furthest forward at y 9, lean back
+
+
 def lower_cab(m):
-    """y 0..16: the arc as 7 facets per half. The mint swoosh, emblem and lamp panels are painted on three tiles by world x."""
-    pts = plan(0, us=U[:5] + (8.0,) + U[5:], back=16.0)
-    lo, hi = ring(pts, 0), ring(pts, 16)
-    for j in range(len(pts) - 1):
-        quad = [lo[j], hi[j], hi[j + 1], lo[j + 1]]
-        xm = (pts[j][0] + pts[j + 1][0]) / 2
-        if pts[j][0] == pts[j + 1][0]:
-            m.add(quad, 'green')
-        else:
-            tile = 'front_w' if xm < 16 else 'front_c' if xm < 32 else 'front_e'
-            m.add(quad, tile, uv=[tile_uv(tile, p) for p in quad])
+    """y 0..16: the arc as 7 facets per half, swept through the elevation rings. The mint swoosh, emblem and lamp panels are
+    painted on three tiles by world x and y (the elevation only moves z), so they follow the curved skin."""
+    us = U[:5] + (8.0,) + U[5:]
+    for y0, y1 in zip(LOWER_RINGS, LOWER_RINGS[1:]):
+        pts = plan(y0, us=us, back=16.0)
+        lo, hi = ring(pts, y0), ring(plan(y1, us=us, back=16.0), y1)
+        for j in range(len(pts) - 1):
+            quad = [lo[j], hi[j], hi[j + 1], lo[j + 1]]
+            xm = (pts[j][0] + pts[j + 1][0]) / 2
+            if j in (0, len(pts) - 2):
+                m.add(quad, 'green')
+            else:
+                tile = 'front_w' if xm < 16 else 'front_c' if xm < 32 else 'front_e'
+                m.add(quad, tile, uv=[tile_uv(tile, p) for p in quad])
 
 
 def windscreen(m):
     """y 16..32: the plan shifts back with the lean. Side pane, corner pane, two big panes (one facet each), a 3.6 px centre pillar."""
-    lo, hi = ring(plan(16), 16), ring(plan(32), 32)
+    r16, r20, r32 = (ring(plan(y), y) for y in (16, 20, 32))
+    for p in patches(r16, r20):             # plain green sill strip under the panes
+        p.piece(m, 0, 1, 0, 1, 'green')
+    ext = plan(16, us=U[:5] + (8.0,) + U[5:])    # the lower cab's top edge has the extra vertex at u = 8: close the sliver to the chord
+    for tri in ((5, 6, 7), (8, 9, 10)):
+        m.add([(ext[i][0], 16, ext[i][1]) for i in tri], 'green', want=(0, 1, 0), back=None)
+    lo, hi = r20, r32                        # the panes: one facet each, leaning with the upper part of the elevation profile
     n = len(lo) - 1
     for j, p in enumerate(patches(lo, hi)):
         k = min(j, n - 1 - j)             # mirror-symmetric role: 0 side, 1..2 narrow, 3 corner pane, 4 narrow, 5 big pane, 6 pillar
         right = j > n - 1 - j
-        t = (.30, .92)
+        t = (.15, .92)
         if k == 0:                         # side window towards the cab's side window (z 13.3..15.2)
             ze = FRONT + ZD                # the side wall starts where the arc ends
             s = ((13.3 - ze) / (24 - ze), (15.2 - ze) / (24 - ze)) if right else ((24 - 15.2) / (24 - ze), (24 - 13.3) / (24 - ze))
@@ -250,7 +265,7 @@ def windscreen(m):
 
 def roof_rise(x, hc):
     """Roof height above the ceiling at x: the eave band, then the faceted cant rail, then the crown."""
-    u = min(abs(x - 24), A)
+    u = min(abs(x - 24) * 26.0 / 24.0, A)
     ks = sorted(ROOF)[::-1]    # side first
     for a, b in zip(ks, ks[1:]):
         if u >= b:
@@ -333,16 +348,17 @@ PU = (26.0, 25.2, 24.3, 20.4, 14.0, 5.5, 1.8)   # pilot arc vertices (the skirt'
 
 def pilot(m):
     """Row 0 (y -32..0): the valance (green, mint belt), the grey apron and the red skirt - three separate volumes, all 52 wide."""
-    plan_ = plan(0, us=PU, back=16.0, lean=0)
-    volume(m, plan_, [(-12, 0), (0, 0)], 'green', top='cast')   # the top closes the cab floor where the outer floor cubes were left out
-    volume(m, plan_, [(-8.6, 0), (-8.3, -.3), (-5.3, -.3), (-5, 0)], 'belt')
-    volume(m, plan_, [(-22, -1.8), (-12, -1.8)], 'underframe', top='metal', bottom='underframe')
-    plan_ = plan(0, us=PU[:-1], back=16.0, lean=0, extra=(2.5, FRONT + 4))
-    n = len(plan_) - 1
+    val = lambda y: plan(y, us=PU, back=16.0)          # the valance continues the elevation profile below the lower band
+    flat = lambda y: plan(y, us=PU, back=16.0, lean=0)
+    volume(m, val, [(-12, 0), (0, 0)], 'green', top='cast')   # the top closes the cab floor where the outer floor cubes were left out
+    volume(m, val, [(-8.6, 0), (-8.3, -.3), (-5.3, -.3), (-5, 0)], 'belt')
+    volume(m, flat, [(-22, -1.8), (-12, -1.8)], 'underframe', top='metal', bottom='underframe')
+    plan_ = lambda y: plan(y, us=PU[:-1], back=16.0, lean=0, extra=(2.5, FRONT + 4))
+    n = len(plan_(-30)) - 1
     levels = [(-31, -4.0), (-29.4, -4.8), (-21.8, -4.8), (-20.8, -5.2)]
     slots = [(-29.1, -27.8), (-26.7, -25.4), (-24.3, -23.0)]
     for i, ((y0, l0), (y1, l1)) in enumerate(zip(levels, levels[1:])):
-        lo, hi = ring(plan_, y0, l0), ring(plan_, y1, l1)
+        lo, hi = ring(plan_(y0), y0, l0), ring(plan_(y1), y1, l1)
         for j, p in enumerate(patches(lo, hi)):
             if n // 2 - 1 <= j <= n // 2 + 1:
                 p.piece(m, 0, 1, 0, 1, 'seal', back=None)
@@ -356,7 +372,7 @@ def pilot(m):
             else:
                 p.piece(m, 0, 1, 0, 1, 'plow', back=None)
     for (y, l), tex, up in ((levels[0], 'plow', False), (levels[-1], 'plow', True)):
-        cap(m, plan_, y, tex, up, l)
+        cap(m, plan_(y), y, tex, up, l)
 
 
 def cab_end():
@@ -370,15 +386,21 @@ def cab_end():
 
 # --- roof sections: cross-section extruded along z ---------------------------------------------------------------------------
 def roof_piece(hc, x0, x1, z0, z1):
+    """Cant-rail section from the side skin: the eave band continues the side tumblehome (inset(32) -> inset(35)), so the
+    shoulder meets the wall top and the front arc without a step."""
     m = Mesh()
-    xs = sorted({x0, x1} | {x for u in U for x in (24 - u, 24 + u) if x0 < x < x1})
+    k = 24.0 / 26.0                     # half width at the eave top (y 35) over the full 26: the arc vertices U scale with it
+    e32, e35 = X0 + inset(32), X0 + inset(35)
+    edge = x0 == X0
+    xs = sorted({e35 if edge else x0, x1} | {round(x, 6) for u in U for x in (24 - u * k, 24 + u * k) if x0 < x < x1 and x > e35 - 1e-9})
     top = [(x, 32 + roof_rise(x, hc)) for x in xs]
-    if x0 == X0:
-        m.add([(X0, 32, z0), (X0, 32, z1), (X0, 32 + SKIRT, z1), (X0, 32 + SKIRT, z0)], 'green', want=(-1, 0, 0))
-    for (xa, ya), (xb, yb) in zip(top, top[1:]):
-        m.add([(xa, ya, z0), (xa, ya, z1), (xb, yb, z1), (xb, yb, z0)], 'roof', want=(0, 1, 0), back=None)
-    m.add([(x0, 32, z0), (x1, 32, z0), (x1, 32, z1), (x0, 32, z1)], 'cab_wall', want=(0, -1, 0), back=None)
-    section = [(x0, 32)] + ([(X0, 32 + SKIRT)] if x0 == X0 else []) + top + [(x1, 32)]
+    xa = e32 if edge else x0
+    if edge:
+        m.add([(e32, 32, z0), (e32, 32, z1), (e35, 35, z1), (e35, 35, z0)], 'green', want=(-1, 0, 0))
+    for (xa_, ya), (xb, yb) in zip(top, top[1:]):
+        m.add([(xa_, ya, z0), (xa_, ya, z1), (xb, yb, z1), (xb, yb, z0)], 'roof', want=(0, 1, 0), back=None)
+    m.add([(xa, 32, z0), (x1, 32, z0), (x1, 32, z1), (xa, 32, z1)], 'cab_wall', want=(0, -1, 0), back=None)
+    section = [(xa, 32)] + top + [(x1, 32)]
     for z, want in ((z0, -1), (z1, 1)):
         for i in range(1, len(section) - 1):
             m.add([(p[0], p[1], z) for p in (section[0], section[i], section[i + 1])], 'roof', want=(0, 0, want), back=None)

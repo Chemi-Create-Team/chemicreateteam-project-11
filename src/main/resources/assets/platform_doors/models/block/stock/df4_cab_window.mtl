@@ -1,0 +1,18 @@
+newmtl green
+map_Kd #green
+
+newmtl cab_wall
+map_Kd #cab_wall
+
+newmtl belt
+map_Kd #belt
+
+newmtl seal
+map_Kd #seal
+
+newmtl glass
+map_Kd #glass
+
+newmtl light_metal
+map_Kd #light_metal
+

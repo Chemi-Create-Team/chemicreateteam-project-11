@@ -366,7 +366,7 @@ def tank_side():
             box((0,-14,15.4),(16,-13,17.2),'underframe')]
     for x in (0, 7.4, 15):
         tank.append(box((x,-14.2,14.6),(x+1,-4,32),'metal'))
-    return skirt() + tank
+    return tank
 
 
 def battery_side():
@@ -375,7 +375,7 @@ def battery_side():
     for x in (.8, 8.6):
         boxes += [box((x,-12.5,14.6),(x+6.6,-4,25),'underframe'), box((x-.2,-5.8,14.5),(x+6.8,-4.6,25.2),'metal'),
                   box((x+2.2,-8.6,14.3),(x+4.4,-7.8,14.6),'sill')]
-    return skirt() + boxes
+    return boxes
 
 
 def reservoir_side():
@@ -383,7 +383,7 @@ def reservoir_side():
     el = octagon(20.5, -8.2, 0.4, 7.6, 10, 'underframe', axis='x') + octagon(20.5, -8.2, 8.4, 15.6, 10, 'underframe', axis='x')
     for x in (0.2, 7.4, 8.6, 15.2):
         el += octagon(20.5, -8.2, x - .2 if x > 1 else x, x + .6, 10.6, 'metal', axis='x')
-    return skirt() + el + [box((7.1,-7,16),(8.9,-4,20),'metal')]
+    return el + [box((7.1,-7,16),(8.9,-4,20),'metal')]
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -392,15 +392,16 @@ def reservoir_side():
 def lower_corner(port):
     # Driver's worktop and instruments (port) and the cab number on the side. The mesh shell is the wall.
     el = []
-    side = box((-2.1, 4.2, 10.2), (-1.6, 10.6, 15.8), 'green', faces={'west': stamp('cab_number')})
+    side = box((-1.9, 4.2, 10.2), (-1.4, 10.6, 15.8), 'green', faces={'west': stamp('cab_number')})
     if not port:
-        side = box((17.6, 4.2, 10.2), (18.1, 10.6, 15.8), 'green', faces={'east': stamp('cab_number')})
+        side = box((17.4, 4.2, 10.2), (17.9, 10.6, 15.8), 'green', faces={'east': stamp('cab_number')})
     el.append(side)
     if port:
-        el += [box((4.5, 0, 2.4), (14.5, 8.2, 9.8), 'cab'),
-               box((4.2, 8.2, 3.0), (15.3, 9.1, 12.4), 'light_metal', faces={'up': stamp('switches')}),
-               box((4.8, 9.1, 3.05), (9.6, 13.3, 4.5), 'metal', faces={'south': stamp('instruments')}, rotate=('x', -22.5, [8, 9.1, 4.5])),
-               box((9.6, 9.1, 3.05), (14.9, 13.3, 4.5), 'metal', faces={'south': stamp('meters')}, rotate=('x', -22.5, [8, 9.1, 4.5])),
+        el += [box((4.5, 0, 6.8), (14.5, 8.2, 9.8), 'cab'),   # the lower front recedes (elevation profile): the desk body stands behind it
+               
+               box((4.2, 8.2, 5.0), (15.3, 9.1, 12.4), 'light_metal', faces={'up': stamp('switches')}),
+               box((4.8, 9.1, 5.05), (9.6, 13.3, 6.5), 'metal', faces={'south': stamp('instruments')}, rotate=('x', -22.5, [8, 9.1, 6.5])),
+               box((9.6, 9.1, 5.05), (14.9, 13.3, 6.5), 'metal', faces={'south': stamp('meters')}, rotate=('x', -22.5, [8, 9.1, 6.5])),
                box((10.1, 11.2, 2.4), (10.9, 13.9, 3.5), 'seal'),
                box((8.3, 13.9, 3.0), (13.4, 17.7, 4.0), 'seal', faces={'south': stamp('recorder')}),
                box((2.4, 9.1, 7.2), (4.1, 9.65, 10.8), 'seal'),
@@ -411,7 +412,7 @@ def lower_corner(port):
 
 def pilot_details():
     # Number plate on the valance, coupler recess fittings. Pilot cell x: body spans -16..32.
-    el = [box((2, 24, -2.5), (14, 26.8, -1.2), 'metal', faces={'north': ('number', [0, 2, 16, 13])})]
+    el = [box((2, 24, -.2), (14, 26.8, 1.3), 'metal', faces={'north': ('number', [0, 2, 16, 13])})]
     el += [box((4.5, 8.9, -4.6), (11.5, 13.9, 4), 'cast'),
            box((3.5, 9.5, -6), (8, 15, -3.65), 'seal'), box((8, 9.5, -6), (12, 11.4, -3.65), 'seal')]
     return el
@@ -475,19 +476,25 @@ def generator():
                box((1.15,5.9,z),(14.85,10.9,z+.65),'pipe') for z in (3,5,7,9,11,13)]
 
 
+def moved(elements, dz):
+    for e in elements:
+        e['from'][2] = min(32, e['from'][2] + dz)
+        e['to'][2] = min(32, e['to'][2] + dz)
+        if 'rotation' in e: e['rotation']['origin'][2] += dz
+    return elements
+
+
 def main():
     paint()
-    models = {'side': sidewall(), 'cooling_intake': cooling_intake(), 'grille': upper_louvre(), 'cab_window': cab_window(),
-              'hatch': hatch(), 'cab_wall': plain_upper(),
-              'skirt': skirt(), 'tank_side': tank_side(), 'battery_side': battery_side(),
-              'reservoir_side': reservoir_side(), 'diesel': diesel(), 'generator': generator(), 'nose_header': sidewall(),
+    # The side walls, skirts and door leaves are meshes (tools/generate_df4_sides.py -> df4_sides.bbmodel); only the underframe
+    # equipment hung below them stays as flat boxes (details of the composite models, moved 1.6px in with the tucked solebar).
+    models = {'diesel': diesel(), 'generator': generator(), 'nose_header': sidewall(),
+              'tank_side_detail': moved(tank_side(), 1.6), 'battery_side_detail': moved(battery_side(), 1.6),
+              'reservoir_side_detail': moved(reservoir_side(), 1.6),
               # details of the mesh blocks (the shells come from bbmodel_to_obj.py)
               'desk_detail': lower_corner(True), 'marker_panel_detail': lower_corner(False), 'pilot_detail': pilot_details(),
               'cab_roof_detail': roof_details('cab'), 'roof_detail': roof_details('hood'),
               'radiator_roof_detail': roof_details('fan')}
-    for half in ('lower', 'upper'):
-        for hinge in ('left', 'right'):
-            models[f'door_{half}_{hinge}'] = door_leaf(half, hinge)
     base = {'south': 0, 'west': 90, 'north': 180, 'east': 270}
     variants = {}
     for facing, y in base.items():
@@ -504,7 +511,7 @@ def main():
     for name, elems in models.items():
         default = 'roof' if name.startswith(('roof', 'cab_roof', 'radiator_roof')) else (
             'cast' if name in ('diesel', 'generator') else 'green')
-        save(name, elems, default, shift=name in ('side','cooling_intake','grille','cab_window','cab_wall','hatch'))
+        save(name, elems, default)
 
 
 if __name__ == '__main__':
