@@ -23,6 +23,8 @@ shapes = {
     # Side walls stand in the cell outside the 48px floor. Their model is drawn at local z 14..17.5 so the wall face is where it
     # always was; only the 14..16 part is solid, the 1.5px inside the interior column has no shape.
     "side": [[0, 0, 14, 16, 16, 16]],
+    # Lower half of a 2px plate against the south edge (north = outside); the top-half shape is this one raised 8px in Java.
+    "lower_plate": [[0, 0, 14, 16, 8, 16]],
     "right_cheek": walls(2) + [[14.5, 0, -2, 18, 16, 16]],
     "windscreen": [[0, 0, -.5, 16, 8, 2.5], [0, 8, 2, 16, 16, 5]],
     "corner_glass": [[-1, 0, -1, 16, 8, 2.5], [0, 8, 2, 16, 16, 5], [-1, 0, 0, 1.5, 16, 16]],
@@ -60,6 +62,8 @@ parts = [
     ("df4_generator","DF4B Main Generator","東風4B形 主発電機","generator"),
     ("df4_desk","DF4B Driver’s Instrument Desk","東風4B形 運転台計器盤","desk"),
     ("yw22c_side","YW22C Coach Side","YW22C形 客車側板","side"),
+    ("yw22c_upper_side","Coach Upper Side Panel","客車上部側板","side"),
+    ("yw22c_lower_side_plate","Coach Lower Side Plate","客車下部側板","lower_plate"),
     ("yw22c_marked_side","YW22C Lettered Coach Side","YW22C形 表記入り側板","side"),
     ("yw22c_window_left","YW22C Compartment Window (Left Half)","YW22C形 寝台室窓（左半分）","side"),
     ("yw22c_window_right","YW22C Compartment Window (Right Half)","YW22C形 寝台室窓（右半分）","side"),
@@ -124,6 +128,9 @@ def generate():
                                   for angle,face in turns]+[
                 {"when":{"facing":face,"end_"+end:"true"},"apply":{"model":f"{fam}_cap_{end}",**({"y":angle} if angle else {})}}
                 for angle,face in turns for end in "ab"]}
+        elif key == "yw22c_lower_side_plate":
+            state = {"variants":{f"facing={face},half={half}":{"model":model+("_top" if half=="top" else ""),**({"y":angle} if angle else {})}
+                                 for angle,face in turns for half in ("bottom","top")}}
         elif key in FLAGGED:
             flag, flagged = FLAGGED[key]
             cases = [({flag:"false"},model),({flag:"true"},flagged)]

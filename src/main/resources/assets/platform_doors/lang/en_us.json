@@ -47,5 +47,7 @@
   "block.platform_doors.yw22c_window_left": "YW22C Compartment Window (Left Half)",
   "block.platform_doors.yw22c_window_right": "YW22C Compartment Window (Right Half)",
   "block.platform_doors.yw22c_aisle_window_left": "YW22C Corridor Window (Left Half)",
-  "block.platform_doors.yw22c_aisle_window_right": "YW22C Corridor Window (Right Half)"
+  "block.platform_doors.yw22c_aisle_window_right": "YW22C Corridor Window (Right Half)",
+  "block.platform_doors.yw22c_upper_side": "Coach Upper Side Panel",
+  "block.platform_doors.yw22c_lower_side_plate": "Coach Lower Side Plate"
 }

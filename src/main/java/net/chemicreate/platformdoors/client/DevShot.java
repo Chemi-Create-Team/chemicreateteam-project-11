@@ -135,7 +135,12 @@ final class DevShot {
             case 1480 -> shot(mc, "roof_end.png");
             case 1481 -> cam(server, -4.2, -52.4, 19.4, -49, 12);
             case 1530 -> shot(mc, "roof_end_df4.png");
-            case 1540 -> mc.stop();
+            case 1540 -> server.execute(() -> newBlocks(server));
+            case 1541 -> cam(server, 194.5, -58.6, 203.5, -90, 6);
+            case 1600 -> shot(mc, "c_new.png");
+            case 1610 -> cam(server, -5, -57.6, 74.2, -150, 6);
+            case 1670 -> shot(mc, "c_end.png");
+            case 1680 -> mc.stop();
             default -> { }
         }
     }
@@ -276,6 +281,20 @@ final class DevShot {
     private static void part(net.minecraft.server.level.ServerLevel level, int x, int y, int z, String id, Direction facing) {
         var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, id));
         level.setBlockAndUpdate(new BlockPos(x, y, z), block.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, facing));
+    }
+
+    /** Stone wall at x 200 with the two new side blocks placed against its west face. */
+    private static void newBlocks(net.minecraft.server.MinecraftServer server) {
+        var level = server.overworld();
+        for (int z = 199; z <= 207; z++)
+            for (int y = -60; y <= -57; y++) level.setBlockAndUpdate(new BlockPos(200, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+        part(level, 199, -60, 201, "yw22c_lower_side_plate", Direction.WEST);
+        part(level, 199, -59, 201, "yw22c_lower_side_plate", Direction.WEST);
+        level.setBlockAndUpdate(new BlockPos(199, -59, 201), level.getBlockState(new BlockPos(199, -59, 201))
+            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HALF, net.minecraft.world.level.block.state.properties.Half.TOP));
+        part(level, 199, -60, 203, "yw22c_upper_side", Direction.WEST);
+        part(level, 199, -59, 203, "yw22c_upper_side", Direction.WEST);
+        part(level, 199, -60, 205, "yw22c_side", Direction.WEST);
     }
 
     private static final BlockPos DOOR = new BlockPos(10, -60, 40);

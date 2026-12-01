@@ -52,6 +52,7 @@ public final class StockParts {
         "df4_nose", new double[] {0, 0, -2, 16, 16, 2}, "yw22c_end", new double[] {0, 0, -2, 16, 16, 1.5});
 
     private static StockPartBlock create(BlockBehaviour.Properties properties, Profile profile) {
+        if (profile.id().equals("yw22c_lower_side_plate")) return new LowerPlateStockPartBlock(properties, profile);
         boolean eave = EAVES.contains(profile.id());
         if (HEADERS.containsKey(profile.id())) return new HeaderStockPartBlock(properties, profile, HEADERS.get(profile.id()));
         if (profile.id().equals("df4_side") || profile.id().equals("yw22c_side")) return new SkirtedStockPartBlock(properties, profile);

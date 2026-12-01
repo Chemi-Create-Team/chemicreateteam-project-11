@@ -38,6 +38,8 @@
     "platform_doors:yw22c_window_left",
     "platform_doors:yw22c_window_right",
     "platform_doors:yw22c_aisle_window_left",
-    "platform_doors:yw22c_aisle_window_right"
+    "platform_doors:yw22c_aisle_window_right",
+    "platform_doors:yw22c_upper_side",
+    "platform_doors:yw22c_lower_side_plate"
   ]
 }

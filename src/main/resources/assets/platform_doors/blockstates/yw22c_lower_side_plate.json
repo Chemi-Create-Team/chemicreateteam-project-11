@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,half=bottom": {
+      "model": "platform_doors:block/stock/yw22c_lower_side_plate"
+    },
+    "facing=north,half=top": {
+      "model": "platform_doors:block/stock/yw22c_lower_side_plate_top"
+    },
+    "facing=east,half=bottom": {
+      "model": "platform_doors:block/stock/yw22c_lower_side_plate",
+      "y": 90
+    },
+    "facing=east,half=top": {
+      "model": "platform_doors:block/stock/yw22c_lower_side_plate_top",
+      "y": 90
+    },
+    "facing=south,half=bottom": {
+      "model": "platform_doors:block/stock/yw22c_lower_side_plate",
+      "y": 180
+    },
+    "facing=south,half=top": {
+      "model": "platform_doors:block/stock/yw22c_lower_side_plate_top",
+      "y": 180
+    },
+    "facing=west,half=bottom": {
+      "model": "platform_doors:block/stock/yw22c_lower_side_plate",
+      "y": 270
+    },
+    "facing=west,half=top": {
+      "model": "platform_doors:block/stock/yw22c_lower_side_plate_top",
+      "y": 270
+    }
+  }
+}

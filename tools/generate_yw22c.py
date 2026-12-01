@@ -11,7 +11,7 @@ TEXTURES = ASSETS / "textures/block/stock"
 FACES = ("north", "south", "west", "east", "up", "down")
 PALETTE = {
     "paint": (32, 81, 56), "lining": (202, 196, 169), "steel": (130, 139, 141),
-    "silver": (175, 183, 179), "gasket": (41, 51, 48), "band": (232, 216, 153),
+    "silver": (175, 183, 179), "gasket": (41, 51, 48), "band": (241, 175, 21),
     "wood": (134, 94, 63), "sheet": (214, 214, 186), "quilt": (83, 123, 112),
     "pillow": (221, 214, 194), "ceramic": (191, 194, 180), "water": (107, 152, 149),
 }
@@ -105,6 +105,14 @@ def side(marked):
                           "faces":{"north":{"texture":"#"+mat,"uv":[0,5,width,10]}}})
     return parts
 
+def plain_side():
+    # Upper side panel: bare body skin, nothing painted on it.
+    return [box((0,0,-1.65),(16,16,1.5),"paint",{"south":"lining"})]
+
+def lower_plate(y0, y1):
+    # 2px plate on the inside-edge line of a wall cell (local z 14..16); the outside is north.
+    return [box((0,y0,14),(16,y1,16),"paint")]
+
 def window(aisle, right):
     # Half of a two-block pane, seen from outside. The left half is green at its left 5px (local x 11..16) with the glass
     # at x 0..11; the right half is the mirror image. Glass and silver frame run the full 16px height.
@@ -139,12 +147,12 @@ def end_wall():
     parts = [box((-2,0,-2),(12.5,16,1.5),"paint",{"south":"lining"}),
              box((-2,0,1.5),(1.5,16,12.5),"paint",{"east":"lining"})]
     # Each cheek borders both the center gangway and an adjacent vestibule door.
-    # Give both openings folded dark rubber jambs so the corner works on either hand.
+    # Folded jambs on both openings, in body paint (no dark rubber) so the corner works on either hand.
     folds = [(12.5,13.1,-1.85),(13.1,13.75,-1.25),(13.75,14.45,-2),
              (14.45,15.15,-1.3),(15.15,16,-2)]
     for start, end, outer in folds:
-        parts.append(box((start,0,outer),(end,16,1.75),"gasket"))
-        parts.append(box((outer,0,start),(1.75,16,end),"gasket"))
+        parts.append(box((start,0,outer),(end,16,1.75),"paint"))
+        parts.append(box((outer,0,start),(1.75,16,end),"paint"))
     return parts
 
 def eave(x0=0, x1=16):
@@ -213,7 +221,9 @@ def main():
         ("lower_berth",berth(False),"quilt"),("upper_berth",berth(True),"quilt"),("washstand",washstand(),"ceramic")]:
         model(name,parts,particle)
     # Wall pieces standing in the outer cell, drawn 16px along local z.
-    for name,parts in [("side",side(False)),("marked_side",side(True)),
+    model("lower_side_plate",lower_plate(0,8),"paint")
+    model("lower_side_plate_top",lower_plate(8,16),"paint")
+    for name,parts in [("side",side(False)),("upper_side",plain_side()),("marked_side",side(True)),
                        *((f"{kind}_{half}",window(kind=="aisle_window",half=="right"))
                          for kind in ("window","aisle_window") for half in ("left","right"))]:
         model(name,parts,"paint",shift=True)

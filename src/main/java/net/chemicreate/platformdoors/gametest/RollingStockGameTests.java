@@ -174,4 +174,34 @@ public final class RollingStockGameTests {
             coach.discard();
         }).thenSucceed();
     }
+
+    @GameTest(template = "test_empty", timeoutTicks = 10)
+    public static void lowerSidePlateAttachesToTheClickedFaceAndHalf(GameTestHelper h) {
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        var plate = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+            .get(ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "yw22c_lower_side_plate"));
+        var upper = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+            .get(ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "yw22c_upper_side"));
+        h.assertTrue(plate != net.minecraft.world.level.block.Blocks.AIR && upper != net.minecraft.world.level.block.Blocks.AIR,
+            "Both new side blocks are registered");
+        var wall = new BlockPos(2, 2, 2);
+        h.setBlock(wall, net.minecraft.world.level.block.Blocks.STONE);
+        var abs = h.absolutePos(wall);
+        for (boolean top : new boolean[] {false, true}) {
+            var hit = new net.minecraft.world.phys.BlockHitResult(
+                new Vec3(abs.getX() + 1, abs.getY() + (top ? .75 : .25), abs.getZ() + .5), Direction.EAST, abs, false);
+            var state = plate.getStateForPlacement(new net.minecraft.world.item.context.BlockPlaceContext(
+                player, InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(plate), hit));
+            h.assertTrue(state.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING) == Direction.EAST,
+                "Plate faces the clicked face");
+            h.assertTrue((state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HALF)
+                == net.minecraft.world.level.block.state.properties.Half.TOP) == top, "Half follows the hit height");
+            var shape = state.getShape(h.getLevel(), abs.east());
+            var box = shape.bounds();
+            h.assertTrue(Math.abs(box.minX) < 1e-6 && Math.abs(box.maxX - .125) < 1e-6
+                    && Math.abs(box.minY - (top ? .5 : 0)) < 1e-6 && Math.abs(box.maxY - (top ? 1 : .5)) < 1e-6,
+                "Plate is 2px thick against the wall and half a block high: " + box);
+        }
+        h.succeed();
+    }
 }

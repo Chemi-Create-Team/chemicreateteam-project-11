@@ -47,7 +47,7 @@ def write_model(name, elements):
     (BLOCK_MODELS / f"swing_door_{name}.json").write_text(json.dumps(data, indent=2) + "\n")
 
 def icon():
-    green, band, brass, steel = (32, 81, 56, 255), (232, 216, 153, 255), (170, 141, 90, 255), (130, 139, 141, 255)
+    green, band, brass, steel = (32, 81, 56, 255), (241, 175, 21, 255), (170, 141, 90, 255), (130, 139, 141, 255)
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
     for x in range(4, 12):
