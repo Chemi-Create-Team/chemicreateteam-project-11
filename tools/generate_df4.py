@@ -415,8 +415,8 @@ def lower_corner(port):
 def pilot_details():
     # Number plate on the valance, coupler recess fittings. Pilot cell x: body spans -16..32.
     el = [box((2, 12.6, -.2), (14, 15.4, 1.3), 'metal', faces={'north': ('number', [0, 2, 16, 13])})]
-    el += [box((4.5, 4.4, -4.6), (11.5, 9.4, 4), 'cast'),
-           box((3.5, 5.0, -6), (8, 10.4, -3.65), 'seal'), box((8, 5.0, -6), (12, 6.9, -3.65), 'seal')]
+    el += [box((4.5, 4.4, -0.1), (11.5, 9.4, 4), 'cast'),
+           box((3.5, 5.0, -1.5), (8, 10.4, 0.85), 'seal'), box((8, 5.0, -1.5), (12, 6.9, 0.85), 'seal')]
     return el
 
 

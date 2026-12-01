@@ -30,7 +30,7 @@ U = (26.0, 25.2, 24.3, 20.4, 15.0, 1.8)   # arc vertices (distance from the cent
 ROOF = {26.0: 0.0, 25.2: 1.9, 24.3: 3.0, 20.4: 4.9, 15.0: 5.7, 1.8: 6.0}   # roof section: height above the eave band at each U
 SKIRT = 3.0         # green eave band above the ceiling
 CAB_HC, HOOD_HC = 9.0, 9.6
-BL = 7.0   # how far the brow's front edge lies behind the furthest point: it overhangs the windscreen top (lean 12) by 5 px
+BL = 10.5   # how far the brow's front edge lies behind the furthest point: it overhangs the windscreen top (lean 12) by 1.5 px
 BROW = ((0, 6.6), (1.5, 7.6), (4.5, 8.5), (9, 8.9), (18, 9.0))   # centre-line roof rise d px behind the front edge
 TILES = {'front_w': (-2, 16, -1, 17, 36), 'front_c': (16, 32, 0, 16, 32), 'front_e': (32, 50, -1, 17, 36)}   # x0, x1, y0, y1, texels
 
@@ -353,10 +353,10 @@ def pilot(m):
     val = lambda y: plan(y, us=PU, back=16.0)          # the valance continues the elevation profile below the lower band
     flat = lambda y: plan(y, us=PU, back=16.0, lean=0)
     volume(m, val, [(-3.6, 0), (0, 0)], 'green', top='cast')   # the top closes the cab floor where the outer floor cubes were left out
-    volume(m, flat, [(-11.0, -1.8), (-3.6, -1.8)], 'underframe', top='metal', bottom='underframe')
+    volume(m, flat, [(-11.0, 3.0), (-3.6, 3.0)], 'underframe', top='metal', bottom='underframe')
     plan_ = lambda y: plan(y, us=PU[:-1], back=16.0, lean=0, extra=(2.5, FRONT + 4))
     n = len(plan_(-16)) - 1
-    levels = [(-16, -4.0), (-15.4, -4.8), (-11.6, -4.8), (-10.9, -5.2)]
+    levels = [(-16, 2.6), (-15.4, 1.8), (-11.6, 1.8), (-10.9, 1.4)]
     slots = [(-15.2, -14.4), (-13.8, -13.0), (-12.4, -11.7)]
     for i, ((y0, l0), (y1, l1)) in enumerate(zip(levels, levels[1:])):
         lo, hi = ring(plan_(y0), y0, l0), ring(plan_(y1), y1, l1)
