@@ -25,6 +25,7 @@ OUT = ROOT / 'tools/models/df4'
 
 X0, X1 = -2.0, 50.0  # body width 52
 FRONT = -2.0
+SIDE_K = 4.0 / 7.0   # side-edge rake per px of centre lean: the windscreen corner reaches z 16 (the next cell) at the eave
 A, ZD, EXP = 26.0, 14.0, 2.0   # plan arc: half width, depth of its tangent point with the side wall, superellipse exponent
 U = (26.0, 25.2, 24.3, 20.4, 15.0, 1.8)   # arc vertices (distance from the centre line, side wall first); windscreen/forehead/roof share them
 ROOF = {26.0: 0.0, 25.2: 1.9, 24.3: 3.0, 20.4: 4.9, 15.0: 5.7, 1.8: 6.0}   # roof section: height above the eave band at each U
@@ -147,11 +148,12 @@ def h(u):
 
 def plan(y, us=U, back=24.0, lean=None, extra=None):
     """Plan (x, z) at height y, side wall back point first. The centre leans back by lean_at(y) (the elevation profile) but the
-    tangent point with the side wall stays put, so the front curvature fades into the sides. The half width follows the side
+    tangent point with the side wall rakes back by SIDE_K of it (the cab corner leans in the side view), so the front curvature fades into the sides. The half width follows the side
     tumblehome inset(y), so the arc meets the bulged side skin at every height. extra: (u, z) notch point appended to each half."""
     L = lean_at(y) if lean is None else lean
     k = (26.0 - inset(y)) / 26.0
-    half = [(24 - u * k, FRONT + L + (ZD - L) * h(u)) for u in us] + ([(24 - extra[0] * k, extra[1])] if extra else [])
+    S = SIDE_K * lean_at(y)   # the side tangent point rakes back too (side-view photo), capped so it stays in the end cell
+    half = [(24 - u * k, FRONT + L + (ZD + S - L) * h(u)) for u in us] + ([(24 - extra[0] * k, extra[1])] if extra else [])
     return [(24 - 26 * k, back)] + half + [(48 - x, z) for x, z in reversed(half)] + [(24 + 26 * k, back)]
 
 
@@ -252,11 +254,7 @@ def windscreen(m):
         k = min(j, n - 1 - j)             # mirror-symmetric role: 0 side, 1..2 narrow, 3 corner pane, 4 narrow, 5 big pane, 6 pillar
         right = j > n - 1 - j
         t = (.08, .95)
-        if k == 0:                         # side window towards the cab's side window (z 13.3..15.2)
-            ze = FRONT + ZD                # the side wall starts where the arc ends
-            s = ((13.3 - ze) / (24 - ze), (15.2 - ze) / (24 - ze)) if right else ((24 - 15.2) / (24 - ze), (24 - 13.3) / (24 - ze))
-            p.window(m, 'green', (*s, *t))
-        elif k == 3:
+        if k == 3:
             p.window(m, 'green', (.08, .92, *t))
         elif k == 5:
             p.window(m, 'green', (1.4 / p.w, 11.9 / p.w, *t) if not right else (1.3 / p.w, 11.8 / p.w, *t), glass='wiper', frame=1.4)

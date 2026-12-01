@@ -430,17 +430,18 @@ def roof_details(kind):
 
 
 def door_leaf(half, hinge):
-    # Green cab door matching the body: small window with a silver frame, silver grab rails on both edges.
+    # Green cab door matching the body: big window with a silver frame, silver grab rails on both edges.
     handle = 13.4 if hinge == 'right' else 1.7
     hinge_x = (0, 1.2) if hinge == 'right' else (14.8, 16)
+    # upper: a window as big as the cab side window next to it (eave band to the mint belt), as in the side-view photo
     leaf = [box((0,0,-1.65),(16,16,1.5),'panel',faces={'south':'cab_wall'})] if half == 'lower' else [
-        box((0,0,-1.65),(16,5,1.5),'panel',faces={'south':'cab_wall'}),
-        box((0,13.2,-1.65),(16,16,1.5),'panel',faces={'south':'cab_wall'}),
-        box((0,5,-1.65),(3.2,13.2,1.5),'panel',faces={'south':'cab_wall'}),
-        box((12.8,5,-1.65),(16,13.2,1.5),'panel',faces={'south':'cab_wall'}),
-        box((3.2,5,-1.72),(12.8,5.7,1.52),'light_metal'), box((3.2,12.5,-1.72),(12.8,13.2,1.52),'light_metal'),
-        box((3.2,5.7,-1.72),(3.9,12.5,1.52),'light_metal'), box((12.1,5.7,-1.72),(12.8,12.5,1.52),'light_metal'),
-        box((3.9,5.7,-.68),(12.1,12.5,-.36),'glass')]
+        box((0,0,-1.65),(16,4.4,1.5),'panel',faces={'south':'cab_wall'}),
+        box((0,15.2,-1.65),(16,16,1.5),'panel',faces={'south':'cab_wall'}),
+        box((0,4.4,-1.65),(2.0,15.2,1.5),'panel',faces={'south':'cab_wall'}),
+        box((14.0,4.4,-1.65),(16,15.2,1.5),'panel',faces={'south':'cab_wall'}),
+        box((2.0,4.4,-1.72),(14.0,5.0,1.52),'light_metal'), box((2.0,14.6,-1.72),(14.0,15.2,1.52),'light_metal'),
+        box((2.0,5.0,-1.72),(2.6,14.6,1.52),'light_metal'), box((13.4,5.0,-1.72),(14.0,14.6,1.52),'light_metal'),
+        box((2.6,5.0,-.68),(13.4,14.6,-.36),'glass')]
     if half == 'lower':
         leaf += [box((handle,5,-2.0),(handle+.9,11,-1.65),'light_metal'), box((handle-.5,10.4,-1.95),(handle+1.4,11.2,-1.65),'light_metal'),
                  box((handle-.5,4.8,-1.95),(handle+1.4,5.6,-1.65),'light_metal')]

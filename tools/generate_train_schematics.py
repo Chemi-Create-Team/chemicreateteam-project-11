@@ -102,13 +102,13 @@ def locomotive():
             if z in (0, 20):
                 continue
             put(blocks, (x, 4, z), part("df4_cab_roof_edge" if cab else "df4_roof_edge", outward))
-            if z in (3, 17):
-                door(blocks, x, z, outward, "north" if z == 3 else "south", "df4_door")
+            if z in (2, 18):   # the door is right behind the cab side window (side-view photo)
+                door(blocks, x, z, outward, "north" if z == 2 else "south", "df4_door")
                 continue
-            # Cab: side window next to the front, then a plain wall; hood: big louvre panels over louvre doors and hatches.
+            # Cab: side window next to the front, the door right behind it, then a plain wall; hood: big louvre panels over louvre doors and hatches.
             lower = "df4_side" if cab else LOWER[HOOD_LOWER[z]]
             put(blocks, (wall_x(x), 2, z), part(lower, outward))
-            upper = "df4_cab_window" if z in (1, 19) else "df4_cab_wall" if z in (2, 18) else "df4_grille"
+            upper = "df4_cab_window" if z in (1, 19) else "df4_cab_wall" if z in (3, 17) else "df4_grille"
             put(blocks, (wall_x(x), 3, z), part(upper, outward))
         if z in (0, 20):
             roof = "df4_headlamp"
