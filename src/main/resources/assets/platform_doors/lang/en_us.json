@@ -47,5 +47,6 @@
   "platform_doors.bogey.df4_three_axle": "DF4B Three-Axle Bogey",
   "block.platform_doors.df4_cooling_intake": "DF4B Cooling Air Intake",
   "block.platform_doors.yw22c_window_panel": "YW22C Window Pillar Panel",
-  "block.platform_doors.swing_door": "YW22C Coach Swing Door"
+  "block.platform_doors.swing_door": "YW22C Coach Swing Door",
+  "block.platform_doors.hard_seat": "YZ22 Hard Seat"
 }

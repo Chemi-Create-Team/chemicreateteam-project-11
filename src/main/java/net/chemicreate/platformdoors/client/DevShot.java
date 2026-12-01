@@ -13,7 +13,10 @@ import net.chemicreate.platformdoors.PlatformDoors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.chemicreate.platformdoors.stock.HardSeatBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
@@ -96,7 +99,14 @@ final class DevShot {
             case 1100 -> shot(mc, "train_door_open.png");
             case 1105 -> cam(server, -5.6, -56.3, 41.2, -58, 6);
             case 1165 -> shot(mc, "train_doors_side.png");
-            case 1175 -> mc.stop();
+            case 1175 -> server.execute(() -> seatSetup(server));
+            case 1176 -> cam(server, 101.5, SEAT_Y + 1.7, 100.5, 0, 6);
+            case 1236 -> shot(mc, "seat_aisle.png");
+            case 1237 -> cam(server, 101.4, SEAT_Y + 1.3, 107.8, -35, 18);
+            case 1280 -> shot(mc, "seat_closeup.png");
+            case 1281 -> cam(server, 96, SEAT_Y + 4, 106, -75, 30);
+            case 1320 -> shot(mc, "seat_high.png");
+            case 1330 -> mc.stop();
             default -> { }
         }
     }
@@ -137,6 +147,43 @@ final class DevShot {
         binding.put("TargetTrack", NbtUtils.writeBlockPos(target.subtract(stationPos)));
         binding.putBoolean("TargetDirection", true);
         station.edgePoint.read(binding, level.registryAccess(), false);
+    }
+
+    private static final int SEAT_Y = -60;
+
+    /** A 3-wide car section on the plain ground at x 100..102: deck, windowed walls, roof, three bays of seats. */
+    private static void seatSetup(net.minecraft.server.MinecraftServer server) {
+        var level = server.overworld();
+        var seat = PlatformDoors.HARD_SEAT.get().defaultBlockState();
+        for (int z = 100; z < 116; z++) {
+            for (int x = 100; x <= 102; x++) {
+                part(level, x, SEAT_Y - 1, z, "stock_sill", x == 100 ? Direction.WEST : x == 102 ? Direction.EAST : Direction.NORTH);
+                for (int y = SEAT_Y + 1; y <= SEAT_Y + 2; y++) // ground-level seats are in the lowest cell, so the walls start above
+                    if (x != 101) part(level, x, y, z, z % 2 == 0 ? "yw22c_window" : "yw22c_window_panel", x == 100 ? Direction.WEST : Direction.EAST);
+            }
+            for (int x : new int[] {100, 102})
+                part(level, x, SEAT_Y + 3, z, "yw22c_eave", x == 100 ? Direction.WEST : Direction.EAST);
+            part(level, 101, SEAT_Y + 3, z, "yw22c_roof", Direction.NORTH);
+            for (int x : new int[] {99, 103}) level.setBlockAndUpdate(new BlockPos(x, SEAT_Y, z), net.minecraft.world.level.block.Blocks.GREEN_CONCRETE.defaultBlockState());
+            part(level, 101, SEAT_Y - 1, z, "stock_deck", Direction.NORTH);
+        }
+        // Bays: a south-facing bench at z faces the north-facing one at z + 2; the next bay's backs touch at z + 2 / z + 3.
+        for (int z = 102; z < 114; z += 3) {
+            for (int x : new int[] {100, 102}) {
+                boolean rightSide = x == 100; // the wall is on the passenger's left when facing south at x 100
+                level.setBlockAndUpdate(new BlockPos(x, SEAT_Y, z), seat.setValue(HardSeatBlock.FACING, Direction.SOUTH)
+                    .setValue(HardSeatBlock.AISLE, rightSide ? DoorHingeSide.LEFT : DoorHingeSide.RIGHT));
+                level.setBlockAndUpdate(new BlockPos(x, SEAT_Y, z + 2), seat.setValue(HardSeatBlock.FACING, Direction.NORTH)
+                    .setValue(HardSeatBlock.AISLE, rightSide ? DoorHingeSide.RIGHT : DoorHingeSide.LEFT));
+            }
+        }
+        command(server, "time set 6000");
+        command(server, "gamemode spectator @p");
+    }
+
+    private static void part(net.minecraft.server.level.ServerLevel level, int x, int y, int z, String id, Direction facing) {
+        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, id));
+        level.setBlockAndUpdate(new BlockPos(x, y, z), block.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, facing));
     }
 
     private static final BlockPos DOOR = new BlockPos(10, -60, 40);

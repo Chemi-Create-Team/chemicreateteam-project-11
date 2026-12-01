@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=south,aisle=right": {
+      "model": "platform_doors:block/hard_seat_right",
+      "y": 180
+    },
+    "facing=south,aisle=left": {
+      "model": "platform_doors:block/hard_seat_left",
+      "y": 180
+    },
+    "facing=west,aisle=right": {
+      "model": "platform_doors:block/hard_seat_right",
+      "y": 270
+    },
+    "facing=west,aisle=left": {
+      "model": "platform_doors:block/hard_seat_left",
+      "y": 270
+    },
+    "facing=north,aisle=right": {
+      "model": "platform_doors:block/hard_seat_right",
+      "y": 0
+    },
+    "facing=north,aisle=left": {
+      "model": "platform_doors:block/hard_seat_left",
+      "y": 0
+    },
+    "facing=east,aisle=right": {
+      "model": "platform_doors:block/hard_seat_right",
+      "y": 90
+    },
+    "facing=east,aisle=left": {
+      "model": "platform_doors:block/hard_seat_left",
+      "y": 90
+    }
+  }
+}

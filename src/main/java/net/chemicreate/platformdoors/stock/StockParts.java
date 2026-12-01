@@ -75,7 +75,7 @@ public final class StockParts {
     }
 
     public static void register(DeferredRegister.Blocks blocks, DeferredRegister.Items items, IEventBus bus,
-                                net.neoforged.neoforge.registries.DeferredItem<?> extra) {
+                                net.neoforged.neoforge.registries.DeferredItem<?>... extra) {
         Map<String, DeferredBlock<StockPartBlock>> units = new LinkedHashMap<>();
         for (var profile : PROFILES.values()) {
             var unit = blocks.register(profile.id(), () -> new StockPartBlock(BlockBehaviour.Properties.of()
@@ -89,7 +89,7 @@ public final class StockParts {
             .icon(() -> new ItemStack(units.get("df4_nose").get()))
             .displayItems((parameters, output) -> {
                 units.values().forEach(unit -> output.accept(unit.get()));
-                output.accept(extra.get());
+                for (var item : extra) output.accept(item.get());
             }).build());
         tabs.register(bus);
     }

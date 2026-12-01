@@ -10,6 +10,10 @@ import com.simibubi.create.content.contraptions.behaviour.DoorMovingInteraction;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorMovementBehaviour;
 import net.chemicreate.platformdoors.door.SwingDoorBlock;
 import net.chemicreate.platformdoors.door.SwingDoorBlockEntity;
+import com.simibubi.create.content.contraptions.actors.seat.SeatInteractionBehaviour;
+import com.simibubi.create.content.contraptions.actors.seat.SeatMovementBehaviour;
+import net.chemicreate.platformdoors.stock.HardSeatBlock;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -59,13 +63,21 @@ public final class PlatformDoors {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SwingDoorBlockEntity>> SWING_DOOR_ENTITY =
         ENTITIES.register("swing_door", () -> BlockEntityType.Builder.of((pos, state) -> new SwingDoorBlockEntity(PlatformDoors.SWING_DOOR_ENTITY.get(), pos, state), SWING_DOOR.get()).build(null));
 
+    public static final DeferredBlock<HardSeatBlock> HARD_SEAT = BLOCKS.register("hard_seat", () -> new HardSeatBlock(
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1.5f, 4.5f).sound(SoundType.WOOL)
+            .noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final DeferredItem<BlockItem> HARD_SEAT_ITEM = ITEMS.registerSimpleBlockItem(HARD_SEAT);
+
     public PlatformDoors(IEventBus bus) {
-        StockParts.register(BLOCKS, ITEMS, bus, SWING_DOOR_ITEM);
+        StockParts.register(BLOCKS, ITEMS, bus, SWING_DOOR_ITEM, HARD_SEAT_ITEM);
         bus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(() -> {
             Df4Bogeys.register();
             // Same station auto-open, contraption animation tick and right-click handling as Create's train door.
             MovementBehaviour.REGISTRY.register(SWING_DOOR.get(), new SlidingDoorMovementBehaviour());
             MovingInteractionBehaviour.REGISTRY.register(SWING_DOOR.get(), new DoorMovingInteraction());
+            // Same as Create's own seats: the rider is seated when the contraption starts and follows it.
+            MovementBehaviour.REGISTRY.register(HARD_SEAT.get(), new SeatMovementBehaviour());
+            MovingInteractionBehaviour.REGISTRY.register(HARD_SEAT.get(), new SeatInteractionBehaviour());
         }));
         BLOCKS.register(bus);
         ITEMS.register(bus);
