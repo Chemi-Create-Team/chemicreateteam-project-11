@@ -1,19 +1,117 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "platform_doors:block/stock/yw22c_eave"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/yw22c_eave"
+      }
     },
-    "facing=east": {
-      "model": "platform_doors:block/stock/yw22c_eave",
-      "y": 90
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/yw22c_eave",
+        "y": 90
+      }
     },
-    "facing=south": {
-      "model": "platform_doors:block/stock/yw22c_eave",
-      "y": 180
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/yw22c_eave",
+        "y": 180
+      }
     },
-    "facing=west": {
-      "model": "platform_doors:block/stock/yw22c_eave",
-      "y": 270
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/yw22c_eave",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "end_a": "true"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/yw22c_eave_cap_a"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "end_b": "true"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/yw22c_eave_cap_b"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "end_a": "true"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/yw22c_eave_cap_a",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "end_b": "true"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/yw22c_eave_cap_b",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "end_a": "true"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/yw22c_eave_cap_a",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "end_b": "true"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/yw22c_eave_cap_b",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "end_a": "true"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/yw22c_eave_cap_a",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "end_b": "true"
+      },
+      "apply": {
+        "model": "platform_doors:block/stock/yw22c_eave_cap_b",
+        "y": 270
+      }
     }
-  }
+  ]
 }

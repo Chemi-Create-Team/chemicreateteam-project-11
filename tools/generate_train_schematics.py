@@ -16,6 +16,19 @@ def create(name, **properties):
     return ("create:" + name, tuple(sorted(properties.items())))
 
 
+def wall_x(x):
+    # Side walls stand in the column outside the 3-wide floor; their models are drawn back over the floor edge.
+    return x - 1 if x == 0 else x + 1
+
+
+# Roof parts and the length axis they grow along when they have no neighbour (model-local x for eaves, z for roofs).
+ROOFS = {"yw22c_roof", "yw22c_vented_roof", "df4_roof", "df4_headlamp", "df4_radiator_roof"}
+EAVES = {"yw22c_eave", "df4_roof_edge"}
+STEP = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
+CLOCKWISE = {"north": "east", "east": "south", "south": "west", "west": "north"}
+OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
+
+
 def put(blocks, pos, state):
     if pos in blocks:
         raise ValueError(f"Two parts try to occupy {pos}")
@@ -41,6 +54,8 @@ def deck(length, bogeys):
         put(blocks, (0, 1, z), part("stock_sill", "west"))
         put(blocks, (1, 1, z), part("stock_deck", "north"))
         put(blocks, (2, 1, z), part("stock_sill", "east"))
+        put(blocks, (-1, 1, z), part("stock_sill_edge", "west"))
+        put(blocks, (3, 1, z), part("stock_sill_edge", "east"))
     for z in bogeys:
         put(blocks, (1, 0, z), create("small_bogey", axis="z"))
     return blocks
@@ -60,21 +75,23 @@ def locomotive():
         for x, direction in ((driver, port), (marker, starboard)):
             put(blocks, (x, 3, z), part("df4_windscreen", direction))
         put(blocks, (1, 3, z), part("df4_windscreen_center", end))
-        for x, direction in ((driver, port), (marker, starboard), (1, end)):
-            put(blocks, (x, 4, z), part("df4_side", direction))  # third interior layer: solid front header
+        # Third interior layer: solid front header. The driver-side corner faces the front, the other one is a side wall.
+        put(blocks, (driver, 4, z), part("df4_front_panel", port))
+        put(blocks, (wall_x(marker), 4, z), part("df4_side", starboard))
+        put(blocks, (1, 4, z), part("df4_front_panel", end))
     for z in range(length):
         for x, outward in ((0, "west"), (2, "east")):
             put(blocks, (x, 5, z), part("df4_roof_edge", outward))
             if z in (0, 20):
                 continue
-            put(blocks, (x, 4, z), part("df4_side", outward))  # third interior layer
+            put(blocks, (wall_x(x), 4, z), part("df4_side", outward))  # third interior layer
             if (x, z) in ((0, 3), (2, 17)):
                 door(blocks, x, z, outward)
                 continue
             lower = "df4_cooling_intake" if 13 <= z <= 16 else "df4_side"
-            put(blocks, (x, 2, z), part(lower, outward))
+            put(blocks, (wall_x(x), 2, z), part(lower, outward))
             upper = "df4_cab_window" if z <= 3 or z >= 17 else "df4_grille"
-            put(blocks, (x, 3, z), part(upper, outward))
+            put(blocks, (wall_x(x), 3, z), part(upper, outward))
         roof = "df4_headlamp" if z in (0, 20) else "df4_radiator_roof" if 14 <= z <= 16 else "df4_roof"
         put(blocks, (1, 5, z), part(roof, "south" if z == 20 else "north"))
     # Controls face their driver, matching Create's CarriageContraption.inControl check.
@@ -87,6 +104,18 @@ def locomotive():
     for z in range(8, 12):
         put(blocks, (1, 2, z), part("df4_diesel", "north"))
     return blocks, length, "platform_doors:df4_three_axle"
+
+
+def upper_wall(x, z):
+    # Two-block windows in bays z=3..20: pairs at z=3,4 / 6,7 / ... / 18,19, one pillar panel between them. The
+    # corridor-side (x=2) pairs over the three seats also carry the folding table.
+    if not 3 <= z <= 20 or (z - 3) % 3 == 2:
+        return "yw22c_window_panel"
+    first = (z - 3) % 3 == 0
+    # Seen from outside the car the lower-z block is on the left of the west wall and on the right of the east wall.
+    half = "left" if first == (x == 0) else "right"
+    aisle = "aisle_" if x == 2 and (z - 3) // 3 % 2 == 0 else ""
+    return f"yw22c_{aisle}window_{half}"
 
 
 def coach():
@@ -104,20 +133,17 @@ def coach():
             elif z in (1, 22):
                 # Hinged towards the nearer end of the car so the opened leaf rests against the vestibule wall.
                 door(blocks, x, z, outward, "north" if z == 1 else "south")
-                put(blocks, (x, 4, z), part("yw22c_window_panel", outward))
+                put(blocks, (wall_x(x), 4, z), part("yw22c_window_panel", outward))
             else:
-                put(blocks, (x, 4, z), part("yw22c_window_panel", outward))
-                put(blocks, (x, 2, z), part("yw22c_marked_side" if z == 4 else "yw22c_side", outward))
-                upper = "yw22c_window_panel" if z % 2 else "yw22c_window"
-                if x == 2 and z in (4, 10, 16):
-                    upper = "yw22c_aisle_window"
-                put(blocks, (x, 3, z), part(upper, outward))
+                put(blocks, (wall_x(x), 4, z), part("yw22c_window_panel", outward))
+                put(blocks, (wall_x(x), 2, z), part("yw22c_marked_side" if z == 4 else "yw22c_side", outward))
+                put(blocks, (wall_x(x), 3, z), part(upper_wall(x, z), outward))
         crown = "yw22c_vented_roof" if z in (4, 8, 12, 16, 20) else "yw22c_roof"
         put(blocks, (1, 5, z), part(crown, "north"))
     door(blocks, 1, 0, "north", "west")
     door(blocks, 1, length - 1, "south", "west")
-    put(blocks, (1, 4, 0), part("yw22c_window_panel", "north"))
-    put(blocks, (1, 4, length - 1), part("yw22c_window_panel", "south"))
+    put(blocks, (1, 4, 0), part("yw22c_end_panel", "north"))
+    put(blocks, (1, 4, length - 1), part("yw22c_end_panel", "south"))
     # Six open bays: two stacks of three bunks per bay, with a continuous aisle at x=2.
     for z in (3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20):
         put(blocks, (1, 2, z), part("yw22c_lower_berth", "west"))
@@ -128,35 +154,53 @@ def coach():
     return blocks, length, None
 
 
+def cap_roofs(car):
+    """Set end_a/end_b on roof parts that have no stock part beside them along the car, as CappedStockPartBlock does."""
+    stock = lambda state: state[0].split(":")[1].startswith(("stock_", "df4_", "yw22c_"))
+    for (x, y, z), (name, properties) in list(car.items()):
+        kind = name.split(":")[1]
+        if kind not in ROOFS | EAVES:
+            continue
+        facing = dict(properties)["facing"]
+        counter = OPPOSITE[CLOCKWISE[facing]]
+        low, high = (facing, OPPOSITE[facing]) if kind in ROOFS else (counter, CLOCKWISE[facing])
+        ends = {}
+        for key, direction in (("end_a", low), ("end_b", high)):
+            dx, dz = STEP[direction]
+            ends[key] = "false" if (x + dx, y, z + dz) in car and stock(car[x + dx, y, z + dz]) else "true"
+        car[x, y, z] = (name, tuple(sorted({**dict(properties), **ends}.items())))
+
+
 def glue(start, length):
     # SuperGlueEntity stores its box relative to the bottom-centre entity position.
     mid = start + length / 2
-    position = List[Double]([1.5, 0, mid])
+    position = List[Double]([2.5, 0, mid])
     nbt = Compound({
         "id": String("create:super_glue"), "Pos": position, "Rotation": List[Float]([0, 0]),
-        "Motion": List[Double]([0, 0, 0]), "From": List[Double]([-1.5, 0, -length / 2]),
-        "To": List[Double]([1.5, 6, length / 2]),
+        "Motion": List[Double]([0, 0, 0]), "From": List[Double]([-2.5, 0, -length / 2]),
+        "To": List[Double]([2.5, 6, length / 2]),
     })
-    return Compound({"pos": position, "blockPos": List[Int]([1, 0, int(mid)]), "nbt": nbt})
+    return Compound({"pos": position, "blockPos": List[Int]([2, 0, int(mid)]), "nbt": nbt})
 
 
 def write(name, cars):
     states, palette, entries, boxes = {}, [], [], []
     offset = 0
     for car, length, bogey_style in cars:
+        cap_roofs(car)
         for (x, y, z), state in sorted(car.items(), key=lambda v: (v[0][1], v[0][2], v[0][0])):
             block, properties = state
             if state not in states:
                 states[state] = len(palette)
                 palette.append(Compound({"Name": String(block), "Properties": Compound({k: String(v) for k, v in properties})}))
-            entry = Compound({"pos": List[Int]([x, y, z + offset]), "state": Int(states[state])})
+            entry = Compound({"pos": List[Int]([x + 1, y, z + offset]), "state": Int(states[state])})
             if bogey_style and block == "create:small_bogey":
                 entry["nbt"] = Compound({"id": String("create:bogey"),
                                          "BogeyData": Compound({"BogeyStyle": String(bogey_style)})})
             entries.append(entry)
         boxes.append(glue(offset, length))
         offset += length + 1
-    tag = File({"DataVersion": Int(3955), "size": List[Int]([3, 6, offset - 1]),
+    tag = File({"DataVersion": Int(3955), "size": List[Int]([5, 6, offset - 1]),
                 "palette": List[Compound](palette), "blocks": List[Compound](entries), "entities": List[Compound](boxes)})
     encoded = io.BytesIO()
     tag.write(encoded)

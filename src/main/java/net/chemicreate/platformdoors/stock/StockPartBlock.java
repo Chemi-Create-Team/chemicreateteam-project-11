@@ -16,7 +16,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A baked rolling-stock part. Its local north face is the outside of a wall or the front of a cab. */
-public final class StockPartBlock extends HorizontalDirectionalBlock implements IWrenchable {
+public class StockPartBlock extends HorizontalDirectionalBlock implements IWrenchable {
     private final StockParts.Profile profile;
 
     StockPartBlock(Properties properties, StockParts.Profile profile) {

@@ -35,7 +35,7 @@ import net.neoforged.neoforge.common.NeoForge;
  * places and assembles trains/df4b_yw22c at a station, writes side / bogey / interior PNGs and quits.
  */
 final class DevShot {
-    private static final BlockPos BASE = new BlockPos(0, -59, 23);
+    private static final BlockPos BASE = new BlockPos(-1, -59, 23);
     private static int tick = -1, wait;
     private static boolean created;
 
@@ -106,7 +106,15 @@ final class DevShot {
             case 1280 -> shot(mc, "seat_closeup.png");
             case 1281 -> cam(server, 96, SEAT_Y + 4, 106, -75, 30);
             case 1320 -> shot(mc, "seat_high.png");
-            case 1330 -> mc.stop();
+            case 1330 -> cam(server, -12, -56.2, 52.5, -90, 0);
+            case 1380 -> shot(mc, "win_side.png");
+            case 1381 -> cam(server, -5.2, -55.7, 49, -90, 2);
+            case 1430 -> shot(mc, "win_close.png");
+            case 1431 -> cam(server, -3.6, -52.3, 72.6, -130, 9);
+            case 1480 -> shot(mc, "roof_end.png");
+            case 1481 -> cam(server, -4.2, -52.4, 19.4, -49, 12);
+            case 1530 -> shot(mc, "roof_end_df4.png");
+            case 1540 -> mc.stop();
             default -> { }
         }
     }
@@ -136,9 +144,9 @@ final class DevShot {
         command(server, "time set 6000");
         command(server, "weather clear");
         command(server, "gamemode spectator @p");
-        var target = BASE.offset(1, -1, 2);
+        var target = BASE.offset(2, -1, 2);
         for (int z = 0; z < 82; z++)
-            level.setBlockAndUpdate(new BlockPos(BASE.getX() + 1, BASE.getY() - 1, z),
+            level.setBlockAndUpdate(new BlockPos(BASE.getX() + 2, BASE.getY() - 1, z),
                 AllBlocks.TRACK.getDefaultState().setValue(TrackBlock.SHAPE, TrackShape.ZO));
         var stationPos = target.east(3);
         level.setBlockAndUpdate(stationPos, AllBlocks.TRACK_STATION.getDefaultState());
@@ -158,8 +166,14 @@ final class DevShot {
         for (int z = 100; z < 116; z++) {
             for (int x = 100; x <= 102; x++) {
                 part(level, x, SEAT_Y - 1, z, "stock_sill", x == 100 ? Direction.WEST : x == 102 ? Direction.EAST : Direction.NORTH);
-                for (int y = SEAT_Y + 1; y <= SEAT_Y + 2; y++) // ground-level seats are in the lowest cell, so the walls start above
-                    if (x != 101) part(level, x, y, z, z % 2 == 0 ? "yw22c_window" : "yw22c_window_panel", x == 100 ? Direction.WEST : Direction.EAST);
+            }
+            // Walls stand in the cells outside the floor; ground-level seats are in the lowest cell, so the walls start above.
+            for (int x : new int[] {99, 103}) {
+                boolean west = x == 99;
+                part(level, x, SEAT_Y - 1, z, "stock_sill_edge", west ? Direction.WEST : Direction.EAST);
+                for (int y = SEAT_Y + 1; y <= SEAT_Y + 2; y++)
+                    part(level, x, y, z, z % 3 == 2 ? "yw22c_window_panel" : (z % 3 == 0) == west ? "yw22c_window_left" : "yw22c_window_right",
+                        west ? Direction.WEST : Direction.EAST);
             }
             for (int x : new int[] {100, 102})
                 part(level, x, SEAT_Y + 3, z, "yw22c_eave", x == 100 ? Direction.WEST : Direction.EAST);
@@ -203,13 +217,13 @@ final class DevShot {
     }
 
     private static void stationDoors(net.minecraft.server.MinecraftServer server, DoorControl mode) {
-        var station = (StationBlockEntity) server.overworld().getBlockEntity(BASE.offset(1, -1, 2).east(3));
+        var station = (StationBlockEntity) server.overworld().getBlockEntity(BASE.offset(2, -1, 2).east(3));
         station.getBehaviour(DoorControlBehaviour.TYPE).set(mode);
     }
 
     private static void assemble(net.minecraft.server.MinecraftServer server) {
         var level = server.overworld();
-        var station = (StationBlockEntity) level.getBlockEntity(BASE.offset(1, -1, 2).east(3));
+        var station = (StationBlockEntity) level.getBlockEntity(BASE.offset(2, -1, 2).east(3));
         station.enterAssemblyMode(null);
         var template = level.getStructureManager().getOrCreate(
             ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "trains/df4b_yw22c"));

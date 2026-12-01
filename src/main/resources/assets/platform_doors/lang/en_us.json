@@ -35,8 +35,6 @@
   "block.platform_doors.df4_desk": "DF4B Driver’s Instrument Desk",
   "block.platform_doors.yw22c_side": "YW22C Coach Side",
   "block.platform_doors.yw22c_marked_side": "YW22C Lettered Coach Side",
-  "block.platform_doors.yw22c_window": "YW22C Compartment Window",
-  "block.platform_doors.yw22c_aisle_window": "YW22C Corridor Window",
   "block.platform_doors.yw22c_end": "YW22C Vestibule Corner",
   "block.platform_doors.yw22c_eave": "YW22C Curved Roof Shoulder",
   "block.platform_doors.yw22c_roof": "YW22C Roof Crown",
@@ -48,5 +46,12 @@
   "block.platform_doors.df4_cooling_intake": "DF4B Cooling Air Intake",
   "block.platform_doors.yw22c_window_panel": "YW22C Window Pillar Panel",
   "block.platform_doors.swing_door": "YW22C Coach Swing Door",
-  "block.platform_doors.hard_seat": "YZ22 Hard Seat"
+  "block.platform_doors.hard_seat": "YZ22 Hard Seat",
+  "block.platform_doors.stock_sill_edge": "Carriage Sill Edge",
+  "block.platform_doors.df4_front_panel": "DF4B Front Header Panel",
+  "block.platform_doors.yw22c_window_left": "YW22C Compartment Window (Left Half)",
+  "block.platform_doors.yw22c_window_right": "YW22C Compartment Window (Right Half)",
+  "block.platform_doors.yw22c_aisle_window_left": "YW22C Corridor Window (Left Half)",
+  "block.platform_doors.yw22c_aisle_window_right": "YW22C Corridor Window (Right Half)",
+  "block.platform_doors.yw22c_end_panel": "YW22C End Header Panel"
 }

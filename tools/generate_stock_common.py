@@ -52,10 +52,19 @@ model("stock_deck",[
     box([0,12,0],[16,16,16],faces={"up":"floor"}),
     # The centre sill reaches down to the bogey pivot top (24px above the track block base = -8px in this cell).
     box([3,-8,0],[13,-6.5,16]),box([6.5,-6.5,0],[9.5,10.5,16]),box([3,10.5,0],[13,12,16])])
+def cut(e,*faces):
+    for f in faces: e["faces"].pop(f)
+    return e
+
+# The floor edge and side valance reach 2px outside the 48px floor. That strip lives in the outer cell (stock_sill_edge,
+# local z 14..16) so the wall cell is not blocked; the two models together draw exactly what one 2px-wider sill drew.
 model("stock_sill",[
-    box([0,12,-2],[16,16,16],faces={"up":"floor"}),
+    cut(box([0,12,0],[16,16,16],faces={"up":"floor"}),"north"),
     # Side valance hangs below the floor so the body visibly sits down on the running gear.
-    box([0,-6,-1.5],[16,-4,3]),box([0,-4,-1.5],[16,12,1]),box([0,10.5,1],[16,12,4])])
+    cut(box([0,-6,0],[16,-4,3]),"north"),cut(box([0,-4,0],[16,12,1]),"north"),box([0,10.5,1],[16,12,4])])
+model("stock_sill_edge",[
+    cut(box([0,12,14],[16,16,16],faces={"up":"floor"}),"south"),
+    cut(box([0,-6,14.5],[16,-4,16]),"south"),cut(box([0,-4,14.5],[16,12,16]),"south")])
 model("stock_equipment",[
     box([1,3,1],[15,14,15],faces={"north":"cabinet","south":"cabinet","west":"cabinet","east":"cabinet"}),
     box([2,14,2],[4,16,14],"strap"),box([12,14,2],[14,16,14],"strap")])

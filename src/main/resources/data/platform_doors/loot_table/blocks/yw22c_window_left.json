@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "platform_doors:yw22c_window"
+          "name": "platform_doors:yw22c_window_left"
         }
       ],
       "conditions": [

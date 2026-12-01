@@ -18,15 +18,18 @@ def walls(depth):
 # into the opposite edge cell, leaving the aisle and the actual doorways clear.
 shapes = {
     "deck": [[0, 12, 0, 16, 16, 16], [3, 3, 0, 13, 12, 16]],
-    "sill": [[0, 12, -2, 16, 16, 16], [0, 3, -2, 16, 12, 2]],
+    "sill": [[0, 12, 0, 16, 16, 16], [0, 3, 0, 16, 12, 2]],
     "equipment": [[1, 3, 1, 15, 14, 15], [4, 14, 3, 12, 16, 13]],
     "tank": [[0, 3, 3, 16, 13, 13], [2, 5, 1, 14, 11, 15], [3, 13, 4, 13, 16, 12]],
     "wall": walls(2),
+    # Side walls stand in the cell outside the 48px floor. Their model is drawn at local z 14..17.5 so the wall face is where it
+    # always was; only the 14..16 part is solid, the 1.5px inside the interior column has no shape.
+    "side": [[0, 0, 14, 16, 16, 16]],
+    "sill_edge": [[0, 12, 14, 16, 16, 16], [0, 3, 14, 16, 12, 16]],
     "right_cheek": walls(2) + [[14.5, 0, -2, 18, 16, 16]],
     "windscreen": [[0, 0, -.5, 16, 8, 2.5], [0, 8, 2, 16, 16, 5]],
     "corner_glass": [[-1, 0, -1, 16, 8, 2.5], [0, 8, 2, 16, 16, 5], [-1, 0, 0, 1.5, 16, 16]],
     "end": [[-2, 0, -2, 1.5, 16, 16], [-2, 0, -2, 16, 16, 1.5]],
-    "aisle": walls(2) + [[1, 0, 2, 15, 3, 5]],
     "roof": [[0, 0, 0, 16, 9.5, 16]],
     "eave": [[0, 0, -2, 16, 3, 16], [0, 3, 2, 16, 6, 16], [0, 6, 8, 16, 8.5, 16]],
     "lower_berth": [[2, 1.2, -13, 14, 4.15, 16], [2, 12.8, -13, 14, 15.75, 16], [2.2, 0, 15.2, 6.45, 16, 15.8]],
@@ -43,13 +46,15 @@ shapes = {
 parts = [
     ("stock_deck","Carriage Deck","車両用床板","deck"),
     ("stock_sill","Carriage Side Sill","車両用側梁付き床板","sill"),
+    ("stock_sill_edge","Carriage Sill Edge","車両用側梁縁","sill_edge"),
     ("stock_equipment","Underframe Equipment Cabinet","床下機器箱","equipment"),
     ("stock_tank","Underframe Tank","床下タンク","tank"),
-    ("df4_side","DF4B Side Panel","東風4B形 側板","wall"),
-    ("df4_grille","DF4B Ventilation Grille","東風4B形 通風ルーバー","wall"),
-    ("df4_cooling_intake","DF4B Cooling Air Intake","東風4B形 冷却空気取入口","wall"),
-    ("df4_cab_window","DF4B Cab Side Window","東風4B形 運転室側窓","wall"),
+    ("df4_side","DF4B Side Panel","東風4B形 側板","side"),
+    ("df4_grille","DF4B Ventilation Grille","東風4B形 通風ルーバー","side"),
+    ("df4_cooling_intake","DF4B Cooling Air Intake","東風4B形 冷却空気取入口","side"),
+    ("df4_cab_window","DF4B Cab Side Window","東風4B形 運転室側窓","side"),
     ("df4_nose","DF4B Numbered Nose","東風4B形 前面標識板","wall"),
+    ("df4_front_panel","DF4B Front Header Panel","東風4B形 前面上部板","wall"),
     ("df4_marker_panel","DF4B Marker Light Panel","東風4B形 標識灯パネル","right_cheek"),
     ("df4_windscreen","DF4B Cab Windscreen","東風4B形 前面窓","corner_glass"),
     ("df4_windscreen_center","DF4B Center Windscreen","東風4B形 中央前面窓","windscreen"),
@@ -61,11 +66,14 @@ parts = [
     ("df4_diesel","DF4B Diesel Engine Section","東風4B形 ディーゼル機関","motor"),
     ("df4_generator","DF4B Main Generator","東風4B形 主発電機","generator"),
     ("df4_desk","DF4B Driver’s Instrument Desk","東風4B形 運転台計器盤","desk"),
-    ("yw22c_side","YW22C Coach Side","YW22C形 客車側板","wall"),
-    ("yw22c_marked_side","YW22C Lettered Coach Side","YW22C形 表記入り側板","wall"),
-    ("yw22c_window","YW22C Compartment Window","YW22C形 寝台室窓","wall"),
-    ("yw22c_aisle_window","YW22C Corridor Window","YW22C形 通路側窓","aisle"),
-    ("yw22c_window_panel","YW22C Window Pillar Panel","YW22C形 窓間側板","wall"),
+    ("yw22c_side","YW22C Coach Side","YW22C形 客車側板","side"),
+    ("yw22c_marked_side","YW22C Lettered Coach Side","YW22C形 表記入り側板","side"),
+    ("yw22c_window_left","YW22C Compartment Window (Left Half)","YW22C形 寝台室窓（左半分）","side"),
+    ("yw22c_window_right","YW22C Compartment Window (Right Half)","YW22C形 寝台室窓（右半分）","side"),
+    ("yw22c_aisle_window_left","YW22C Corridor Window (Left Half)","YW22C形 通路側窓（左半分）","side"),
+    ("yw22c_aisle_window_right","YW22C Corridor Window (Right Half)","YW22C形 通路側窓（右半分）","side"),
+    ("yw22c_window_panel","YW22C Window Pillar Panel","YW22C形 窓間側板","side"),
+    ("yw22c_end_panel","YW22C End Header Panel","YW22C形 妻面上部板","wall"),
     ("yw22c_end","YW22C Vestibule Corner","YW22C形 デッキ妻角","end"),
     ("yw22c_eave","YW22C Curved Roof Shoulder","YW22C形 丸屋根肩部","eave"),
     ("yw22c_roof","YW22C Roof Crown","YW22C形 丸屋根中央部","roof"),
@@ -94,11 +102,15 @@ craft = {
     "df4_diesel": ([deck, "minecraft:piston", "create:shaft"], 2),
     "df4_generator": ([deck, "create:shaft", "minecraft:copper_ingot"], 1),
     "df4_desk": ([df_side, "minecraft:lever", "minecraft:compass"], 1),
-    "yw22c_window": ([yw_side, glass], 2),
+    "yw22c_window_left": ([yw_side, glass], 2),
     "yw22c_lower_berth": ([plate, "#minecraft:planks", "#minecraft:wool", "minecraft:ladder"], 1),
     "yw22c_upper_berth": ([plate, "#minecraft:wool", "minecraft:ladder"], 1),
     "yw22c_washstand": (["minecraft:bucket", plate, "#minecraft:planks"], 1),
 }
+WINDOWS = ("yw22c_window_right","yw22c_aisle_window_left","yw22c_aisle_window_right")
+# Roof parts grow 2px at a car end with no neighbour (see StockParts.CAPPED): model family, and the axis it extends along.
+CAPPED = {"yw22c_roof":"yw22c_roof","yw22c_vented_roof":"yw22c_roof","yw22c_eave":"yw22c_eave","df4_roof":"df4_roof",
+          "df4_headlamp":"df4_roof","df4_radiator_roof":"df4_roof","df4_roof_edge":"df4_roof_edge"}
 def recipe_for(name):
     result = {"id":ID+name,"count":1}
     if name in craft:
@@ -106,16 +118,23 @@ def recipe_for(name):
         return {"type":"minecraft:crafting_shapeless","category":"building","ingredients":list(map(ingredient,ingredients)),"result":result}, ingredients[0]
     source = df_side if name.startswith("df4_") else yw_side if name.startswith("yw22c_") else deck
     if name.startswith("df4_windscreen"): source = ID+"df4_cab_window"
-    if name=="yw22c_aisle_window": source = ID+"yw22c_window"
+    if name in WINDOWS: source = ID+"yw22c_window_left"
     return {"type":"minecraft:stonecutting","ingredient":ingredient(source),"result":result}, source
 
 def generate():
     write(ROOT/"platform_doors/stock_shapes.json", {key:shapes[shape] for key, en, ja, shape in parts})
     for key, en, ja, shape in parts:
         model = ID+"block/stock/"+key
-        write(ASSETS/f"blockstates/{key}.json", {"variants":{
-            "facing="+face:{"model":model,**({"y":angle} if angle else {})}
-            for angle,face in zip((0,90,180,270),("north","east","south","west"))}})
+        turns = list(zip((0,90,180,270),("north","east","south","west")))
+        if key in CAPPED:
+            fam = ID+"block/stock/"+CAPPED[key]
+            state = {"multipart":[{"when":{"facing":face},"apply":{"model":model,**({"y":angle} if angle else {})}}
+                                  for angle,face in turns]+[
+                {"when":{"facing":face,"end_"+end:"true"},"apply":{"model":f"{fam}_cap_{end}",**({"y":angle} if angle else {})}}
+                for angle,face in turns for end in "ab"]}
+        else:
+            state = {"variants":{"facing="+face:{"model":model,**({"y":angle} if angle else {})} for angle,face in turns}}
+        write(ASSETS/f"blockstates/{key}.json", state)
         # The material profile itself is the inventory icon. Give tall/wide pieces a little more room.
         item = {"parent":model}
         if key=="df4_pilot": item["display"]={"gui":{"rotation":[30,225,0],"translation":[0,1,0],"scale":[.32,.32,.32]}}

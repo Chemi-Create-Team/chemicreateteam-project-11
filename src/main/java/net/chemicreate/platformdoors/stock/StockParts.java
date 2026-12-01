@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import net.chemicreate.platformdoors.PlatformDoors;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -40,7 +41,17 @@ public final class StockParts {
     static final MapCodec<StockPartBlock> CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
         BlockBehaviour.Properties.CODEC.fieldOf("properties").forGetter(BlockBehaviour::properties),
         Codec.STRING.fieldOf("part").forGetter(StockPartBlock::partId)
-    ).apply(builder, (props, id) -> new StockPartBlock(props, Objects.requireNonNull(PROFILES.get(id), id))));
+    ).apply(builder, (props, id) -> create(props, Objects.requireNonNull(PROFILES.get(id), id))));
+
+    /** Roof crowns run along local z, eave shoulders along local x; both grow 2px at a car end with no stock neighbour. */
+    private static final Set<String> ROOFS = Set.of("yw22c_roof", "yw22c_vented_roof", "df4_roof", "df4_headlamp", "df4_radiator_roof");
+    private static final Set<String> EAVES = Set.of("yw22c_eave", "df4_roof_edge");
+
+    private static StockPartBlock create(BlockBehaviour.Properties properties, Profile profile) {
+        boolean eave = EAVES.contains(profile.id());
+        return eave || ROOFS.contains(profile.id()) ? new CappedStockPartBlock(properties, profile, eave)
+            : new StockPartBlock(properties, profile);
+    }
 
     private static Map<String, Profile> loadProfiles() {
         var parts = new LinkedHashMap<String, Profile>();
@@ -78,7 +89,7 @@ public final class StockParts {
                                 net.neoforged.neoforge.registries.DeferredItem<?>... extra) {
         Map<String, DeferredBlock<StockPartBlock>> units = new LinkedHashMap<>();
         for (var profile : PROFILES.values()) {
-            var unit = blocks.register(profile.id(), () -> new StockPartBlock(BlockBehaviour.Properties.of()
+            var unit = blocks.register(profile.id(), () -> create(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_GREEN).strength(2.5F, 5F).sound(SoundType.METAL).noOcclusion(), profile));
             items.registerSimpleBlockItem(unit);
             units.put(profile.id(), unit);

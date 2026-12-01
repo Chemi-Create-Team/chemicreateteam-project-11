@@ -70,11 +70,15 @@ class Trains:
 
     def variant(self, name, properties):
         ns, block = name.split(':')
-        variants = self.assets[ns].json(f'assets/{ns}/blockstates/{block}.json')['variants']
+        blockstate = self.assets[ns].json(f'assets/{ns}/blockstates/{block}.json')
         # Structure palettes omit defaults (closed Create doors, non-waterlogged, etc.).
         props = dict.fromkeys(('open', 'waterlogged', 'virtual', 'turn'), 'false')
         props.update(visible='true', hinge='left')
         props.update(properties)
+        if 'multipart' in blockstate:  # roof parts: the body plus the end caps whose end_a/end_b is set
+            return [p['apply'] for p in blockstate['multipart']
+                    if all(props.get(k) == v for k, v in p.get('when', {}).items())]
+        variants = blockstate['variants']
         choices = [value for key, value in variants.items()
                    if not key or all(props.get(k) == v for k, v in
                                      (condition.split('=') for condition in key.split(',')))]
@@ -123,12 +127,14 @@ class Trains:
             x,y,z = block['pos']
             local = template['palette'][block['state']]
             block_id, props = local['Name'], local.get('Properties', {})
-            if block_id in ('platform_doors:yw22c_window', 'platform_doors:yw22c_aisle_window'):
+            if block_id.startswith('platform_doors:yw22c_') and block_id.endswith(('window_left', 'window_right')):
                 coach_windows[props['facing']] += 1
-            state = self.variant(block_id, props)
-            yaw = state.get('y', 0)
-            assert not state.get('x'), 'Unexpected pitched blockstate'
-            visuals = list(self.geometry(state['model'], yaw))
+            states = self.variant(block_id, props)
+            if not isinstance(states, list):
+                states = [states]
+            yaw = states[0].get('y', 0)
+            assert not any(state.get('x') for state in states), 'Unexpected pitched blockstate'
+            visuals = [box for state in states for box in self.geometry(state['model'], state.get('y', 0))]
             if block_id == 'create:small_bogey':
                 assert props['axis'] == 'z'
                 style = block.get('nbt', {}).get('BogeyData', {}).get('BogeyStyle', 'create:standard')
@@ -143,20 +149,21 @@ class Trains:
             else:
                 # The stock Create chair / closed door geometry bounds are used for native furniture.
                 collision.extend(world(box) for box in visuals)
-        if name in ('yw22c', 'df4b_yw22c') and tuple(coach_windows.values()) != (10, 10):
-            raise ValueError(f'{name} must have ten spaced windows on each side: {coach_windows}')
+        if name in ('yw22c', 'df4b_yw22c') and tuple(coach_windows.values()) != (12, 12):
+            raise ValueError(f'{name} must have six two-block window pairs on each side: {coach_windows}')
         return merge(body), collision
 
 
 def aisle_width(boxes, headroom=28.8):
     # Largest straight strip in the corridor, floor to 1.8-block player height through bays 2..21.
-    left, right = 32, 48
+    # The floor is cells 1..3 (16..64px); the corridor is the outer cell 48..64 whose centre is 56. Side walls sit in cells 0 and 4.
+    left, right = 48, 64
     for a,b in boxes:
         if b[1] <= 48.00001 or a[1] >= 48 + headroom or b[2] <= 32.00001 or a[2] >= 352-.00001:
             continue
-        if b[0] <= 40:
+        if b[0] <= 56:
             left = max(left,b[0])
-        elif a[0] >= 40:
+        elif a[0] >= 56:
             right = min(right,a[0])
         else:
             return 0

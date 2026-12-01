@@ -35,8 +35,8 @@ public final class RollingStockGameTests {
     @GameTest(template = "test_train_yard", timeoutTicks = 250)
     public static void aSchematicAssemblesDrivesAndCarriesAPassenger(GameTestHelper h) {
         var level = h.getLevel();
-        var base = h.absolutePos(new BlockPos(2, 2, 23)); // bottom of the schematic = top of the track block
-        var target = base.offset(1, -1, 2); // first bogey sits one track further along the station arrow
+        var base = h.absolutePos(new BlockPos(1, 2, 23)); // bottom of the schematic = top of the track block
+        var target = base.offset(2, -1, 2); // first bogey sits one track further along the station arrow
         var stationPos = target.east(3);
         for (int z = 0; z < 82; z++) {
             h.setBlock(new BlockPos(3, 1, z), AllBlocks.TRACK.getDefaultState().setValue(TrackBlock.SHAPE, TrackShape.ZO));
@@ -54,15 +54,16 @@ public final class RollingStockGameTests {
             h.assertTrue(station.enterAssemblyMode(null), "Enter the real station assembly screen");
             var template = level.getStructureManager().getOrCreate(
                 ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "trains/df4b_yw22c"));
-            h.assertTrue(template.getSize().equals(new net.minecraft.core.Vec3i(3, 6, 46)), "Find the downloadable consist");
+            h.assertTrue(template.getSize().equals(new net.minecraft.core.Vec3i(5, 6, 46)), "Find the downloadable consist");
             template.placeInWorld(level, base, base, new StructurePlaceSettings().addProcessor(SchematicProcessor.INSTANCE).setIgnoreEntities(false),
                 level.random, Block.UPDATE_CLIENTS);
-            h.assertTrue(level.getEntitiesOfClass(SuperGlueEntity.class, new AABB(base).expandTowards(2, 4, 45)).size() == 2,
+            h.assertTrue(level.getEntitiesOfClass(SuperGlueEntity.class, new AABB(base).expandTowards(4, 4, 45)).size() == 2,
                 "Each carriage has a separate printable glue box");
             // Full player cross-section through every berth bay, including the folding-table spans.
-            var aisle = new AABB(2.04, 2.001, 24, 2.64, 4.999, 43.9).move(base); // three blocks of headroom above the floor
+            var aisle = new AABB(3.04, 2.001, 24, 3.64, 4.999, 43.9).move(base); // three blocks of headroom above the floor
             h.assertTrue(level.noCollision(aisle), "The sleeper has a continuous side aisle with a three-block ceiling");
-            var bogey = (AbstractBogeyBlockEntity) level.getBlockEntity(base.offset(1, 0, 3));
+            checkCoachWalls(h, base.offset(0, 0, 22));
+            var bogey = (AbstractBogeyBlockEntity) level.getBlockEntity(base.offset(2, 0, 3));
             h.assertTrue(bogey != null && bogey.getBogeyData().getString("BogeyStyle").equals("platform_doors:df4_three_axle"),
                 "Placing the schematic loads the locomotive's three-axle bogey NBT");
             var bogeyState = bogey.getBlockState();
@@ -73,6 +74,10 @@ public final class RollingStockGameTests {
             var printed = (AbstractBogeyBlockEntity) level.getBlockEntity(bogeyPos);
             h.assertTrue(printed != null && printed.getBogeyData().getString("BogeyStyle").equals("platform_doors:df4_three_axle"),
                 "A schematicannon shot retains the three-axle style");
+            int placed = 0;
+            for (var p : BlockPos.betweenClosed(base, base.offset(4, 5, 45)))
+                if (!level.getBlockState(p).isAir()) placed++;
+            final int placedBlocks = placed;
             station.assemble(UUID.randomUUID());
             var train = station.getStation().getPresentTrain();
             h.assertTrue(train != null, "Station rejected the blueprint: " + station.saveWithoutMetadata(level.registryAccess()));
@@ -82,14 +87,48 @@ public final class RollingStockGameTests {
             h.assertTrue(train.carriages.get(0).leadingBogey().bogeyData.getString("BogeyStyle").equals("platform_doors:df4_three_axle"),
                 "The three-axle style remains on the assembled undercarriage");
             station.exitAssemblyMode();
-            h.startSequence().thenExecuteAfter(6, () -> checkBoardingAndDrive(h, train));
+            h.startSequence().thenExecuteAfter(6, () -> checkBoardingAndDrive(h, train, placedBlocks));
         });
     }
 
-    private static void checkBoardingAndDrive(GameTestHelper h, Train train) {
+    /** Walls stand outside the 3-wide floor: the interior columns are free and every window is a left/right pair. */
+    private static void checkCoachWalls(GameTestHelper h, BlockPos coach) {
+        var level = h.getLevel();
+        int left = 0;
+        for (int z = 2; z <= 21; z++) {
+            for (int y = 2; y <= 4; y++) {
+                for (int x : new int[] {1, 3}) {
+                    h.assertTrue(level.getBlockState(coach.offset(x, y, z)).isAir(),
+                        "Interior outer column is free to build in at " + coach.offset(x, y, z));
+                }
+                for (int x : new int[] {0, 4}) {
+                    h.assertTrue(level.getBlockState(coach.offset(x, y, z)).getBlock() instanceof net.chemicreate.platformdoors.stock.StockPartBlock,
+                        "Side wall cell outside the floor at " + coach.offset(x, y, z));
+                }
+            }
+            for (int x : new int[] {0, 4}) {
+                var state = level.getBlockState(coach.offset(x, 3, z));
+                var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+                if (id.endsWith("window_left")) {
+                    left++;
+                    var facing = state.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING);
+                    var partner = level.getBlockState(coach.offset(x, 3, z).relative(facing.getCounterClockWise()));
+                    h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(partner.getBlock()).getPath()
+                            .equals(id.replace("left", "right")) && partner.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING) == facing,
+                        "A left window half has its right half beside it at " + coach.offset(x, 3, z));
+                }
+            }
+        }
+        h.assertTrue(left == 12, "Six window pairs on each side of the coach, found " + left);
+    }
+
+    private static void checkBoardingAndDrive(GameTestHelper h, Train train, int placedBlocks) {
         var cab = train.carriages.getFirst().anyAvailableEntity();
         var coach = train.carriages.getLast().anyAvailableEntity();
         h.assertTrue(cab != null && coach != null, "Assembly spawned both Create carriage entities");
+        int collected = cab.getContraption().getBlocks().size() + coach.getContraption().getBlocks().size();
+        h.assertTrue(collected == placedBlocks, "Assembly collects every placed block, including the outer-column walls: "
+            + collected + " of " + placedBlocks);
         var doorBlocks = coach.getContraption().getBlocks().values().stream()
             .filter(b -> b.state().is(PlatformDoors.SWING_DOOR.get())).toList();
         h.assertTrue(doorBlocks.size() == 12 && coach.getContraption().getBlocks().values().stream()

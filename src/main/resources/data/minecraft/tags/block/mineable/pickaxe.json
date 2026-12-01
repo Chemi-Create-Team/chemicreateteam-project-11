@@ -28,8 +28,6 @@
     "platform_doors:df4_desk",
     "platform_doors:yw22c_side",
     "platform_doors:yw22c_marked_side",
-    "platform_doors:yw22c_window",
-    "platform_doors:yw22c_aisle_window",
     "platform_doors:yw22c_end",
     "platform_doors:yw22c_eave",
     "platform_doors:yw22c_roof",
@@ -39,6 +37,13 @@
     "platform_doors:yw22c_washstand",
     "platform_doors:df4_cooling_intake",
     "platform_doors:yw22c_window_panel",
-    "platform_doors:swing_door"
+    "platform_doors:swing_door",
+    "platform_doors:stock_sill_edge",
+    "platform_doors:df4_front_panel",
+    "platform_doors:yw22c_window_left",
+    "platform_doors:yw22c_window_right",
+    "platform_doors:yw22c_aisle_window_left",
+    "platform_doors:yw22c_aisle_window_right",
+    "platform_doors:yw22c_end_panel"
   ]
 }

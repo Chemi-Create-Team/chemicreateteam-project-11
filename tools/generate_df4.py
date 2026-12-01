@@ -205,7 +205,16 @@ def stamp(name):
     return (name, [0, 0, 16, 16])
 
 
-def save(name, elements, particle='green'):
+def shifted(elements):
+    # Side walls stand in the cell outside the floor; the same wall is drawn 16px further along local +z.
+    for e in elements:
+        e['from'][2] += 16; e['to'][2] += 16
+        if 'rotation' in e: e['rotation']['origin'][2] += 16
+    return elements
+
+
+def save(name, elements, particle='green', shift=False):
+    if shift: elements = shifted(elements)
     used = {v['texture'][1:] for e in elements for v in e['faces'].values()} | {particle}
     textures = {key: 'platform_doors:block/stock/df4_' + key for key in sorted(used)}
     textures['particle'] = '#' + particle
@@ -341,17 +350,18 @@ def screen(center):
     return elements
 
 
-def roof_edge():
-    return [box((0,0,-1.98),(16,2.25,16),'roof',faces={'down':'cab_wall'}),
-            box((0,2,-1.15),(16,4.1,12.95),'roof',rotate=('x',-22.5,[8,2,-1.15])),
-            box((0,2.25,8),(16,5.9,16),'roof'),
-            box((0,5.9,11.8),(16,7.45,16),'roof'),
-            box((0,7.45,14.5),(16,8.5,16),'roof_seam'),
-            box((0,.25,-2),(16,1.25,-1.8),'roof_seam')]
+def roof_edge(x0=0, x1=16):
+    return [box((x0,0,-1.98),(x1,2.25,16),'roof',faces={'down':'cab_wall'}),
+            box((x0,2,-1.15),(x1,4.1,12.95),'roof',rotate=('x',-22.5,[8,2,-1.15])),
+            box((x0,2.25,8),(x1,5.9,16),'roof'),
+            box((x0,5.9,11.8),(x1,7.45,16),'roof'),
+            box((x0,7.45,14.5),(x1,8.5,16),'roof_seam'),
+            box((x0,.25,-2),(x1,1.25,-1.8),'roof_seam')]
 
 
-def roof(center='plain'):
-    group = [box((0,0,0),(16,8.5,16),'roof',faces={'down':'cab_wall'})]
+def roof(center='plain', z0=0, z1=16):
+    group = [box((0,0,z0),(16,8.5,z1),'roof',faces={'down':'cab_wall'})]
+    if center == 'cap': return group
     if center == 'fan':
         group.append(box((.7,8.5,.65),(15.3,9.5,15.35),'roof_seam',faces={'up':stamp('roof_fan')}))
     elif center == 'headlamp':
@@ -416,10 +426,12 @@ def main():
               'windscreen': screen(False), 'windscreen_center': screen(True), 'roof_edge': roof_edge(),
               'roof': roof(), 'headlamp': roof('headlamp'), 'radiator_roof': roof('fan'),
               'pilot': pilot(), 'diesel': diesel(), 'generator': generator()}
+    models.update({'roof_edge_cap_a': roof_edge(-2, 0), 'roof_edge_cap_b': roof_edge(16, 18),
+                   'roof_cap_a': roof('cap', -2, 0), 'roof_cap_b': roof('cap', 16, 18), 'front_panel': sidewall()})
     for name, elems in models.items():
-        default = 'roof' if name in ('roof','roof_edge','headlamp','radiator_roof') else (
+        default = 'roof' if name.startswith(('roof','headlamp','radiator_roof')) else (
             'cast' if name in ('diesel','generator','pilot') else 'green')
-        save(name, elems, default)
+        save(name, elems, default, shift=name in ('side','cooling_intake','grille','cab_window'))
 
 
 if __name__ == '__main__':

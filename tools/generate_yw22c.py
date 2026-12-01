@@ -78,7 +78,14 @@ def box(start, end, material, overrides=None):
         faces[d] = {"texture":"#" + overrides.get(d, material), "uv": field(d, start, end)}
     return {"from":list(start), "to":list(end), "faces":faces}
 
-def model(name, elements, particle):
+def shifted(elements):
+    # Side walls stand in the cell outside the floor; the same wall is drawn 16px further along local +z.
+    for e in elements:
+        e["from"][2] += 16; e["to"][2] += 16
+    return elements
+
+def model(name, elements, particle, shift=False):
+    if shift: elements = shifted(elements)
     mats = {f["texture"][1:] for e in elements for f in e["faces"].values()} | {particle}
     data = {"parent":"minecraft:block/block", "render_type":"minecraft:cutout",
             "textures":{m:"platform_doors:block/stock/yw_"+m for m in sorted(mats)}, "elements":elements}
@@ -98,26 +105,29 @@ def side(marked):
                           "faces":{"north":{"texture":"#"+mat,"uv":[0,5,width,10]}}})
     return parts
 
-def window(aisle):
+def window(aisle, right):
+    # Half of a two-block pane, seen from outside. The left half is green at its left 5px (local x 11..16) with the glass
+    # at x 0..11; the right half is the mirror image. Glass and silver frame run the full 16px height.
+    def at(x, X):
+        return (16-X, 16-x) if right else (x, X)
+    def put(x, y, z, X, Y, Z, material, overrides=None):
+        x, X = at(x, X)
+        parts.append(box((x,y,z),(X,Y,Z),material,overrides))
     parts = []
-    def wall(a,b):
-        parts.append(box(a,b,"paint",{"south":"lining"}))
-    wall((0,0,-1.65),(16,1.4,1.5)); wall((0,14,-1.65),(16,16,1.5))
-    wall((0,1.4,-1.65),(1.35,14,1.5)); wall((14.65,1.4,-1.65),(16,14,1.5))
-    parts.append(box((0,14.8,-2),(16,15.55,-1.65),"band"))
-    for x, X, y, Y in [(1.35,14.65,1.4,2.1),(1.35,14.65,13.25,14),
-                        (1.35,2,2.1,13.25),(14,14.65,2.1,13.25),(2,14,8.4,8.9)]:
-        parts.append(box((x,y,-1.72),(X,Y,1.52),"silver"))
-    parts.append(box((2,2.1,-.68),(14,13.25,-.36),"glass"))
-    # Drawn pleats at one end leave sight lines through the glazing.
-    for x, X, y, z in [(2,2.8,2.3,.42),(2.8,3.25,2.8,.67),(3.25,3.8,3.3,.38)]:
-        parts.append(box((x,y,z),(X,13.25,z+.35),"pillow"))
+    put(11,0,-1.65,16,16,1.5,"paint",{"south":"lining"})
+    put(11,14.8,-2,16,15.55,-1.65,"band")
+    for x, y, X, Y in [(0,0,11,.8),(0,15.2,11,16),(10.2,.8,11,15.2)]:
+        put(x,y,-1.72,X,Y,1.52,"silver")
+    put(0,.8,-.68,10.2,15.2,-.36,"glass")
+    # Drawn pleats at the outer end leave sight lines through the glazing.
+    for x, X, y, z in [(9.4,10.2,1.3,.42),(8.95,9.4,1.8,.67),(8.4,8.95,2.3,.38)]:
+        put(x,y,z,X,15.2,z+.35,"pillow")
     if aisle:
-        parts.extend([box((5,-.9,1.5),(12,.15,4.9),"wood"),
-                      box((6,-1.9,1.51),(7,-.9,3.25),"steel"),
-                      box((10,-1.9,1.51),(11,-.9,3.25),"steel"),
-                      box((4,-9.5,1.52),(12,-5,2.6),"wood"),
-                      box((4.2,-8.95,2.6),(11.8,-5.1,3.15),"quilt")])
+        # The corridor table spans both halves; its legs and folding flap sit under the glass.
+        put(0,-.9,1.5,10.5,.15,4.9,"wood")
+        put(8.5,-1.9,1.51,9.5,-.9,3.25,"steel")
+        put(0,-9.5,1.52,9.5,-5,2.6,"wood")
+        put(.2,-8.95,2.6,9.3,-5.1,3.15,"quilt")
     return parts
 
 def window_panel():
@@ -140,17 +150,17 @@ def end_wall():
         parts.append(box((outer,0,start),(1.75,16,end),"gasket"))
     return parts
 
-def eave():
+def eave(x0=0, x1=16):
     # Seven flats follow the rounded roof shoulder without extending into the aisle.
     profile = [(-2,-.4,-1.35,1.45),(-.4,1.25,.15,3.15),(1.25,3.3,1.7,4.7),
                (3.3,5.9,3.25,6.15),(5.9,9.2,4.65,7.25),(9.2,12.5,5.85,8),(12.5,16,6.55,8.55)]
-    return [box((0,low,minz),(16,high,maxz),"steel",{"down":"lining"})
+    return [box((x0,low,minz),(x1,high,maxz),"steel",{"down":"lining"})
             for minz,maxz,low,high in profile]
 
-def roof(vent):
-    parts = [box((0,6.85,0),(3,8.8,16),"steel",{"down":"lining"}),
-             box((3,7.1,0),(13,9.1,16),"steel",{"down":"lining"}),
-             box((13,6.85,0),(16,8.8,16),"steel",{"down":"lining"})]
+def roof(vent, z0=0, z1=16):
+    parts = [box((0,6.85,z0),(3,8.8,z1),"steel",{"down":"lining"}),
+             box((3,7.1,z0),(13,9.1,z1),"steel",{"down":"lining"}),
+             box((13,6.85,z0),(16,8.8,z1),"steel",{"down":"lining"})]
     if vent:
         # Roof stays within the gauge. The fan grille and interior light are separate from the coach shell.
         parts.extend([box((5,9.1,5.2),(11,9.5,10.8),"silver"),
@@ -198,12 +208,18 @@ def main():
     MODELS.mkdir(parents=True,exist_ok=True)
     textures()
     for name,parts,particle in [
-        ("side",side(False),"paint"),("marked_side",side(True),"paint"),
-        ("window",window(False),"paint"),("aisle_window",window(True),"paint"),
-        ("window_panel",window_panel(),"paint"),("end",end_wall(),"paint"),
+        ("eave_cap_a",eave(-2,0),"steel"),("eave_cap_b",eave(16,18),"steel"),
+        ("roof_cap_a",roof(False,-2,0),"steel"),("roof_cap_b",roof(False,16,18),"steel"),
+        ("end_panel",window_panel(),"paint"),
+        ("end",end_wall(),"paint"),
         ("eave",eave(),"steel"),("roof",roof(False),"steel"),("vented_roof",roof(True),"steel"),
         ("lower_berth",berth(False),"quilt"),("upper_berth",berth(True),"quilt"),("washstand",washstand(),"ceramic")]:
         model(name,parts,particle)
+    # Wall pieces standing in the outer cell, drawn 16px along local z.
+    for name,parts in [("side",side(False)),("marked_side",side(True)),("window_panel",window_panel()),
+                       *((f"{kind}_{half}",window(kind=="aisle_window",half=="right"))
+                         for kind in ("window","aisle_window") for half in ("left","right"))]:
+        model(name,parts,"paint",shift=True)
 
 if __name__ == "__main__":
     main()
