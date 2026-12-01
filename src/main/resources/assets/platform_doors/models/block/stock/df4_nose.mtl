@@ -1,14 +1,8 @@
-newmtl front_w
-map_Kd #front_w
-
 newmtl cab_wall
 map_Kd #cab_wall
 
 newmtl front_c
 map_Kd #front_c
-
-newmtl front_e
-map_Kd #front_e
 
 newmtl green
 map_Kd #green

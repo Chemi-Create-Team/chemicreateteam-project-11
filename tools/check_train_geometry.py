@@ -234,7 +234,7 @@ if __name__ == '__main__':
                     outer[round(float(y) * 16, 2)] = min(outer.get(round(float(y) * 16, 2), 99), float(z) * 16)
             tuck = outer[16.0] - outer[0.0]
             print(f'DF4B side skin tucks in {tuck:.2f}px from the sill band to the eave')
-            assert 2.5 <= tuck <= 6.0, 'The DF4B body side must be a bulged (tumblehome) mesh, not a flat wall'
+            assert tuck <= 1.5, 'The DF4B body side must be vertical; only the eave rounds into the roof'
         if name == 'yw22c':
             assert abs(length-388) < .5, f'24 cells of 16px plus the 2px end walls, not {length}px'
             width = aisle_width(boxes)
