@@ -353,17 +353,16 @@ def pilot(m):
     val = lambda y: plan(y, us=PU, back=16.0)          # the valance continues the elevation profile below the lower band
     flat = lambda y: plan(y, us=PU, back=16.0, lean=0)
     volume(m, val, [(-3.6, 0), (0, 0)], 'green', top='cast')   # the top closes the cab floor where the outer floor cubes were left out
-    volume(m, flat, [(-11.0, 3.0), (-3.6, 3.0)], 'underframe', top='metal', bottom='underframe')
-    plan_ = lambda y: plan(y, us=PU[:-1], back=16.0, lean=0, extra=(2.5, FRONT + 4))
+    volume(m, flat, [(-9.8, 3.0), (-3.6, 3.0)], 'underframe', top='metal', bottom='underframe')
+    # red skirt: as tall as the apron, vertical and 1 px proud of it, a continuous plate behind the coupler (photo)
+    plan_ = lambda y: plan(y, us=PU, back=16.0, lean=0)
     n = len(plan_(-16)) - 1
-    levels = [(-16, 2.6), (-15.4, 1.8), (-11.6, 1.8), (-10.9, 1.4)]
-    slots = [(-15.2, -14.4), (-13.8, -13.0), (-12.4, -11.7)]
+    levels = [(-16, 2.0), (-10.4, 2.0), (-9.8, 2.6)]
+    slots = [(-14.9, -14.1), (-13.5, -12.7), (-12.1, -11.3)]
     for i, ((y0, l0), (y1, l1)) in enumerate(zip(levels, levels[1:])):
         lo, hi = ring(plan_(y0), y0, l0), ring(plan_(y1), y1, l1)
         for j, p in enumerate(patches(lo, hi)):
-            if n // 2 - 1 <= j <= n // 2 + 1:
-                p.piece(m, 0, 1, 0, 1, 'seal', back=None)
-            elif i == 1 and j in (5, n - 1 - 5):          # the 14..5.5 facets carry the three slots
+            if i == 0 and j in (4, 5, n - 1 - 4, n - 1 - 5):   # three long slots each side, from the corner to the coupler
                 t, prev = [], 0.0
                 for a, b in slots:
                     t += [(prev, (a - y0) / (y1 - y0), 'plow'), ((a - y0) / (y1 - y0), (b - y0) / (y1 - y0), 'seal')]
