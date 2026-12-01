@@ -30,7 +30,7 @@ U = (26.0, 25.2, 24.3, 20.4, 15.0, 1.8)   # arc vertices (distance from the cent
 ROOF = {26.0: 0.0, 25.2: 1.9, 24.3: 3.0, 20.4: 4.9, 15.0: 5.7, 1.8: 6.0}   # roof section: height above the eave band at each U
 SKIRT = 3.0         # green eave band above the ceiling
 CAB_HC, HOOD_HC = 9.0, 9.6
-BL = 10.5   # how far the brow's front edge lies behind the furthest point: it overhangs the windscreen top (lean 12) by 1.5 px
+BL = 4.5   # how far the brow's front edge lies behind the furthest point: it overhangs the windscreen top (lean 6) by 1.5 px
 BROW = ((0, 6.6), (1.5, 7.6), (4.5, 8.5), (9, 8.9), (18, 9.0))   # centre-line roof rise d px behind the front edge
 TILES = {'front_w': (-2, 16, -1, 17, 36), 'front_c': (16, 32, 0, 16, 32), 'front_e': (32, 50, -1, 17, 36)}   # x0, x1, y0, y1, texels
 
