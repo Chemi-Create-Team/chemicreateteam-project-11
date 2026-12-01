@@ -59,8 +59,8 @@ def texture(name, canvas):
 
 def front_tiles(emblem):
     """The curved cab front below the windscreen is a mesh; its paint is three tiles by world x (see generate_df4_bbmodel.TILES):
-    the mint swoosh (high at the sides, dipping to the centre), the rail emblem and the lamp panels."""
-    tiles = {'front_w': (-2, 16, -1, 17, 36), 'front_c': (16, 32, 0, 16, 32), 'front_e': (32, 50, -1, 17, 36)}
+    the mint V swoosh (the side belt dipping to a point under the emblem), the lower mint band, the rail emblem and the lamp boxes."""
+    tiles = {'front_w': (-2, 16, -1, 21, 64), 'front_c': (16, 32, -1, 21, 64), 'front_e': (32, 50, -1, 21, 64)}
     for name, (x0, x1, y0, y1, size) in tiles.items():
         rng = random.Random(name)
         canvas = []
@@ -71,16 +71,19 @@ def front_tiles(emblem):
                 x = x0 + (i + .5) * (x1 - x0) / size
                 u = abs(x - 24)
                 c = '2b5c42'
-                if abs(y - (11.2 + 2.6 * (u / 26) ** 1.4)) <= 1.7:
+                if abs(y - (9.5 + 8.2 * u / 26)) <= (1.7 + .4 * (1 - u / 26)):   # V swoosh: the side belt (16..19.4) dipping to a point under the emblem
                     c = 'a6e2c4'
-                if 20.75 <= x <= 27.25 and 6.4 <= y <= 13:
-                    c = '%02x%02x%02x' % emblem[min(15, int((13 - y) / 6.6 * 16))][min(15, int((x - 20.75) / 6.5 * 16))][:3]
-                if 6 <= y <= 10.5 and 7.8 <= u <= 15.6:   # lamp panel: light metal, dark seal, white lens outside, red lamp inside
+                if 0 <= y <= 4.0:                             # lower mint band (carries the number plate)
+                    c = 'a6e2c4'
+                if 20.0 <= x <= 28.0 and 11.8 <= y <= 19.8:   # rail emblem above the V (only its cream strokes)
+                    px = emblem[min(15, int((19.8 - y) / 8.0 * 16))][min(15, int((x - 20.0) / 8.0 * 16))]
+                    if sum(px[:3]) > 450: c = '%02x%02x%02x' % px[:3]
+                if 8.8 <= y <= 12.6 and 17.2 <= u <= 24.6:   # lamp box at the outer end: light metal, dark seal, red lamp inside, white outside
                     c = 'b0b2a4'
-                    if 6.6 <= y <= 10 and 8.4 <= u <= 15:
+                    if 9.4 <= y <= 12.0 and 17.8 <= u <= 24.0:
                         c = '222e30'
-                        if 7 <= y <= 9.65 and 11.8 <= u <= 14.7: c = 'e9dca3'
-                        if 7 <= y <= 9.65 and 8.8 <= u <= 11.5: c = 'a34639'
+                        if 9.8 <= y <= 11.6 and 18.2 <= u <= 20.8: c = 'a34639'
+                        if 9.8 <= y <= 11.6 and 21.2 <= u <= 23.6: c = 'e9dca3'
                 d = rng.choice([-3, 0, 0, 0, 3])
                 row.append((*[min(255, max(0, n + d)) for n in rgba(c)[:3]], 255))
             canvas.append(row)
@@ -134,16 +137,15 @@ def paint():
     rect(lens, 3, 2, 7, 4, 'faf2ce')
     texture('lamp', lens)
     emblem = art('emblem', '234d37', 3)
-    # Cream rail profile in its horseshoe, as painted above the running number.
-    for y, start, end in ((1, 5, 10), (2, 3, 12), (3, 2, 13), (4, 1, 14)):
-        line(emblem, start, y, end, y, 'd2dec2')
-    for x, y in ((2, 4), (1, 5), (0, 6), (0, 7), (0, 8), (1, 9), (2, 10)):
-        rect(emblem, x, y, x + 1, y, 'd2dec2')
-        rect(emblem, 14 - x, y, 15 - x, y, 'd2dec2')
-    rect(emblem, 4, 5, 11, 6, 'd2dec2')
-    rect(emblem, 7, 7, 8, 12, 'd2dec2')
-    line(emblem, 5, 12, 10, 12, 'd2dec2')
-    rect(emblem, 3, 13, 12, 14, 'd2dec2')
+    # China Railway emblem: a ring open at the bottom with a rail section (head, web, foot) standing in it.
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.2) ** 2) ** .5
+            if 4.9 <= d <= 7.1 and y <= 10:
+                rect(emblem, x, y, x, y, 'd2dec2')
+    rect(emblem, 5, 4, 10, 6, 'd2dec2')     # rail head
+    rect(emblem, 7, 7, 8, 12, 'd2dec2')     # web
+    rect(emblem, 4, 13, 11, 14, 'd2dec2')   # foot
     texture('emblem', emblem)
     plate = art('number', '923d2e', 3)
     rect(plate, 0, 2, 15, 2, 'c4886c')
@@ -414,7 +416,7 @@ def lower_corner(port):
 
 def pilot_details():
     # Number plate on the valance, coupler recess fittings. Pilot cell x: body spans -16..32.
-    el = [box((2, 12.6, -.2), (14, 15.4, 1.3), 'metal', faces={'north': ('number', [0, 2, 16, 13])})]
+    el = [box((2, 16.6, -.9), (14, 19.4, .9), 'metal', faces={'north': ('number', [0, 2, 16, 13])})]   # on the lower mint band
     el += [box((4.5, 4.4, -0.1), (11.5, 9.4, 4), 'cast'),
            box((3.5, 5.0, -1.5), (8, 10.4, 0.85), 'seal'), box((8, 5.0, -1.5), (12, 6.9, 0.85), 'seal')]
     return el

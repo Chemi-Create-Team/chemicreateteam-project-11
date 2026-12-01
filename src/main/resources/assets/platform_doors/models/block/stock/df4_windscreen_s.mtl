@@ -1,8 +1,11 @@
-newmtl green
-map_Kd #green
+newmtl front_e
+map_Kd #front_e
 
 newmtl cab_wall
 map_Kd #cab_wall
+
+newmtl green
+map_Kd #green
 
 newmtl seal
 map_Kd #seal

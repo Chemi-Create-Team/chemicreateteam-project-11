@@ -25,15 +25,15 @@ OUT = ROOT / 'tools/models/df4'
 
 X0, X1 = -2.0, 50.0  # body width 52
 FRONT = -2.0
-SIDE_K = 4.0 / 7.0   # side-edge rake per px of centre lean: the windscreen corner reaches z 16 (the next cell) at the eave
-A, ZD, EXP = 26.0, 14.0, 2.0   # plan arc: half width, depth of its tangent point with the side wall, superellipse exponent
+SIDE_K = 4.0 / 5.5   # side-edge rake per px of centre lean: the windscreen corner reaches z 16 (the next cell) at the eave
+A, ZD, EXP = 26.0, 14.0, 3.5   # plan arc: half width, depth of its tangent point with the side wall, superellipse exponent
 U = (26.0, 25.2, 24.3, 20.4, 15.0, 1.8)   # arc vertices (distance from the centre line, side wall first); windscreen/forehead/roof share them
 ROOF = {26.0: 0.0, 25.2: 1.9, 24.3: 3.0, 20.4: 4.9, 15.0: 5.7, 1.8: 6.0}   # roof section: height above the eave band at each U
 SKIRT = 3.0         # green eave band above the ceiling
 CAB_HC, HOOD_HC = 9.0, 9.6
-BL = 4.5   # how far the brow's front edge lies behind the furthest point: it overhangs the windscreen top (lean 6) by 1.5 px
+BL = 3.0   # how far the brow's front edge lies behind the furthest point: it overhangs the windscreen top (lean 4.5) by 1.5 px
 BROW = ((0, 6.6), (1.5, 7.6), (4.5, 8.5), (9, 8.9), (18, 9.0))   # centre-line roof rise d px behind the front edge
-TILES = {'front_w': (-2, 16, -1, 17, 36), 'front_c': (16, 32, 0, 16, 32), 'front_e': (32, 50, -1, 17, 36)}   # x0, x1, y0, y1, texels
+TILES = {'front_w': (-2, 16, -1, 21, 64), 'front_c': (16, 32, -1, 21, 64), 'front_e': (32, 50, -1, 21, 64)}   # x0, x1, y0, y1, texels
 
 
 def sub(a, b): return tuple(p - q for p, q in zip(a, b))
@@ -117,11 +117,13 @@ class Patch:
         if s1 - s0 > 1e-6 and t1 - t0 > 1e-6:
             mesh.add([self.at(s0, t0), self.at(s0, t1), self.at(s1, t1), self.at(s1, t0)], tex, **kw)
 
-    def window(self, mesh, body, g, frame=1.3, depth=.9, glass='glass'):
-        """g = (s0, s1, t0, t1) glass rectangle in parameters. A dark frame ring, then the glass set back by `depth`."""
+    def window(self, mesh, body, g, frame=1.3, depth=.9, glass='glass', open0=False, open1=False):
+        """g = (s0, s1, t0, t1) glass rectangle in parameters. A dark frame ring, then the glass set back by `depth`.
+        open0/open1: the glass runs on over the s=0 / s=1 edge into the next facet (one pane wrapping round several facets)."""
         s0, s1, t0, t1 = g
+        s0, s1 = (0.0 if open0 else s0), (1.0 if open1 else s1)
         fs, ft = frame / self.w, frame / self.h
-        f = (max(0, s0 - fs), min(1, s1 + fs), max(0, t0 - ft), min(1, t1 + ft))
+        f = (0.0 if open0 else max(0, s0 - fs), 1.0 if open1 else min(1, s1 + fs), max(0, t0 - ft), min(1, t1 + ft))
         self.piece(mesh, 0, 1, 0, f[2], body)
         self.piece(mesh, 0, 1, f[3], 1, body)
         self.piece(mesh, 0, f[0], f[2], f[3], body)
@@ -134,6 +136,8 @@ class Patch:
         c = [self.at(s0, t0), self.at(s0, t1), self.at(s1, t1), self.at(s1, t0)]
         mid = self.at((s0 + s1) / 2, (t0 + t1) / 2)
         for i in range(4):
+            if (i == 0 and open0) or (i == 2 and open1):
+                continue
             a, b = c[i], c[(i + 1) % 4]
             toward = sub(mid, mul(add(a, b), .5))
             mesh.add([a, inset(a), inset(b), b], 'seal', want=toward, back=None)
@@ -141,19 +145,19 @@ class Patch:
 
 
 # --- plan geometry --------------------------------------------------------------------------------------------------------
-def h(u):
+def h(u, exp=EXP):
     """0 at the centre line .. 1 at the side wall: how far back the arc lies, as a fraction of its depth."""
-    return 1 - (1 - (min(abs(u), A) / A) ** EXP) ** (1 / EXP)
+    return 1 - (1 - (min(abs(u), A) / A) ** exp) ** (1 / exp)
 
 
-def plan(y, us=U, back=24.0, lean=None, extra=None):
+def plan(y, us=U, back=24.0, lean=None, extra=None, exp=EXP):
     """Plan (x, z) at height y, side wall back point first. The centre leans back by lean_at(y) (the elevation profile) but the
     tangent point with the side wall rakes back by SIDE_K of it (the cab corner leans in the side view), so the front curvature fades into the sides. The half width follows the side
     tumblehome inset(y), so the arc meets the bulged side skin at every height. extra: (u, z) notch point appended to each half."""
     L = lean_at(y) if lean is None else lean
     k = (26.0 - inset(y)) / 26.0
     S = SIDE_K * lean_at(y)   # the side tangent point rakes back too (side-view photo), capped so it stays in the end cell
-    half = [(24 - u * k, FRONT + L + (ZD + S - L) * h(u)) for u in us] + ([(24 - extra[0] * k, extra[1])] if extra else [])
+    half = [(24 - u * k, FRONT + L + (ZD + S - L) * h(u, exp)) for u in us] + ([(24 - extra[0] * k, extra[1])] if extra else [])
     return [(24 - 26 * k, back)] + half + [(48 - x, z) for x, z in reversed(half)] + [(24 + 26 * k, back)]
 
 
@@ -243,21 +247,36 @@ def lower_cab(m):
 def windscreen(m):
     """y 16..32: the plan shifts back with the lean. Side pane, corner pane, two big panes (one facet each), a 3.6 px centre pillar."""
     r16, r20, r32 = (ring(plan(y), y) for y in (16, 20, 32))
-    for p in patches(r16, r20):             # plain green sill strip under the panes
-        p.piece(m, 0, 1, 0, 1, 'green')
+    sill = patches(r16, r20)                 # sill strip under the panes: painted with the front tiles (the swoosh's ends)
+    for j, p in enumerate(sill):
+        quad = [p.bl, p.tl, p.tr, p.br]
+        if j in (0, len(sill) - 1):
+            m.add(quad, 'green')
+        else:                                # split at the tile seams x = 16 / 32 (the rings here have no vertex there)
+            xa, xb = p.bl[0], p.br[0]
+            cuts = [0.0] + sorted((c - xa) / (xb - xa) for c in (16.0, 32.0) if min(xa, xb) < c < max(xa, xb)) + [1.0]
+            for s0, s1 in zip(cuts, cuts[1:]):
+                q = [p.at(s0, 0), p.at(s0, 1), p.at(s1, 1), p.at(s1, 0)]
+                xm = (q[0][0] + q[3][0]) / 2
+                tile = 'front_w' if xm < 16 else 'front_c' if xm < 32 else 'front_e'
+                m.add(q, tile, uv=[tile_uv(tile, v) for v in q])
     ext = plan(16, us=U[:5] + (8.0,) + U[5:])    # the lower cab's top edge has the extra vertex at u = 8: close the sliver to the chord
     for tri in ((5, 6, 7), (8, 9, 10)):
         m.add([(ext[i][0], 16, ext[i][1]) for i in tri], 'green', want=(0, 1, 0), back=None)
-    lo, hi = r20, r32                        # the panes: one facet each, leaning with the upper part of the elevation profile
+    lo, hi = r20, r32                        # the panes lean with the upper part of the elevation profile
     n = len(lo) - 1
+    t = (.05, .9)
     for j, p in enumerate(patches(lo, hi)):
-        k = min(j, n - 1 - j)             # mirror-symmetric role: 0 side, 1..2 narrow, 3 corner pane, 4 narrow, 5 big pane, 6 pillar
-        right = j > n - 1 - j
-        t = (.08, .95)
-        if k == 3:
-            p.window(m, 'green', (.08, .92, *t))
-        elif k == 5:
-            p.window(m, 'green', (1.4 / p.w, 11.9 / p.w, *t) if not right else (1.3 / p.w, 11.8 / p.w, *t), glass='wiper', frame=1.4)
+        k = min(j, n - 1 - j)             # mirror-symmetric role: 0 side, 1..2 narrow, 3..5 the pane, 6 pillar
+        right = j > n - 1 - j             # s runs outward on the right half, inward on the left
+        if k == 3:                         # outer end of the pane: framed at the corner, open towards the centre
+            p.window(m, 'green', (1.0 / p.w, 1 - 1.0 / p.w, *t) if not right else (1.0 / p.w, 1 - 1.0 / p.w, *t),
+                     frame=1.4, open1=not right, open0=right)
+        elif k == 4:
+            p.window(m, 'green', (0, 1, *t), frame=1.4, open0=True, open1=True)
+        elif k == 5:                       # inner end: framed at the 6 px centre pillar (with the wipers)
+            p.window(m, 'green', (0, 1 - 1.2 / p.w, *t) if not right else (1.2 / p.w, 1, *t), glass='wiper', frame=1.4,
+                     open0=not right, open1=right)
         else:
             p.piece(m, 0, 1, 0, 1, 'green')
 
@@ -342,6 +361,7 @@ def lamp(m):
     m.add([(19.8, 36.0, BL-2.3), (28.2, 36.0, BL-2.3), (28.2, cy, BL-2.3), (19.8, cy, BL-2.3)], 'metal', want=(0, 0, -1), back=None)
 
 
+PILOT_EXP = 5.0
 PU = (26.0, 25.2, 24.3, 20.4, 14.0, 5.5, 1.8)   # pilot arc vertices (the skirt's slots sit on the 14..5.5 facets)
 
 
@@ -349,11 +369,11 @@ def pilot(m):
     """Row 0 (y -16..0, the floor row): the green valance with the number plate, the grey apron and the red skirt - three volumes
     that together are only 12 px (the apron and pilot are ~20% of the front height in the photos), all 52 wide."""
     val = lambda y: plan(y, us=PU, back=16.0)          # the valance continues the elevation profile below the lower band
-    flat = lambda y: plan(y, us=PU, back=16.0, lean=0)
+    flat = lambda y: plan(y, us=PU, back=16.0, lean=0, exp=PILOT_EXP)   # apron and skirt: flatter front, squarer corners (photo)
     volume(m, val, [(-3.6, 0), (0, 0)], 'green', top='cast')   # the top closes the cab floor where the outer floor cubes were left out
     volume(m, flat, [(-9.8, 3.0), (-3.6, 3.0)], 'underframe', top='metal', bottom='underframe')
     # red skirt: as tall as the apron, vertical and 1 px proud of it, a continuous plate behind the coupler (photo)
-    plan_ = lambda y: plan(y, us=PU, back=16.0, lean=0)
+    plan_ = flat
     n = len(plan_(-16)) - 1
     levels = [(-16, 2.0), (-10.4, 2.0), (-9.8, 2.6)]
     slots = [(-14.9, -14.1), (-13.5, -12.7), (-12.1, -11.3)]

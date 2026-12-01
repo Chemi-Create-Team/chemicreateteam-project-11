@@ -4,6 +4,9 @@ map_Kd #green
 newmtl cab_wall
 map_Kd #cab_wall
 
+newmtl front_w
+map_Kd #front_w
+
 newmtl seal
 map_Kd #seal
 

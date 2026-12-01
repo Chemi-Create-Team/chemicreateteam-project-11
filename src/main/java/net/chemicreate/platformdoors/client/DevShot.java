@@ -113,7 +113,13 @@ final class DevShot {
                 case 1190 -> shot(mc, "df4_bulge.png");
                 case 1340 -> look(server, 3.0, -59.9, 20.6, 1.5, -58.9, 24.0); // matches df4_front_ref.png (low, 20 deg east)
                 case 1400 -> shot(mc, "df4_front_ref.png");
-                case 1550 -> mc.stop();
+                case 1410 -> look(server, -1.2, -59.7, 19.6, 1.5, -58.7, 27.0); // matches df4_front_ref2.jpg (low, 25 deg west)
+                case 1440 -> shot(mc, "df4_front_ref2_0.png");
+                case 1470 -> look(server, -2.0, -60.4, 19.0, 1.5, -58.6, 27.0);
+                case 1500 -> shot(mc, "df4_front_ref2_1.png");
+                case 1530 -> look(server, -0.3, -60.4, 21.8, 1.5, -58.6, 27.0);
+                case 1560 -> shot(mc, "df4_front_ref2_2.png");
+                case 1620 -> mc.stop();
                 default -> { }
             }
             return;
