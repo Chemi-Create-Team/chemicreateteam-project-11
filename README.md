@@ -2,13 +2,13 @@
 
 Create の駅に設置する可動式ホーム柵と、ブロックから組み立てて運転できる中国の鉄道車両を追加します。Minecraft **1.21.1**、NeoForge **21.1.219**、Create **6.0.10**、Java **21** で開発・検証しています。サーバーと参加するクライアントの両方に Create とこのアドオンを導入してください。
 
-[配布JAR 1.7.0](dist/create-platform-doors-1.7.0.jar?raw=true) ・ [車両設計図3枚のZIP](dist/df4b-yw22c-schematics.zip?raw=true)
+[配布JAR 1.8.0](dist/create-platform-doors-1.8.0.jar?raw=true) ・ [車両設計図3枚のZIP](dist/df4b-yw22c-schematics.zip?raw=true)
 
 ## 東風4B形とYW22C形硬臥車
 
-東風4B形ディーゼル機関車と三段寝台を備えたYW22C形客車を、33種類の車両部品と客車用開き戸、Createの台車・座席で組めます。どちらも車幅は52px、屋根の高さは直線レール面から約100px、車内の天井は床から3ブロックです。付属の2両編成なら、設計図を線路に合わせて駅で組み立て、運転席から走らせられます。[車両と内装を見る](docs/rolling-stock.md) ・ [設計図の置き方と手組み手順](docs/schematics/README.md)
+東風4B形ディーゼル機関車と三段寝台を備えたYW22C形客車を、33種類の車両部品と客車用開き戸、Createの台車・座席で組めます。どちらも車幅は52pxです。屋根の高さは直線レール面から、東風4B形が約88px（5.5ブロック。運転室と機関室の天井は床から2ブロック）、YW22C形が約100px（車内の天井は床から3ブロック）です。付属の2両編成なら、設計図を線路に合わせて駅で組み立て、運転席から走らせられます。[車両と内装を見る](docs/rolling-stock.md) ・ [設計図の置き方と手組み手順](docs/schematics/README.md)
 
-![東風4B形の運転室側から見た2両編成](docs/images/df4b-exterior.jpg)
+![東風4B形1958号機を斜め前から見た2両編成](docs/images/df4b-exterior.jpg)
 
 ## 硬座座席
 

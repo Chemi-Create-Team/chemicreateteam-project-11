@@ -35,11 +35,14 @@
     "platform_doors:yw22c_washstand",
     "platform_doors:df4_cooling_intake",
     "platform_doors:swing_door",
+    "platform_doors:df4_door",
     "platform_doors:yw22c_window_left",
     "platform_doors:yw22c_window_right",
     "platform_doors:yw22c_aisle_window_left",
     "platform_doors:yw22c_aisle_window_right",
     "platform_doors:yw22c_upper_side",
-    "platform_doors:yw22c_lower_side_plate"
+    "platform_doors:yw22c_lower_side_plate",
+    "platform_doors:df4_cab_wall",
+    "platform_doors:df4_tank_side"
   ]
 }

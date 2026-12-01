@@ -15,7 +15,7 @@
         "skirt": "true"
       },
       "apply": {
-        "model": "platform_doors:block/stock/stock_skirt"
+        "model": "platform_doors:block/stock/df4_skirt"
       }
     },
     {
@@ -34,7 +34,7 @@
         "skirt": "true"
       },
       "apply": {
-        "model": "platform_doors:block/stock/stock_skirt",
+        "model": "platform_doors:block/stock/df4_skirt",
         "y": 90
       }
     },
@@ -54,7 +54,7 @@
         "skirt": "true"
       },
       "apply": {
-        "model": "platform_doors:block/stock/stock_skirt",
+        "model": "platform_doors:block/stock/df4_skirt",
         "y": 180
       }
     },
@@ -74,7 +74,7 @@
         "skirt": "true"
       },
       "apply": {
-        "model": "platform_doors:block/stock/stock_skirt",
+        "model": "platform_doors:block/stock/df4_skirt",
         "y": 270
       }
     }

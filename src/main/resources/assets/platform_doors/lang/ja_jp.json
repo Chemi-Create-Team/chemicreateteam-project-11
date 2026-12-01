@@ -43,11 +43,14 @@
   "platform_doors.bogey.df4_three_axle": "東風4B形 三軸台車",
   "block.platform_doors.df4_cooling_intake": "東風4B形 冷却空気取入口",
   "block.platform_doors.swing_door": "客車用開き戸",
+  "block.platform_doors.df4_door": "東風4B形 運転室ドア",
   "block.platform_doors.hard_seat": "硬座座席",
   "block.platform_doors.yw22c_window_left": "YW22C形 寝台室窓（左半分）",
   "block.platform_doors.yw22c_window_right": "YW22C形 寝台室窓（右半分）",
   "block.platform_doors.yw22c_aisle_window_left": "YW22C形 通路側窓（左半分）",
   "block.platform_doors.yw22c_aisle_window_right": "YW22C形 通路側窓（右半分）",
   "block.platform_doors.yw22c_upper_side": "客車上部側板",
-  "block.platform_doors.yw22c_lower_side_plate": "客車下部側板"
+  "block.platform_doors.yw22c_lower_side_plate": "客車下部側板",
+  "block.platform_doors.df4_cab_wall": "東風4B形 運転室側壁",
+  "block.platform_doors.df4_tank_side": "東風4B形 燃料タンク付き側板"
 }

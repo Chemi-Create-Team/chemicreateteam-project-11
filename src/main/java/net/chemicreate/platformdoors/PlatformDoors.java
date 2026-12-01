@@ -60,8 +60,14 @@ public final class PlatformDoors {
             .noOcclusion().pushReaction(PushReaction.DESTROY)));
     public static final DeferredItem<Item> SWING_DOOR_ITEM = ITEMS.register("swing_door",
         () -> new DoubleHighBlockItem(SWING_DOOR.get(), new Item.Properties()));
+    /** The locomotive's cab door: the same swing door, painted to match the DF4B body. */
+    public static final DeferredBlock<SwingDoorBlock> DF4_DOOR = BLOCKS.register("df4_door", () -> new SwingDoorBlock(
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3f, 6f).sound(SoundType.NETHERITE_BLOCK)
+            .noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final DeferredItem<Item> DF4_DOOR_ITEM = ITEMS.register("df4_door",
+        () -> new DoubleHighBlockItem(DF4_DOOR.get(), new Item.Properties()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SwingDoorBlockEntity>> SWING_DOOR_ENTITY =
-        ENTITIES.register("swing_door", () -> BlockEntityType.Builder.of((pos, state) -> new SwingDoorBlockEntity(PlatformDoors.SWING_DOOR_ENTITY.get(), pos, state), SWING_DOOR.get()).build(null));
+        ENTITIES.register("swing_door", () -> BlockEntityType.Builder.of((pos, state) -> new SwingDoorBlockEntity(PlatformDoors.SWING_DOOR_ENTITY.get(), pos, state), SWING_DOOR.get(), DF4_DOOR.get()).build(null));
 
     public static final DeferredBlock<HardSeatBlock> HARD_SEAT = BLOCKS.register("hard_seat", () -> new HardSeatBlock(
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1.5f, 4.5f).sound(SoundType.WOOL)
@@ -69,12 +75,14 @@ public final class PlatformDoors {
     public static final DeferredItem<BlockItem> HARD_SEAT_ITEM = ITEMS.registerSimpleBlockItem(HARD_SEAT);
 
     public PlatformDoors(IEventBus bus) {
-        StockParts.register(BLOCKS, ITEMS, bus, SWING_DOOR_ITEM, HARD_SEAT_ITEM);
+        StockParts.register(BLOCKS, ITEMS, bus, SWING_DOOR_ITEM, DF4_DOOR_ITEM, HARD_SEAT_ITEM);
         bus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(() -> {
             Df4Bogeys.register();
             // Same station auto-open, contraption animation tick and right-click handling as Create's train door.
-            MovementBehaviour.REGISTRY.register(SWING_DOOR.get(), new SlidingDoorMovementBehaviour());
-            MovingInteractionBehaviour.REGISTRY.register(SWING_DOOR.get(), new DoorMovingInteraction());
+            for (var door : List.of(SWING_DOOR, DF4_DOOR)) {
+                MovementBehaviour.REGISTRY.register(door.get(), new SlidingDoorMovementBehaviour());
+                MovingInteractionBehaviour.REGISTRY.register(door.get(), new DoorMovingInteraction());
+            }
             // Same as Create's own seats: the rider is seated when the contraption starts and follows it.
             MovementBehaviour.REGISTRY.register(HARD_SEAT.get(), new SeatMovementBehaviour());
             MovingInteractionBehaviour.REGISTRY.register(HARD_SEAT.get(), new SeatInteractionBehaviour());

@@ -61,7 +61,7 @@ def paint():
     colors = {'green': '386546', 'light_green': '6d9476', 'belt': 'b2cbb1',
               'roof': '898a7d', 'roof_seam': '777b72', 'seal': '222e30',
               'metal': '666d68', 'light_metal': 'b0b2a4', 'sill': '414941',
-              'cab': '859186', 'cab_wall': 'a4ab97', 'red': 'a34639',
+              'cab': '859186', 'cab_wall': 'a4ab97', 'red': 'a34639', 'plow': 'c8472a',
               'engine': '595950', 'cast': '3a3e39', 'pipe': '73776c', 'lens': 'f2e4a7'}
     for name, color in colors.items():
         texture(name, art(name, color, 4))
@@ -71,18 +71,25 @@ def paint():
     dot(body, 1, 1, '608265')
     dot(body, 1, 14, '304c38')
     texture('panel', body)
-    grille = art('grille', '324c3e', 4)
-    for x in (2, 5, 8, 11, 14):
-        line(grille, x - 1, 1, x - 1, 14, '22372e')
-        line(grille, x, 1, x, 14, '506b55')
+    # Square hood louvre: slats run across, each a light lip over a dark gap.
+    grille = art('grille', '2f5039', 3)
+    for y in range(0, 16, 2):
+        line(grille, 0, y, 15, y, '5f8a6a')
+        line(grille, 0, y + 1, 15, y + 1, '1c3025')
     texture('grille', grille)
-    mesh = art('cooling_mesh', '364a3e', 4)
-    for y in range(16):
-        for x in range(16):
-            if y % 3 == 0: dot(mesh, x, y, '566255')
-            elif x % 3 == 0: dot(mesh, x, y, '414d42')
-            else: dot(mesh, x, y, '243629')
-    texture('cooling_mesh', mesh)
+    # Mid-grey riveted underframe plate hanging under the body down to the bogie top.
+    under = art('underframe', 'a3a79e', 3)
+    line(under, 0, 0, 15, 0, 'c0c3b8')
+    line(under, 0, 15, 15, 15, '757a72')
+    for x in (2, 6, 10, 14):
+        dot(under, x, 7, 'd0d3c8'); dot(under, x, 8, '6d726a')
+    texture('underframe', under)
+    # Tall vertical louvre slats of the lower engine-room panels.
+    louvre = art('louvre', '3a5a44', 3)
+    for x in range(0, 16, 2):
+        rect(louvre, x, 0, x, 15, '1d3527')
+        rect(louvre, x + 1, 0, x + 1, 15, '4c7a59')
+    texture('louvre', louvre)
     # The pale waist stripe sweeps down towards the rail emblem at the centre of the nose.
     for name, mirrored in [('wing_port', True), ('wing_starboard', False)]:
         wing = art(name, colors['green'], 3)
@@ -226,50 +233,68 @@ def save(name, elements, particle='green', shift=False):
 def sidewall():
     return [
         box((0, 0, -1.75), (16, 16, 1), 'panel', faces={'south': 'cab_wall'}),
-        box((0, 0, -2), (16, 1.5, -1.75), 'sill'),
         box((0, 12.3, -1.95), (16, 14.75, -1.75), 'belt'),
-        box((0, 1.5, -1.9), (16, 2.25, -1.75), 'light_green'),
     ]
+
+
+def skirt():
+    # Green lower body side with a thin mint stripe, hanging to a 5px light-grey solebar at the bogey top.
+    return [box((0,0,14.25),(16,16,16),'panel',faces={'south':'cab_wall'}),
+            box((0,1.4,14.1),(16,2.3,14.25),'belt'),
+            box((0,-4,14.1),(16,0,16),'underframe')]
+
+
+def tank_side():
+    # Skirted side panel plus the light-grey fuel tank slung under the floor (an octagonal section, three straps per block).
+    tank = [box((0,-12,14.8),(16,-3.5,32),'underframe'), box((0,-13,16.8),(16,-12,30),'underframe'),
+            box((0,-12.8,14.8),(16,-12,16.8),'underframe')]
+    for x in (0, 7.4, 15):
+        tank.append(box((x,-12,14.6),(x+1,-3.5,32),'metal'))
+    return skirt() + tank
 
 
 def cooling_intake():
-    return [
-        box((0,0,-2),(16,1.5,1),'sill'),
-        box((0,1.5,-1.9),(16,2.25,1),'light_green'),
-        box((0,2.25,-1.75),(1.1,11.8,1),'panel'),
-        box((14.9,2.25,-1.75),(16,11.8,1),'panel'),
-        box((1.1,2.25,-.3),(14.9,11.8,1),'cooling_mesh',
-            faces={'north':stamp('cooling_mesh'), 'south':stamp('cooling_mesh')}),
-        box((7.6,2.25,-1.35),(8.3,11.8,-.3),'green'),
-        box((0,11.8,-1.75),(16,12.3,1),'green'),
-        box((0,12.3,-1.95),(16,14.75,1),'belt'),
-        box((0,14.75,-1.75),(16,16,1),'green'),
-    ]
+    # Two tall louvre panels per block between green posts.
+    elements = [box((0,0,-1.75),(16,2.25,1),'green'),
+                box((0,2.25,-1.75),(1,11.8,1),'panel'), box((15,2.25,-1.75),(16,11.8,1),'panel'),
+                box((7.4,2.25,-1.75),(8.6,11.8,1),'panel'),
+                box((0,11.8,-1.75),(16,12.3,1),'green'), box((0,12.3,-1.95),(16,14.75,1),'belt'),
+                box((0,14.75,-1.75),(16,16,1),'green')]
+    for lo, hi in ((1, 7.4), (8.6, 15)):
+        elements.append(box((lo,2.25,-.55),(hi,11.8,1),'louvre',
+                            faces={'north':('louvre',[0,0,hi-lo,16]), 'south':('louvre',[0,0,hi-lo,16])}))
+    return elements
 
 
 def upper_side(glazed):
     panels = [box((0, 0, -1.75), (16, 2.25, 1.35), 'green', faces={'south': 'cab_wall'}),
               box((0, 13.4, -1.75), (16, 16, 1.35), 'green', faces={'south': 'cab_wall'})]
+    if glazed is None:
+        return [box((0, 0, -1.75), (16, 16, 1.35), 'panel', faces={'south': 'cab_wall'})]
     if glazed:
         panels.extend([box((0, 2.25, -1.45), (1.4, 13.4, 1.35), 'seal'),
                        box((14.6, 2.25, -1.45), (16, 13.4, 1.35), 'seal'),
                        box((1.4, 2.25, -.3), (14.6, 13.4, 0), 'glass',
                            faces={'north': stamp('glass'), 'south': stamp('glass')}),
-                       box((1.4, 2.25, -1.5), (14.6, 2.85, 1.2), 'light_metal'),
-                       box((8.75, 2.8, -.65), (9.4, 13.4, .65), 'metal')])
+                       box((1.4, 2.25, -1.5), (14.6, 2.85, 1.2), 'light_metal')])
+        for x in (.3, 14.9):  # grab rails flush with the 52px outline
+            panels.append(box((x, 1.5, -2), (x + .8, 15.5, -1.3), 'light_metal'))
     else:
-        panels.extend([box((0, 2.25, -1.65), (1.25, 13.4, 1.35), 'panel'),
-                       box((14.75, 2.25, -1.65), (16, 13.4, 1.35), 'panel'),
-                       box((1.25, 2.25, -.55), (14.75, 13.4, 1), 'grille',
-                           faces={'north': stamp('grille'), 'south': stamp('grille')}),
-                       box((1.25, 2.25, -1.45), (14.75, 2.95, -.55), 'green'),
-                       box((1.25, 12.75, -1.45), (14.75, 13.4, -.55), 'light_green')])
+        # Two square louvre panels per block, 6.5px wide and 9px tall, between posts.
+        panels.extend([box((0, 2.25, -1.65), (1, 13.4, 1.35), 'panel'),
+                       box((15, 2.25, -1.65), (16, 13.4, 1.35), 'panel'),
+                       box((7.5, 2.25, -1.65), (8.5, 13.4, 1.35), 'panel'),
+                       box((1, 2.25, -1.45), (15, 3.5, 1.35), 'green'),
+                       box((1, 12.5, -1.45), (15, 13.4, 1.35), 'green')])
+        for lo, hi in ((1, 7.5), (8.5, 15)):
+            panels.append(box((lo, 3.5, -.55), (hi, 12.5, 1), 'grille',
+                              faces={'north': ('grille',[0,0,16,16]), 'south': ('grille',[0,0,16,16])}))
     return panels
 
 
 def cab_nose():
     nose = [box((0, 0, -1.75), (16, 16, 1.25), 'green', faces={'south':'cab_wall'}),
-            box((0, 0, -2), (16, 1.1, -1.75), 'sill'),
+            box((0, 0, -2), (16, 3, -1.75), 'underframe'),
             box((0, 8.95, -1.95), (16, 11.15, -1.75), 'belt'),
             box((0, 1.5, -1.9), (16, 2.25, -1.75), 'light_green'),
             box((4.75, 6.4, -2.1), (11.25, 13, -1.95), 'green', faces={'north':stamp('emblem')}),
@@ -287,9 +312,9 @@ def corner_skin(port):
         return box((x1, y1, z1), (x2, y2, z2), mat, **kw)
     sections = [wrapped(2,16,0,16,-1.75,1.25,'green',
                         faces={'north':stamp('wing_port' if port else 'wing_starboard'), 'south':'cab_wall'}),
-                wrapped(2,16,0,1.5,-2,-1.75,'sill'),
+                wrapped(2,16,0,3,-2,-1.75,'underframe'),
                 wrapped(2,16,1.5,2.25,-1.9,-1.75,'light_green')]
-    for y1, y2, skin, edge in ((0, 1.5, 'sill', -2), (1.5, 12.3, 'green', -1.75),
+    for y1, y2, skin, edge in ((0, 3, 'underframe', -2), (3, 12.3, 'green', -1.75),
                                (12.3, 14.75, 'belt', -1.95), (14.75, 16, 'green', -1.75)):
         sections.extend([wrapped(edge, 1.25, y1, y2, 2, 16, skin, faces={'east' if port else 'west':'cab_wall'}),
                          wrapped(1, 3, y1, y2, -.8, 2.5, skin), wrapped(-.8, 1.35, y1, y2, 1, 3, skin)])
@@ -350,48 +375,88 @@ def screen(center):
     return elements
 
 
+def forehead_edge(x0, x1):
+    # Car-end cap of the shoulder: green, stepping up into the grey roof behind it.
+    return [box((x0,0,-1.98),(x1,7,16),'green',faces={'down':'cab_wall','up':'green'}),
+            box((x0,7,.5),(x1,9.5,16),'green'), box((x0,9.5,4.5),(x1,11,16),'green')]
+
+
+def forehead(z0, z1, near):
+    # Car-end cap of the crown: green forehead, 2px deep, curving up into the grey crown (steps face the nose).
+    a, b = (z0, z1) if near == 'low' else (z1, z0)
+    def zr(d0, d1): return tuple(sorted((a + (b - a) * d0, a + (b - a) * d1)))
+    return [box((0,0,z0),(16,7,z1),'green',faces={'down':'cab_wall','up':'green'}),
+            box((.5,7,zr(.5,1)[0]),(15.5,9.5,zr(.5,1)[1]),'green'),
+            box((1.5,9.5,zr(.9,1)[0]),(14.5,11,zr(.9,1)[1]),'green')]
+
+
 def roof_edge(x0=0, x1=16):
-    return [box((x0,0,-1.98),(x1,2.25,16),'roof',faces={'down':'cab_wall'}),
-            box((x0,2,-1.15),(x1,4.1,12.95),'roof',rotate=('x',-22.5,[8,2,-1.15])),
-            box((x0,2.25,8),(x1,5.9,16),'roof'),
-            box((x0,5.9,11.8),(x1,7.45,16),'roof'),
-            box((x0,7.45,14.5),(x1,8.5,16),'roof_seam'),
-            box((x0,.25,-2),(x1,1.25,-1.8),'roof_seam')]
+    # Green skirt of the roof, then a stepped, rounded light-grey shoulder rising to the crown (12.5px).
+    return [box((x0,0,-1.98),(x1,5,16),'green',faces={'down':'cab_wall','up':'roof'}),
+            box((x0,4.6,-2),(x1,5.3,-1.8),'roof_seam'),
+            box((x0,5,.5),(x1,8,16),'roof'),
+            box((x0,8,4.5),(x1,10.5,16),'roof'),
+            box((x0,10.5,9),(x1,12.5,16),'roof')]
 
 
 def roof(center='plain', z0=0, z1=16):
-    group = [box((0,0,z0),(16,8.5,z1),'roof',faces={'down':'cab_wall'})]
-    if center == 'cap': return group
+    group = [box((0,0,z0),(16,12.5,z1),'roof',faces={'down':'cab_wall'})]
+    if center == 'cap': return forehead(z0, z1, 'low' if z0 < 0 else 'high')
     if center == 'fan':
-        group.append(box((.7,8.5,.65),(15.3,9.5,15.35),'roof_seam',faces={'up':stamp('roof_fan')}))
+        group.append(box((.7,12.5,.65),(15.3,13.5,15.35),'roof_seam',faces={'up':stamp('roof_fan')}))
     elif center == 'headlamp':
-        group.append(box((0,0,-.4),(16,6.3,0),'roof_seam'))
+        # Green forehead below, then the lamp on the grey roof front (scaled 0.75, centred 8.4px up).
+        k, cy = .75, 6.4
         for width,height in ((8,4.2),(6.6,6.6),(4.4,8.55)):
-            group.append(box((8-width/2,4.95-height/2,-2.05),(8+width/2,4.95+height/2,.05),'roof_seam',faces={'north': None}))
+            group.append(box((8-width*k/2,cy-height*k/2,-2.05),(8+width*k/2,cy+height*k/2,.05),'roof_seam',faces={'north': None}))
         # Axis-aligned strips form one faceted bezel with no coincident front faces.
         widths=[(-3.5,-2.5,4.1),(-2.5,-1.6,5.8),(-1.6,1.6,6.8),(1.6,2.5,5.8),(2.5,3.5,4.1)]
         for a,b,h in widths:
-            group.append(box((8+a,4.95-h/2,-2.1),(8+b,4.95+h/2,-1.95),'metal'))
+            group.append(box((8+a*k,cy-h*k/2,-2.1),(8+b*k,cy+h*k/2,-1.95),'metal'))
         for a,b,h in [(-2.6,-1.7,3.3),(-1.7,1.7,4.9),(1.7,2.6,3.3)]:
-            group.append(box((8+a,4.95-h/2,-2.28),(8+b,4.95+h/2,-2.1),'lamp'))
-    else: group.append(box((0,8.5,.05),(16,9.05,1.05),'roof_seam'))
+            group.append(box((8+a*k,cy-h*k/2,-2.28),(8+b*k,cy+h*k/2,-2.1),'lamp'))
+    else:
+        group.append(box((2,12.5,z0),(14,13.5,z1),'roof_seam'))
+        group.append(box((0,12.5,.05),(16,13.05,1.05),'roof_seam'))
     return group
 
 
 def pilot():
-    elements=[box((-14,10.5,1),(30,15.5,7),'sill'),
-              # The deck above ends in open I-beams. A tapered steel apron closes
-              # their front, from the plough cross-member up to the deck plate.
-              box((-13.4,15.5,-.45),(29.4,18.8,3.5),'sill'),
-              box((-14.6,18.8,-.45),(30.6,23.5,3.5),'metal'),
-              box((-16,23.5,-.45),(32,28.1,3.5),'metal'),
+    # Red-orange snowplough, low and wide, in front of the deck; dark coupler between the beams.
+    elements=[box((-14,10.5,1),(30,15.5,7),'underframe'),
+              box((-13.4,15.5,-.45),(29.4,18.2,3.5),'plow'),
+              box((-14.6,18.2,-.45),(30.6,21.5,3.5),'plow'),
+              box((-16,21.5,-.45),(32,24.5,3.5),'plow'),
               box((4.5,8.9,-4.6),(11.5,13.9,4),'cast'),
               box((3.5,9.5,-6),(8,15,-3.65),'seal'),box((8,9.5,-6),(12,11.4,-3.65),'seal')]
     for y in [1,4.1,7.2]:
-        elements.append(box((-13.2,y,-.35),(29.2,y+1.6,1.1),'red'))
+        elements.append(box((-13.2,y,-.35),(29.2,y+1.6,1.1),'plow'))
     for x in [-14,-4,7,17.5,28.5]:
-        elements.append(box((x,1,1.1),(x+1.45,11,2.65),'red'))
+        elements.append(box((x,1,1.1),(x+1.45,11,2.65),'plow'))
     return elements
+
+
+def door_leaf(half, hinge):
+    # Green cab door matching the body: small window with a silver frame, silver grab rails on both edges.
+    handle = 13.4 if hinge == 'right' else 1.7
+    hinge_x = (0, 1.2) if hinge == 'right' else (14.8, 16)
+    leaf = [box((0,0,-1.65),(16,16,1.5),'panel',faces={'south':'cab_wall'})] if half == 'lower' else [
+        box((0,0,-1.65),(16,5,1.5),'panel',faces={'south':'cab_wall'}),
+        box((0,13.2,-1.65),(16,16,1.5),'panel',faces={'south':'cab_wall'}),
+        box((0,5,-1.65),(3.2,13.2,1.5),'panel',faces={'south':'cab_wall'}),
+        box((12.8,5,-1.65),(16,13.2,1.5),'panel',faces={'south':'cab_wall'}),
+        box((3.2,5,-1.72),(12.8,5.7,1.52),'light_metal'), box((3.2,12.5,-1.72),(12.8,13.2,1.52),'light_metal'),
+        box((3.2,5.7,-1.72),(3.9,12.5,1.52),'light_metal'), box((12.1,5.7,-1.72),(12.8,12.5,1.52),'light_metal'),
+        box((3.9,5.7,-.68),(12.1,12.5,-.36),'glass')]
+    if half == 'lower':
+        leaf += [box((0,12.3,-1.95),(16,14.75,-1.65),'belt'),
+                 box((handle,5,-2.0),(handle+.9,11,-1.65),'light_metal'), box((handle-.5,10.4,-1.95),(handle+1.4,11.2,-1.65),'light_metal'),
+                 box((handle-.5,4.8,-1.95),(handle+1.4,5.6,-1.65),'light_metal')]
+    for x in (0, 15.1):
+        leaf.append(box((x,0,-2.0),(x+.9,16,-1.5),'light_metal'))
+    for y in (2.6, 11.2):
+        leaf.append(box((hinge_x[0],y,-1.95),(hinge_x[1],y+2,-1.65),'metal'))
+    return leaf
 
 
 def diesel():
@@ -422,16 +487,33 @@ def generator():
 def main():
     paint()
     models = {'side': sidewall(), 'cooling_intake': cooling_intake(), 'grille': upper_side(False), 'cab_window': upper_side(True),
-              'nose': cab_nose(), 'marker_panel': corner_skin(False), 'desk': corner_skin(True),
+              'nose': cab_nose(), 'skirt': skirt(), 'tank_side': tank_side(), 'marker_panel': corner_skin(False), 'desk': corner_skin(True),
               'windscreen': screen(False), 'windscreen_center': screen(True), 'roof_edge': roof_edge(),
               'roof': roof(), 'headlamp': roof('headlamp'), 'radiator_roof': roof('fan'),
               'pilot': pilot(), 'diesel': diesel(), 'generator': generator()}
-    models.update({'roof_edge_cap_a': roof_edge(-2, 0), 'roof_edge_cap_b': roof_edge(16, 18),
+    models.update({'roof_edge_cap_a': forehead_edge(-2, 0), 'roof_edge_cap_b': forehead_edge(16, 18),
+                   'cab_wall': upper_side(None),
                    'roof_cap_a': roof('cap', -2, 0), 'roof_cap_b': roof('cap', 16, 18), 'nose_header': sidewall()})
+    for half in ('lower', 'upper'):
+        for hinge in ('left', 'right'):
+            models[f'door_{half}_{hinge}'] = door_leaf(half, hinge)
+    base = {'south': 0, 'west': 90, 'north': 180, 'east': 270}
+    variants = {}
+    for facing, y in base.items():
+        for half in ('lower', 'upper'):
+            for hinge in ('left', 'right'):
+                for opened in ('false', 'true'):
+                    for visible in ('false', 'true'):
+                        turn = 0 if opened == 'false' else (-90 if hinge == 'right' else 90)
+                        variants[f'facing={facing},half={half},hinge={hinge},open={opened},visible={visible}'] = {
+                            'model': f'platform_doors:block/stock/df4_door_{half}_{hinge}', 'y': (y + turn) % 360}
+    (BASE / 'blockstates/df4_door.json').write_text(json.dumps({'variants': variants}, indent=2) + '\n')
+    (BASE / 'models/item/df4_door.json').write_text(json.dumps(
+        {'parent': 'platform_doors:block/stock/df4_door_lower_right'}, indent=2) + '\n')
     for name, elems in models.items():
         default = 'roof' if name.startswith(('roof','headlamp','radiator_roof')) else (
             'cast' if name in ('diesel','generator','pilot') else 'green')
-        save(name, elems, default, shift=name in ('side','cooling_intake','grille','cab_window'))
+        save(name, elems, default, shift=name in ('side','cooling_intake','grille','cab_window','cab_wall'))
 
 
 if __name__ == '__main__':

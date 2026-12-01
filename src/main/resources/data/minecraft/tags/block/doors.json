@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "platform_doors:swing_door"
+    "platform_doors:swing_door",
+    "platform_doors:df4_door"
   ]
 }

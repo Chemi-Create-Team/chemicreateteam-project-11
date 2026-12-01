@@ -40,6 +40,8 @@ final class DevShot {
     private static final BlockPos BASE = new BlockPos(-1, -59, 23);
     private static final String MAKE = System.getProperty("platform_doors.makeWorld");
     private static final String OPEN = System.getProperty("platform_doors.openWorld");
+    /** With -Dplatform_doors.loco=1 only the three locomotive reference shots are taken (3/4 front, side, cab). */
+    private static final boolean LOCO = System.getProperty("platform_doors.loco") != null;
     private static int tick = -1, wait;
     private static boolean created;
 
@@ -76,6 +78,24 @@ final class DevShot {
         }
         if (OPEN != null) {
             worldTick(mc, server);
+            return;
+        }
+        if (LOCO) {
+            switch (tick) {
+                case 1 -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1200, 720);
+                case 100 -> server.execute(() -> setup(server));
+                case 200 -> server.execute(() -> assemble(server, true));
+                case 280 -> cam(server, 8, -55.9, 19.5, 35, 3);
+                case 340 -> shot(mc, "df4_34.png");
+                case 350 -> cam(server, -9, -56.2, 34.5, -90, 1);
+                case 410 -> shot(mc, "df4_side.png");
+                case 420 -> cam(server, 1.5, -56.9, 27.5, 180, 12);
+                case 480 -> shot(mc, "df4_cab.png");
+                case 490 -> cam(server, 2.5, -56.6, 17, 0, 3);
+                case 550 -> shot(mc, "df4_front.png");
+                case 560 -> mc.stop();
+                default -> { }
+            }
             return;
         }
         switch (tick) {

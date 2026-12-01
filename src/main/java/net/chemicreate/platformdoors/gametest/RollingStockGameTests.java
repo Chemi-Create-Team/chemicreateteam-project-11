@@ -23,6 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -173,6 +174,23 @@ public final class RollingStockGameTests {
             cab.discard();
             coach.discard();
         }).thenSucceed();
+    }
+
+    @GameTest(template = "test_empty", timeoutTicks = 10)
+    public static void theLocomotiveIsTwoBlocksUnderItsRoof(GameTestHelper h) {
+        var template = h.getLevel().getStructureManager().getOrCreate(
+            ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "trains/df4b"));
+        h.assertTrue(template.getSize().equals(new net.minecraft.core.Vec3i(5, 5, 21)),
+            "The DF4B is 21 blocks long and 5 blocks of schematic high (5.5 blocks with the rail): " + template.getSize());
+        var settings = new StructurePlaceSettings();
+        var registry = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        var roof = registry.get(ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "df4_roof_edge"));
+        var shoulders = template.filterBlocks(BlockPos.ZERO, settings, roof);
+        h.assertTrue(shoulders.size() == 42 && shoulders.stream().allMatch(b -> b.pos().getY() == 4),
+            "Both roof shoulders of all 21 cells sit directly on the two-block body at height 4: " + shoulders.size());
+        var concrete = template.filterBlocks(BlockPos.ZERO, settings, Blocks.GRAY_CONCRETE);
+        h.assertTrue(concrete.size() == 63 && concrete.stream().allMatch(b -> b.pos().getY() == 1), "Three-wide grey floor");
+        h.succeed();
     }
 
     @GameTest(template = "test_empty", timeoutTicks = 10)

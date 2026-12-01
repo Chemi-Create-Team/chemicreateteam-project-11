@@ -43,11 +43,14 @@
   "platform_doors.bogey.df4_three_axle": "DF4B Three-Axle Bogey",
   "block.platform_doors.df4_cooling_intake": "DF4B Cooling Air Intake",
   "block.platform_doors.swing_door": "YW22C Coach Swing Door",
+  "block.platform_doors.df4_door": "DF4B Cab Swing Door",
   "block.platform_doors.hard_seat": "YZ22 Hard Seat",
   "block.platform_doors.yw22c_window_left": "YW22C Compartment Window (Left Half)",
   "block.platform_doors.yw22c_window_right": "YW22C Compartment Window (Right Half)",
   "block.platform_doors.yw22c_aisle_window_left": "YW22C Corridor Window (Left Half)",
   "block.platform_doors.yw22c_aisle_window_right": "YW22C Corridor Window (Right Half)",
   "block.platform_doors.yw22c_upper_side": "Coach Upper Side Panel",
-  "block.platform_doors.yw22c_lower_side_plate": "Coach Lower Side Plate"
+  "block.platform_doors.yw22c_lower_side_plate": "Coach Lower Side Plate",
+  "block.platform_doors.df4_cab_wall": "DF4B Cab Side Wall",
+  "block.platform_doors.df4_tank_side": "DF4B Fuel Tank Side Panel"
 }

@@ -43,7 +43,7 @@ def put(blocks, pos, state):
     blocks[pos] = state
 
 
-def door(blocks, x, z, outward, hinge_side=None):
+def door(blocks, x, z, outward, hinge_side=None, block="swing_door"):
     # A door's model occupies the outside of the side cell when its facing points inward.
     inward = {"north": "south", "south": "north", "east": "west", "west": "east"}[outward]
     for y, half in ((2, "lower"), (3, "upper")):
@@ -53,7 +53,7 @@ def door(blocks, x, z, outward, hinge_side=None):
             # The hinge is on the player's right when walking in through the door: that is the clockwise neighbour.
             clockwise = {"north": "east", "east": "south", "south": "west", "west": "north"}[inward]
             hinge = "right" if clockwise == hinge_side else "left"
-            put(blocks, (x, y, z), ("platform_doors:swing_door", (("facing", inward), ("half", half), ("hinge", hinge))))
+            put(blocks, (x, y, z), ("platform_doors:" + block, (("facing", inward), ("half", half), ("hinge", hinge))))
 
 
 def deck(length, bogeys, side):
@@ -73,6 +73,8 @@ def deck(length, bogeys, side):
 def locomotive():
     length = 21
     blocks = deck(length, (3, 17), "df4_side")
+    for z in range(6, 15):  # the light-grey fuel tank seen between the bogies hangs from the skirted side panels
+        blocks[-1, 1, z], blocks[3, 1, z] = part("df4_tank_side", "west"), part("df4_tank_side", "east")
     for z in range(7, 14):
         put(blocks, (1, 0, z), part("stock_tank" if 8 <= z <= 12 else "stock_equipment", "north"))
     for z, end, driver, marker, port, starboard in (
@@ -84,25 +86,21 @@ def locomotive():
         for x, direction in ((driver, port), (marker, starboard)):
             put(blocks, (x, 3, z), part("df4_windscreen", direction))
         put(blocks, (1, 3, z), part("df4_windscreen_center", end))
-        # Third interior layer: solid front header. The driver-side corner faces the front, the other one is a side wall.
-        put(blocks, (driver, 4, z), part("df4_nose", port, header="true"))
-        put(blocks, (wall_x(marker), 4, z), part("df4_side", starboard))
-        put(blocks, (1, 4, z), part("df4_nose", end, header="true"))
     for z in range(length):
         for x, outward in ((0, "west"), (2, "east")):
-            put(blocks, (x, 5, z), part("df4_roof_edge", outward))
+            put(blocks, (x, 4, z), part("df4_roof_edge", outward))  # the roof sits directly on the two-block body
             if z in (0, 20):
                 continue
-            put(blocks, (wall_x(x), 4, z), part("df4_side", outward))  # third interior layer
-            if (x, z) in ((0, 3), (2, 17)):
-                door(blocks, x, z, outward)
+            if z in (3, 17):
+                door(blocks, x, z, outward, "north" if z == 3 else "south", "df4_door")
                 continue
-            lower = "df4_cooling_intake" if 13 <= z <= 16 else "df4_side"
+            # Three groups of tall louvre panels between plain posts along the engine room.
+            lower = "df4_cooling_intake" if 5 <= z <= 15 and z % 4 != 0 else "df4_side"
             put(blocks, (wall_x(x), 2, z), part(lower, outward))
-            upper = "df4_cab_window" if z <= 3 or z >= 17 else "df4_grille"
+            upper = "df4_cab_wall" if z in (1, 19) else "df4_cab_window" if z in (2, 18) else "df4_grille"
             put(blocks, (wall_x(x), 3, z), part(upper, outward))
         roof = "df4_headlamp" if z in (0, 20) else "df4_radiator_roof" if 14 <= z <= 16 else "df4_roof"
-        put(blocks, (1, 5, z), part(roof, "south" if z == 20 else "north"))
+        put(blocks, (1, 4, z), part(roof, "south" if z == 20 else "north"))
     # Controls face their driver, matching Create's CarriageContraption.inControl check.
     for z, facing in ((1, "south"), (19, "north")):
         put(blocks, (1, 2, z), create("controls", facing=facing))
@@ -180,21 +178,21 @@ def cap_roofs(car):
         car[x, y, z] = (name, tuple(sorted({**dict(properties), **ends}.items())))
 
 
-def glue(start, length):
+def glue(start, length, height):
     # SuperGlueEntity stores its box relative to the bottom-centre entity position.
     mid = start + length / 2
     position = List[Double]([2.5, 0, mid])
     nbt = Compound({
         "id": String("create:super_glue"), "Pos": position, "Rotation": List[Float]([0, 0]),
         "Motion": List[Double]([0, 0, 0]), "From": List[Double]([-2.5, 0, -length / 2]),
-        "To": List[Double]([2.5, 6, length / 2]),
+        "To": List[Double]([2.5, height, length / 2]),
     })
     return Compound({"pos": position, "blockPos": List[Int]([2, 0, int(mid)]), "nbt": nbt})
 
 
 def write(name, cars):
     states, palette, entries, boxes = {}, [], [], []
-    offset = 0
+    offset, top = 0, 0
     for car, length, bogey_style in cars:
         cap_roofs(car)
         for (x, y, z), state in sorted(car.items(), key=lambda v: (v[0][1], v[0][2], v[0][0])):
@@ -207,9 +205,11 @@ def write(name, cars):
                 entry["nbt"] = Compound({"id": String("create:bogey"),
                                          "BogeyData": Compound({"BogeyStyle": String(bogey_style)})})
             entries.append(entry)
-        boxes.append(glue(offset, length))
+        height = max(y for _, y, _ in car) + 1
+        boxes.append(glue(offset, length, height))
+        top = max(top, height)
         offset += length + 1
-    tag = File({"DataVersion": Int(3955), "size": List[Int]([5, 6, offset - 1]),
+    tag = File({"DataVersion": Int(3955), "size": List[Int]([5, top, offset - 1]),
                 "palette": List[Compound](palette), "blocks": List[Compound](entries), "entities": List[Compound](boxes)})
     encoded = io.BytesIO()
     tag.write(encoded)
