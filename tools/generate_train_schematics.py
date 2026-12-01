@@ -30,8 +30,8 @@ def wall_x(x):
 
 
 # Roof parts and the length axis they grow along when they have no neighbour (model-local x for eaves, z for roofs).
-ROOFS = {"yw22c_roof", "yw22c_vented_roof", "df4_roof", "df4_headlamp", "df4_radiator_roof"}
-EAVES = {"yw22c_eave", "df4_roof_edge"}
+ROOFS = {"yw22c_roof", "yw22c_vented_roof"}
+EAVES = {"yw22c_eave"}
 STEP = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
 CLOCKWISE = {"north": "east", "east": "south", "south": "west", "west": "north"}
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
@@ -70,13 +70,18 @@ def deck(length, bogeys, side):
     return blocks
 
 
+# Lower equipment-room row of the hood, cells 4..16 (the same from both ends): louvre doors by the cabs, hatches between.
+HOOD_LOWER = {z: n for z, n in zip(range(4, 17), "IISHSSSSSHSII")}
+LOWER = {"I": "df4_cooling_intake", "S": "df4_side", "H": "df4_hatch"}
+
+
 def locomotive():
     length = 21
     blocks = deck(length, (3, 17), "df4_side")
-    for z in range(6, 15):  # the light-grey fuel tank seen between the bogies hangs from the skirted side panels
-        blocks[-1, 1, z], blocks[3, 1, z] = part("df4_tank_side", "west"), part("df4_tank_side", "east")
-    for z in range(7, 14):
-        put(blocks, (1, 0, z), part("stock_tank" if 8 <= z <= 12 else "stock_equipment", "north"))
+    # Underframe between the bogies, from the side panels: battery boxes, the fuel tank, air reservoirs (light grey).
+    for z in range(5, 16):
+        name = "df4_battery_side" if z in (5, 6) else "df4_reservoir_side" if z in (14, 15) else "df4_tank_side"
+        blocks[-1, 1, z], blocks[3, 1, z] = part(name, "west"), part(name, "east")
     for z, end, driver, marker, port, starboard in (
         (0, "north", 0, 2, "north", "east"), (20, "south", 2, 0, "south", "west")
     ):
@@ -85,21 +90,26 @@ def locomotive():
             put(blocks, (x, 2, z), part(name, end))
         for x, direction in ((driver, port), (marker, starboard)):
             put(blocks, (x, 3, z), part("df4_windscreen", direction))
+            put(blocks, (x, 4, z), part("df4_visor", direction))
         put(blocks, (1, 3, z), part("df4_windscreen_center", end))
     for z in range(length):
+        cab = z in (1, 2, 3, 17, 18, 19)
         for x, outward in ((0, "west"), (2, "east")):
-            put(blocks, (x, 4, z), part("df4_roof_edge", outward))  # the roof sits directly on the two-block body
             if z in (0, 20):
                 continue
+            put(blocks, (x, 4, z), part("df4_cab_roof_edge" if cab else "df4_roof_edge", outward))
             if z in (3, 17):
                 door(blocks, x, z, outward, "north" if z == 3 else "south", "df4_door")
                 continue
-            # Three groups of tall louvre panels between plain posts along the engine room.
-            lower = "df4_cooling_intake" if 5 <= z <= 15 and z % 4 != 0 else "df4_side"
+            # Cab: side window next to the front, then a plain wall; hood: big louvre panels over louvre doors and hatches.
+            lower = "df4_side" if cab else LOWER[HOOD_LOWER[z]]
             put(blocks, (wall_x(x), 2, z), part(lower, outward))
-            upper = "df4_cab_wall" if z in (1, 19) else "df4_cab_window" if z in (2, 18) else "df4_grille"
+            upper = "df4_cab_window" if z in (1, 19) else "df4_cab_wall" if z in (2, 18) else "df4_grille"
             put(blocks, (wall_x(x), 3, z), part(upper, outward))
-        roof = "df4_headlamp" if z in (0, 20) else "df4_radiator_roof" if 14 <= z <= 16 else "df4_roof"
+        if z in (0, 20):
+            roof = "df4_headlamp"
+        else:
+            roof = "df4_cab_roof" if cab else "df4_radiator_roof" if 14 <= z <= 16 else "df4_roof"
         put(blocks, (1, 4, z), part(roof, "south" if z == 20 else "north"))
     # Controls face their driver, matching Create's CarriageContraption.inControl check.
     for z, facing in ((1, "south"), (19, "north")):

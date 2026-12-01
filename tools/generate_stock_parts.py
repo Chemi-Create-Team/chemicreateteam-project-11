@@ -26,21 +26,26 @@ shapes = {
     # Lower half of a 2px plate against the south edge (north = outside); the top-half shape is this one raised 8px in Java.
     "lower_plate": [[0, 0, 14, 16, 8, 16]],
     "right_cheek": walls(2) + [[14.5, 0, -2, 18, 16, 16]],
-    "windscreen": [[0, 0, -.5, 16, 8, 2.5], [0, 8, 2, 16, 16, 5]],
-    "corner_glass": [[-1, 0, -1, 16, 8, 2.5], [0, 8, 2, 16, 16, 5], [-1, 0, 0, 1.5, 16, 16]],
+    # The windscreen leans back 22.5 degrees. Corner blocks are turned across the diagonal for the other side, so their
+    # shapes are symmetric under swapping x and z.
+    "windscreen": [[0, 0, -2, 16, 6, 2.6], [0, 6, 0, 16, 16, 6.5]],
+    "corner_glass": [[-2, 0, -2, 16, 8, 2.6], [-2, 0, -2, 2.6, 8, 16], [0, 8, 0, 16, 16, 6.5], [0, 8, 0, 6.5, 16, 16],
+                     [-2, 8, 0, 1.5, 16, 16], [0, 8, -2, 16, 16, 1.5]],
+    "visor": [[-2, 0, 2, 16, 12.5, 16], [2, 0, -2, 16, 12.5, 16]],
     "end": [[-2, 0, -2, 1.5, 16, 16], [-2, 0, -2, 16, 16, 1.5]],
     "roof": [[0, 0, 0, 16, 9.5, 16]],
     "eave": [[0, 0, -2, 16, 3, 16], [0, 3, 2, 16, 6, 16], [0, 6, 8, 16, 8.5, 16]],
     # DF4B roof: two-block body under a 12.5px crown (13.5px with the fan or ridge), stepped rounded shoulders.
-    "df4_eave": [[0, 0, -2, 16, 5, 16], [0, 5, .5, 16, 8, 16], [0, 8, 4.5, 16, 10.5, 16], [0, 10.5, 9, 16, 12.5, 16]],
-    "df4_roof": [[0, 0, 0, 16, 12.5, 16]],
+    "df4_eave": [[0, 0, -2, 16, 2.8, 16], [0, 2.8, 0, 16, 5.4, 16], [0, 5.4, 5, 16, 8, 16], [0, 8, 10, 16, 10.4, 16], [0, 10.4, 14, 16, 11.7, 16]],
+    # Cab roof: rounder shoulder, crown 12.5px.
+    "cab_eave": [[0, 0, -2, 16, 2.8, 16], [0, 2.8, 0, 16, 6, 16], [0, 6, 3, 16, 8.5, 16], [0, 8.5, 8, 16, 10.5, 16], [0, 10.5, 12, 16, 12.5, 16]],
+    "cab_crown": [[0, 0, 0, 16, 12.5, 16]],
+    "df4_roof": [[0, 0, 0, 16, 11.8, 16]],
     "df4_fan_roof": [[0, 0, 0, 16, 13.5, 16]],
     "lower_berth": [[2, 1.2, -13, 14, 4.15, 16], [2, 12.8, -13, 14, 15.75, 16], [2.2, 0, 15.2, 6.45, 16, 15.8]],
     "upper_berth": [[2, 9, -13, 14, 11.95, 16], [2.2, 0, 15.2, 6.45, 12, 15.8]],
     "washstand": [[.5, 0, .5, 15.5, 10.6, 11], [8, 10.6, 1.3, 8.8, 13.7, 4.5]],
-    "pilot": [[-14, 1, -.35, 30, 10.5, 2.65], [-14, 10.5, 1, 30, 15.5, 7],
-              [-13.4, 15.5, -.45, 29.4, 18.2, 3.5], [-14.6, 18.2, -.45, 30.6, 21.5, 3.5],
-              [-16, 21.5, -.45, 32, 24.5, 3.5], [3.5, 8.9, -6, 12, 15, 4]],
+    "pilot": [[-14, 1, -7, 30, 11, 2], [-14, 11, -2, 30, 32, 2], [3.5, 8.9, -6, 12, 15, 4]],
     "motor": [[2, 0, 0, 14, 13, 16], [1, 5, 0, 15, 11, 16]],
     "generator": [[2, 0, 0, 14, 13, 16]],
     "desk": walls(2) + [[-2, 0, -2, 1.5, 16, 16], [1.2, 0, 1.4, 15.3, 9.1, 12.4], [2, 9, 2, 14, 13, 7]],
@@ -51,16 +56,22 @@ parts = [
     ("stock_tank","Underframe Tank","床下タンク","tank"),
     ("df4_side","DF4B Side Panel","東風4B形 側板","side"),
     ("df4_tank_side","DF4B Fuel Tank Side Panel","東風4B形 燃料タンク付き側板","side"),
-    ("df4_grille","DF4B Ventilation Grille","東風4B形 通風ルーバー","side"),
-    ("df4_cooling_intake","DF4B Cooling Air Intake","東風4B形 冷却空気取入口","side"),
+    ("df4_battery_side","DF4B Battery Box Side Panel","東風4B形 蓄電池箱付き側板","side"),
+    ("df4_reservoir_side","DF4B Air Reservoir Side Panel","東風4B形 空気だめ付き側板","side"),
+    ("df4_grille","DF4B Upper Louvre Panel","東風4B形 上部ルーバー板","side"),
+    ("df4_cooling_intake","DF4B Lower Louvre Door","東風4B形 下部ルーバー扉","side"),
+    ("df4_hatch","DF4B Equipment Hatch","東風4B形 機器室点検扉","side"),
     ("df4_cab_wall","DF4B Cab Side Wall","東風4B形 運転室側壁","side"),
     ("df4_cab_window","DF4B Cab Side Window","東風4B形 運転室側窓","side"),
     ("df4_nose","DF4B Numbered Nose","東風4B形 前面標識板","wall"),
     ("df4_marker_panel","DF4B Marker Light Panel","東風4B形 標識灯パネル","right_cheek"),
     ("df4_windscreen","DF4B Cab Windscreen","東風4B形 前面窓","corner_glass"),
     ("df4_windscreen_center","DF4B Center Windscreen","東風4B形 中央前面窓","windscreen"),
-    ("df4_roof_edge","DF4B Roof Shoulder","東風4B形 屋根肩部","df4_eave"),
-    ("df4_roof","DF4B Roof Crown","東風4B形 屋根中央部","df4_roof"),
+    ("df4_visor","DF4B Cab Front Roof Corner","東風4B形 運転室前面屋根角","visor"),
+    ("df4_cab_roof_edge","DF4B Cab Roof Shoulder","東風4B形 運転室屋根肩部","cab_eave"),
+    ("df4_cab_roof","DF4B Cab Roof Crown","東風4B形 運転室屋根中央部","cab_crown"),
+    ("df4_roof_edge","DF4B Hood Roof Shoulder","東風4B形 機関室屋根肩部","df4_eave"),
+    ("df4_roof","DF4B Hood Roof Crown","東風4B形 機関室屋根中央部","df4_roof"),
     ("df4_headlamp","DF4B Headlight","東風4B形 前照灯","df4_roof"),
     ("df4_radiator_roof","DF4B Radiator Fan Roof","東風4B形 冷却ファン付き屋根","df4_fan_roof"),
     ("df4_pilot","DF4B Pilot and Coupler","東風4B形 排障器・連結器","pilot"),
@@ -107,8 +118,9 @@ craft = {
 }
 WINDOWS = ("yw22c_window_right","yw22c_aisle_window_left","yw22c_aisle_window_right")
 # Roof parts grow 2px at a car end with no neighbour (see CappedStockPartBlock): model family, and the axis it extends along.
-CAPPED = {"yw22c_roof":"yw22c_roof","yw22c_vented_roof":"yw22c_roof","yw22c_eave":"yw22c_eave","df4_roof":"df4_roof",
-          "df4_headlamp":"df4_roof","df4_radiator_roof":"df4_roof","df4_roof_edge":"df4_roof_edge"}
+CAPPED = {"yw22c_roof":"yw22c_roof","yw22c_vented_roof":"yw22c_roof","yw22c_eave":"yw22c_eave"}
+# Corner blocks drawn for the port side; the starboard block (turned 90 degrees) uses the model mirrored across the diagonal.
+CORNERS = ("df4_windscreen", "df4_visor")
 # Parts with an extra boolean state and the model it selects: skirt = the dark underframe band of a floor-level side panel,
 # header = the plain wall over a door / windscreen (see SkirtedStockPartBlock, HeaderStockPartBlock).
 FLAGGED = {"df4_side":("skirt","platform_doors:block/stock/df4_skirt"), "yw22c_side":("skirt","platform_doors:block/stock/stock_skirt"),
@@ -142,6 +154,9 @@ def generate():
             cases = [({flag:"false"},model),({flag:"true"},flagged)]
             state = {"multipart":[{"when":{"facing":face,**when},"apply":{"model":m,**({"y":angle} if angle else {})}}
                                   for angle,face in turns for when,m in cases]}
+        elif key in CORNERS:
+            state = {"variants":{"facing="+face:{"model":model+("_s" if face in ("east","west") else ""),**({"y":angle} if angle else {})}
+                                 for angle,face in turns}}
         else:
             state = {"variants":{"facing="+face:{"model":model,**({"y":angle} if angle else {})} for angle,face in turns}}
         write(ASSETS/f"blockstates/{key}.json", state)

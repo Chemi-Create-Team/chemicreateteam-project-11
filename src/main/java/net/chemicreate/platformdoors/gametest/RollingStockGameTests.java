@@ -184,8 +184,11 @@ public final class RollingStockGameTests {
             "The DF4B is 21 blocks long and 5 blocks of schematic high (5.5 blocks with the rail): " + template.getSize());
         var settings = new StructurePlaceSettings();
         var registry = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
-        var roof = registry.get(ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "df4_roof_edge"));
-        var shoulders = template.filterBlocks(BlockPos.ZERO, settings, roof);
+        // Hood shoulders, cab shoulders and the raked front roof corners together cover both sides of all 21 cells.
+        var shoulders = new java.util.ArrayList<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo>();
+        for (var id : new String[] {"df4_roof_edge", "df4_cab_roof_edge", "df4_visor"})
+            shoulders.addAll(template.filterBlocks(BlockPos.ZERO, settings,
+                registry.get(ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, id))));
         h.assertTrue(shoulders.size() == 42 && shoulders.stream().allMatch(b -> b.pos().getY() == 4),
             "Both roof shoulders of all 21 cells sit directly on the two-block body at height 4: " + shoulders.size());
         var concrete = template.filterBlocks(BlockPos.ZERO, settings, Blocks.GRAY_CONCRETE);

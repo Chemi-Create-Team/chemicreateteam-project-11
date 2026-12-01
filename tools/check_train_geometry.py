@@ -100,15 +100,25 @@ class Trains:
 
     @cache
     def running_gear(self, three_axle):
+        if three_axle:
+            # DF4B bogey: generated static frame OBJ plus three wheelsets (tools/generate_df4_bogie.py).
+            result = []
+            for name, positions in (('frame', (0,)), ('wheelset', (-1.5, 0, 1.5))):
+                obj = self.assets['platform_doors'].read(f'assets/platform_doors/models/block/df4_bogie_{name}.obj')
+                verts = [tuple(map(float, line.split()[1:4])) for line in obj.splitlines() if line.startswith(b'v ')]
+                for pos in positions:
+                    dy, dz = (0, 0) if name == 'frame' else (.75, pos)
+                    result.append(bounds((8+16*x, -16.125+16*(y+dy), 8+16*(z+dz)) for x,y,z in verts))
+            return result
         # The native small bogey frame and wheels are rendered from OBJ partials by a BER.
         parts = self.assets['create']
-        pitch = 1.5 if three_axle else 1
-        frame_scale = (1,1,pitch) if three_axle else (1-1/512,)*3
+        pitch = 1
+        frame_scale = (1-1/512,)*3
         result = []
         for name in ('frame','wheel'):
             obj = parts.read(f'assets/create/models/block/track/bogey/bogey_{name}.obj')
             verts = [tuple(map(float, line.split()[1:4])) for line in obj.splitlines() if line.startswith(b'v ')]
-            positions = (0,) if name == 'frame' else ((-pitch,0,pitch) if three_axle else (-pitch,pitch))
+            positions = (0,) if name == 'frame' else (-pitch,pitch)
             for pos in positions:
                 if name == 'frame':
                     points = ((x*frame_scale[0],y*frame_scale[1],z*frame_scale[2]) for x,y,z in verts)

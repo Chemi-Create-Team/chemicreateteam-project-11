@@ -93,7 +93,13 @@ final class DevShot {
                 case 480 -> shot(mc, "df4_cab.png");
                 case 490 -> cam(server, 2.5, -56.6, 17, 0, 3);
                 case 550 -> shot(mc, "df4_front.png");
-                case 560 -> mc.stop();
+                case 560 -> cam(server, 12, -54, 6, 28, 6);
+                case 620 -> shot(mc, "df4_far.png");
+                case 640 -> cam(server, -3.0, -59.6, 22.0, -56, -4);
+                case 700 -> shot(mc, "df4_bogie.png");
+                case 710 -> cam(server, -3.2, -59.5, 27.2, -90, -2);
+                case 770 -> shot(mc, "df4_bogie2.png");
+                case 780 -> mc.stop();
                 default -> { }
             }
             return;

@@ -43,6 +43,12 @@
     "platform_doors:yw22c_upper_side",
     "platform_doors:yw22c_lower_side_plate",
     "platform_doors:df4_cab_wall",
-    "platform_doors:df4_tank_side"
+    "platform_doors:df4_tank_side",
+    "platform_doors:df4_battery_side",
+    "platform_doors:df4_reservoir_side",
+    "platform_doors:df4_hatch",
+    "platform_doors:df4_visor",
+    "platform_doors:df4_cab_roof_edge",
+    "platform_doors:df4_cab_roof"
   ]
 }

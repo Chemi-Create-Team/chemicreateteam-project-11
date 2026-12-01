@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "platform_doors:df4_side"
+  },
+  "result": {
+    "id": "platform_doors:df4_cab_roof_edge",
+    "count": 1
+  }
+}

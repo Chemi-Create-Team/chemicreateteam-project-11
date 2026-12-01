@@ -1,117 +1,19 @@
 {
-  "multipart": [
-    {
-      "when": {
-        "facing": "north"
-      },
-      "apply": {
-        "model": "platform_doors:block/stock/df4_roof"
-      }
+  "variants": {
+    "facing=north": {
+      "model": "platform_doors:block/stock/df4_roof"
     },
-    {
-      "when": {
-        "facing": "east"
-      },
-      "apply": {
-        "model": "platform_doors:block/stock/df4_roof",
-        "y": 90
-      }
+    "facing=east": {
+      "model": "platform_doors:block/stock/df4_roof",
+      "y": 90
     },
-    {
-      "when": {
-        "facing": "south"
-      },
-      "apply": {
-        "model": "platform_doors:block/stock/df4_roof",
-        "y": 180
-      }
+    "facing=south": {
+      "model": "platform_doors:block/stock/df4_roof",
+      "y": 180
     },
-    {
-      "when": {
-        "facing": "west"
-      },
-      "apply": {
-        "model": "platform_doors:block/stock/df4_roof",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "end_a": "true"
-      },
-      "apply": {
-        "model": "platform_doors:block/stock/df4_roof_cap_a"
-      }
-    },
-    {
-      "when": {
-        "facing": "north",
-        "end_b": "true"
-      },
-      "apply": {
-        "model": "platform_doors:block/stock/df4_roof_cap_b"
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "end_a": "true"
-      },
-      "apply": {
-        "model": "platform_doors:block/stock/df4_roof_cap_a",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east",
-        "end_b": "true"
-      },
-      "apply": {
-        "model": "platform_doors:block/stock/df4_roof_cap_b",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "end_a": "true"
-      },
-      "apply": {
-        "model": "platform_doors:block/stock/df4_roof_cap_a",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "south",
-        "end_b": "true"
-      },
-      "apply": {
-        "model": "platform_doors:block/stock/df4_roof_cap_b",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "end_a": "true"
-      },
-      "apply": {
-        "model": "platform_doors:block/stock/df4_roof_cap_a",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west",
-        "end_b": "true"
-      },
-      "apply": {
-        "model": "platform_doors:block/stock/df4_roof_cap_b",
-        "y": 270
-      }
+    "facing=west": {
+      "model": "platform_doors:block/stock/df4_roof",
+      "y": 270
     }
-  ]
+  }
 }

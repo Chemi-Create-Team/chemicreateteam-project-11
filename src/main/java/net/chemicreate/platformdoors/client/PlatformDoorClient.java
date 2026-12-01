@@ -19,6 +19,7 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 public final class PlatformDoorClient {
     public PlatformDoorClient(IEventBus bus) {
         if (System.getProperty("platform_doors.shot") != null || System.getProperty("platform_doors.makeWorld") != null) DevShot.register();
+        java.util.Objects.requireNonNull(Df4BogeyRenderer.FRAME); // class init registers the partial models
         bus.addListener(EntityRenderersEvent.RegisterRenderers.class,
             event -> event.registerBlockEntityRenderer(PlatformDoors.UNIT_ENTITY.get(), PlatformDoorRenderer::new));
         bus.addListener(EntityRenderersEvent.RegisterRenderers.class,
