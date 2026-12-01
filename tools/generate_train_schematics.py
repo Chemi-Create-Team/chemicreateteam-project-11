@@ -78,6 +78,10 @@ LOWER = {"I": "df4_cooling_intake", "S": "df4_side", "H": "df4_hatch"}
 def locomotive():
     length = 21
     blocks = deck(length, (3, 17), "df4_side")
+    # The curved cab front narrows towards the nose: the flat side skirt panels and the outer floor cubes of the two end cells
+    # would stick out of it, so only the centre floor cube (hidden behind the front) holds the nose to the deck.
+    for z in (0, length - 1):
+        del blocks[-1, 1, z], blocks[3, 1, z], blocks[0, 1, z], blocks[2, 1, z]
     # Underframe between the bogies, from the side panels: battery boxes, the fuel tank, air reservoirs (light grey).
     for z in range(5, 16):
         name = "df4_battery_side" if z in (5, 6) else "df4_reservoir_side" if z in (14, 15) else "df4_tank_side"

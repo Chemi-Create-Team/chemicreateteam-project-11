@@ -5,6 +5,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "green": "platform_doors:block/stock/df4_green",
+    "cast": "platform_doors:block/stock/df4_cast",
     "belt": "platform_doors:block/stock/df4_belt",
     "underframe": "platform_doors:block/stock/df4_underframe",
     "metal": "platform_doors:block/stock/df4_metal",

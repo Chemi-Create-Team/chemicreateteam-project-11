@@ -1,0 +1,6 @@
+newmtl front_c
+map_Kd #front_c
+
+newmtl cab_wall
+map_Kd #cab_wall
+

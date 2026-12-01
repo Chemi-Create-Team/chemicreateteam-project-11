@@ -53,8 +53,38 @@ def texture(name, canvas):
         return struct.pack('>I', len(data)) + key + data + struct.pack('>I', zlib.crc32(key + data))
     data = b''.join(b'\0' + b''.join(bytes(pixel) for pixel in row) for row in canvas)
     (ART / f'df4_{name}.png').write_bytes(
-        b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>2I5B', 16, 16, 8, 6, 0, 0, 0))
+        b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>2I5B', len(canvas[0]), len(canvas), 8, 6, 0, 0, 0))
         + chunk(b'IDAT', zlib.compress(data, 9)) + chunk(b'IEND', b''))
+
+
+def front_tiles(emblem):
+    """The curved cab front below the windscreen is a mesh; its paint is three tiles by world x (see generate_df4_bbmodel.TILES):
+    the mint swoosh (high at the sides, dipping to the centre), the rail emblem and the lamp panels."""
+    tiles = {'front_w': (-2, 16, -1, 17, 36), 'front_c': (16, 32, 0, 16, 32), 'front_e': (32, 50, -1, 17, 36)}
+    for name, (x0, x1, y0, y1, size) in tiles.items():
+        rng = random.Random(name)
+        canvas = []
+        for j in range(size):
+            y = y1 - (j + .5) * (y1 - y0) / size
+            row = []
+            for i in range(size):
+                x = x0 + (i + .5) * (x1 - x0) / size
+                u = abs(x - 24)
+                c = '2b5c42'
+                if abs(y - (11.2 + 2.6 * (u / 26) ** 1.4)) <= 1.7:
+                    c = 'a6e2c4'
+                if 20.75 <= x <= 27.25 and 6.4 <= y <= 13:
+                    c = '%02x%02x%02x' % emblem[min(15, int((13 - y) / 6.6 * 16))][min(15, int((x - 20.75) / 6.5 * 16))][:3]
+                if 6 <= y <= 10.5 and 7.8 <= u <= 15.6:   # lamp panel: light metal, dark seal, white lens outside, red lamp inside
+                    c = 'b0b2a4'
+                    if 6.6 <= y <= 10 and 8.4 <= u <= 15:
+                        c = '222e30'
+                        if 7 <= y <= 9.65 and 11.8 <= u <= 14.7: c = 'e9dca3'
+                        if 7 <= y <= 9.65 and 8.8 <= u <= 11.5: c = 'a34639'
+                d = rng.choice([-3, 0, 0, 0, 3])
+                row.append((*[min(255, max(0, n + d)) for n in rgba(c)[:3]], 255))
+            canvas.append(row)
+        texture(name, canvas)
 
 
 def paint():
@@ -90,14 +120,6 @@ def paint():
         rect(louvre, x, 0, x, 15, '173a25')
         rect(louvre, x + 1, 0, x + 1, 15, '47875e')
     texture('louvre', louvre)
-    # The pale waist stripe sweeps down towards the rail emblem at the centre of the nose.
-    for name, mirrored in [('wing_port', True), ('wing_starboard', False)]:
-        wing = art(name, colors['green'], 3)
-        for i in range(16):
-            row = round(i * .3)   # dips from the side band (top, outer corner) towards the emblem band
-            x = 15 - i if mirrored else i
-            line(wing, x, row, x, row + 3, colors['belt'])
-        texture(name, wing)
     glass = art('glass', '00000000')
     for x, y in ((0, 2), (1, 1), (2, 0), (11, 15), (12, 14), (13, 13), (15, 11)):
         dot(glass, x, y, 'b6d3cb')
@@ -134,6 +156,7 @@ def paint():
                 if bit == '1':
                     dot(plate, i * 4 + x, y + 5, 'e5d5ad')
     texture('number', plate)
+    front_tiles(emblem)
     stencil = art('cab_number', colors['green'], 2)
     letters = {'D':['110','101','101','101','110'], 'F':['111','100','110','100','100'],
                '4':['101','101','111','001','001'], 'B':['110','101','110','101','110'], **digits}
@@ -365,30 +388,17 @@ def reservoir_side():
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Details that ride along with the mesh shells (composite models: <name>.json = OBJ shell + <name>_detail.json). All stay flat
-# boxes standing on the mesh's flat front/side planes. The flat centre nose is a plain JSON block.
-def cab_nose():
-    # Flat middle of the front below the windscreen: dark green, the pale belt line and the emblem plate stand proud of it.
-    return [box((0, 0, -2), (16, 16, 1.25), 'green', faces={'south': 'cab_wall'}),
-            box((0, 8.6, -2.2), (16, 12, -2), 'belt'),
-            box((4.75, 6.4, -2.35), (11.25, 13, -2.2), 'green', faces={'north': stamp('emblem')})]
-
-
+# boxes standing on the mesh's flat side planes (the curved front carries its decals as texture tiles).
 def lower_corner(port):
-    # Driver's worktop and instruments (port); the front lamp panel and the cab number on the side. The mesh shell is the wall.
-    def wrapped(lo, hi, y1, y2, z1, z2, mat, **kw):
-        x1, x2 = (lo, hi) if port else (16 - hi, 16 - lo)
-        return box((x1, y1, z1), (x2, y2, z2), mat, **kw)
-    el = [wrapped(8.4, 16.2, 6, 10.5, -2.3, -1.6, 'light_metal'),
-          wrapped(9.0, 15.6, 6.6, 10, -2.5, -2.3, 'seal'),
-          wrapped(9.3, 12.2, 7.0, 9.65, -2.7, -2.5, 'lens', faces={'north': stamp('lamp')}),
-          wrapped(12.5, 15.2, 7.0, 9.65, -2.7, -2.5, 'red')]
-    side = box((-2.1, 4.2, 9.4), (-2, 10.6, 15.4), 'green', faces={'west': stamp('cab_number')})
+    # Driver's worktop and instruments (port) and the cab number on the side. The mesh shell is the wall.
+    el = []
+    side = box((-2.1, 4.2, 10.2), (-1.6, 10.6, 15.8), 'green', faces={'west': stamp('cab_number')})
     if not port:
-        side = box((18, 4.2, 9.4), (18.1, 10.6, 15.4), 'green', faces={'east': stamp('cab_number')})
+        side = box((17.6, 4.2, 10.2), (18.1, 10.6, 15.8), 'green', faces={'east': stamp('cab_number')})
     el.append(side)
     if port:
         el += [box((4.5, 0, 2.4), (14.5, 8.2, 9.8), 'cab'),
-               box((4.2, 8.2, 2.2), (15.3, 9.1, 12.4), 'light_metal', faces={'up': stamp('switches')}),
+               box((4.2, 8.2, 3.0), (15.3, 9.1, 12.4), 'light_metal', faces={'up': stamp('switches')}),
                box((4.8, 9.1, 3.05), (9.6, 13.3, 4.5), 'metal', faces={'south': stamp('instruments')}, rotate=('x', -22.5, [8, 9.1, 4.5])),
                box((9.6, 9.1, 3.05), (14.9, 13.3, 4.5), 'metal', faces={'south': stamp('meters')}, rotate=('x', -22.5, [8, 9.1, 4.5])),
                box((10.1, 11.2, 2.4), (10.9, 13.9, 3.5), 'seal'),
@@ -400,11 +410,8 @@ def lower_corner(port):
 
 
 def pilot_details():
-    # Number plate on the valance, slots on the skirt face (z -6.8), coupler recess fittings. Pilot cell x: body spans -16..32.
-    el = [box((2, 24, -2.7), (14, 26.8, -2.3), 'metal', faces={'north': ('number', [0, 2, 16, 13])})]
-    for x0, x1 in ((-6, 2.5), (13.5, 22)):
-        for y in (2.9, 5.3, 7.7):
-            el.append(box((x0, y, -6.95), (x1, y + 1.3, -6.75), 'seal'))
+    # Number plate on the valance, coupler recess fittings. Pilot cell x: body spans -16..32.
+    el = [box((2, 24, -2.5), (14, 26.8, -1.2), 'metal', faces={'north': ('number', [0, 2, 16, 13])})]
     el += [box((4.5, 8.9, -4.6), (11.5, 13.9, 4), 'cast'),
            box((3.5, 9.5, -6), (8, 15, -3.65), 'seal'), box((8, 9.5, -6), (12, 11.4, -3.65), 'seal')]
     return el
@@ -472,7 +479,7 @@ def main():
     paint()
     models = {'side': sidewall(), 'cooling_intake': cooling_intake(), 'grille': upper_louvre(), 'cab_window': cab_window(),
               'hatch': hatch(), 'cab_wall': plain_upper(),
-              'nose': cab_nose(), 'skirt': skirt(), 'tank_side': tank_side(), 'battery_side': battery_side(),
+              'skirt': skirt(), 'tank_side': tank_side(), 'battery_side': battery_side(),
               'reservoir_side': reservoir_side(), 'diesel': diesel(), 'generator': generator(), 'nose_header': sidewall(),
               # details of the mesh blocks (the shells come from bbmodel_to_obj.py)
               'desk_detail': lower_corner(True), 'marker_panel_detail': lower_corner(False), 'pilot_detail': pilot_details(),

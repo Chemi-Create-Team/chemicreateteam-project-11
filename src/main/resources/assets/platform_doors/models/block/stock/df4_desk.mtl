@@ -4,6 +4,6 @@ map_Kd #green
 newmtl cab_wall
 map_Kd #cab_wall
 
-newmtl wing_port
-map_Kd #wing_port
+newmtl front_w
+map_Kd #front_w
 

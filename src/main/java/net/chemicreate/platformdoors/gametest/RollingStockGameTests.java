@@ -192,7 +192,8 @@ public final class RollingStockGameTests {
         h.assertTrue(shoulders.size() == 42 && shoulders.stream().allMatch(b -> b.pos().getY() == 4),
             "Both roof shoulders of all 21 cells sit directly on the two-block body at height 4: " + shoulders.size());
         var concrete = template.filterBlocks(BlockPos.ZERO, settings, Blocks.GRAY_CONCRETE);
-        h.assertTrue(concrete.size() == 63 && concrete.stream().allMatch(b -> b.pos().getY() == 1), "Three-wide grey floor");
+        // 21 x 3 cubes minus the outer two of each end cell: the curved cab front narrows there, only the centre cube stays.
+        h.assertTrue(concrete.size() == 59 && concrete.stream().allMatch(b -> b.pos().getY() == 1), "Three-wide grey floor");
         h.succeed();
     }
 

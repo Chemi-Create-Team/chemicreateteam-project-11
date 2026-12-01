@@ -6,7 +6,7 @@
   "textures": {
     "green": "platform_doors:block/stock/df4_green",
     "cab_wall": "platform_doors:block/stock/df4_cab_wall",
-    "wing_port": "platform_doors:block/stock/df4_wing_port",
+    "front_w": "platform_doors:block/stock/df4_front_w",
     "particle": "platform_doors:block/stock/df4_green"
   },
   "model": "platform_doors:models/block/stock/df4_desk.obj"

@@ -4,7 +4,7 @@
   "flip_v": true,
   "render_type": "minecraft:cutout",
   "textures": {
-    "wing_starboard": "platform_doors:block/stock/df4_wing_starboard",
+    "front_e": "platform_doors:block/stock/df4_front_e",
     "cab_wall": "platform_doors:block/stock/df4_cab_wall",
     "green": "platform_doors:block/stock/df4_green",
     "particle": "platform_doors:block/stock/df4_green"

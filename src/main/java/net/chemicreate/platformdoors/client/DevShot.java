@@ -40,7 +40,7 @@ final class DevShot {
     private static final BlockPos BASE = new BlockPos(-1, -59, 23);
     private static final String MAKE = System.getProperty("platform_doors.makeWorld");
     private static final String OPEN = System.getProperty("platform_doors.openWorld");
-    /** With -Dplatform_doors.loco=1 only the locomotive reference shots are taken (3/4 front, side, cab, front, far, bogies, low 3/4, top). */
+    /** With -Dplatform_doors.loco=1 only the locomotive reference shots are taken (3/4 front, side, cab, front, far, bogies, low 3/4, top, high 3/4). */
     private static final boolean LOCO = System.getProperty("platform_doors.loco") != null;
     private static int tick = -1, wait;
     private static boolean created;
@@ -103,7 +103,13 @@ final class DevShot {
                 case 840 -> shot(mc, "df4_34low.png");
                 case 850 -> cam(server, 1.5, -47, 27, 180, 90); // straight down over the nose, front at the top
                 case 910 -> shot(mc, "df4_top.png");
-                case 920 -> mc.stop();
+                case 920 -> look(server, 5.2, -55.2, 17.0, 1.5, -58.0, 22.0); // high 3/4 from above the front
+                case 980 -> shot(mc, "df4_high34.png");
+                case 990 -> look(server, 5.6, -59.9, 17.8, 3.4, -59.3, 20.4); // close-up of the east nose corner
+                case 1050 -> shot(mc, "df4_corner_e.png");
+                case 1060 -> look(server, -0.6, -59.9, 17.8, 1.6, -59.3, 20.4); // and the west one
+                case 1120 -> shot(mc, "df4_corner_w.png");
+                case 1130 -> mc.stop();
                 default -> { }
             }
             return;

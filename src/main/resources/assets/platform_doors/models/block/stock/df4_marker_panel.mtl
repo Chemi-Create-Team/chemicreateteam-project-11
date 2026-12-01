@@ -1,5 +1,5 @@
-newmtl wing_starboard
-map_Kd #wing_starboard
+newmtl front_e
+map_Kd #front_e
 
 newmtl cab_wall
 map_Kd #cab_wall
