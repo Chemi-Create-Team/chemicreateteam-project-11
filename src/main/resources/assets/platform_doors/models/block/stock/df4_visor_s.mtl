@@ -1,3 +1,6 @@
+newmtl metal
+map_Kd #metal
+
 newmtl seal
 map_Kd #seal
 

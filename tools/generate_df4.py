@@ -412,7 +412,10 @@ def pilot_details():
     # Number plate on the valance, coupler recess fittings. Pilot cell x: body spans -16..32.
     el = [box((2, 16.6, -.9), (14, 19.4, .9), 'metal', faces={'north': ('number', [0, 2, 16, 13])})]   # on the lower mint band
     el += [box((4.5, 4.4, -0.1), (11.5, 9.4, 4), 'cast'),
-           box((3.5, 5.0, -1.5), (8, 10.4, 0.85), 'seal'), box((8, 5.0, -1.5), (12, 6.9, 0.85), 'seal')]
+           box((3.5, 5.0, -1.5), (8, 10.4, 0.85), 'seal'), box((8, 5.0, -1.5), (12, 6.9, 0.85), 'seal'),
+           # red brake-pipe hoses hanging either side of the coupler, with their dark cocks
+           box((1.2, 1.6, -0.9), (2.2, 8.6, 0.1), 'red'), box((13.8, 1.6, -0.9), (14.8, 8.6, 0.1), 'red'),
+           box((1.0, 8.6, -1.0), (2.4, 9.8, 0.6), 'seal'), box((13.6, 8.6, -1.0), (15.0, 9.8, 0.6), 'seal')]
     return el
 
 

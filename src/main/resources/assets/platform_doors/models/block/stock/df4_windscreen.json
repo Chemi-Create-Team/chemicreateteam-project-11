@@ -4,6 +4,7 @@
   "flip_v": true,
   "render_type": "minecraft:cutout",
   "textures": {
+    "light_metal": "platform_doors:block/stock/df4_light_metal",
     "green": "platform_doors:block/stock/df4_green",
     "cab_wall": "platform_doors:block/stock/df4_cab_wall",
     "front_w": "platform_doors:block/stock/df4_front_w",

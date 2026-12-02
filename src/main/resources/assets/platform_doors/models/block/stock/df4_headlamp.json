@@ -4,12 +4,12 @@
   "flip_v": true,
   "render_type": "minecraft:cutout",
   "textures": {
+    "metal": "platform_doors:block/stock/df4_metal",
     "green": "platform_doors:block/stock/df4_green",
     "cab_wall": "platform_doors:block/stock/df4_cab_wall",
     "seal": "platform_doors:block/stock/df4_seal",
     "wiper": "platform_doors:block/stock/df4_wiper",
     "roof": "platform_doors:block/stock/df4_roof",
-    "metal": "platform_doors:block/stock/df4_metal",
     "lamp": "platform_doors:block/stock/df4_lamp",
     "particle": "platform_doors:block/stock/df4_roof"
   },

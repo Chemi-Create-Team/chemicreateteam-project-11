@@ -1,3 +1,6 @@
+newmtl light_metal
+map_Kd #light_metal
+
 newmtl green
 map_Kd #green
 

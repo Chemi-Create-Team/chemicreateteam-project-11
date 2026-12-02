@@ -1,3 +1,6 @@
+newmtl metal
+map_Kd #metal
+
 newmtl green
 map_Kd #green
 
@@ -12,9 +15,6 @@ map_Kd #wiper
 
 newmtl roof
 map_Kd #roof
-
-newmtl metal
-map_Kd #metal
 
 newmtl lamp
 map_Kd #lamp

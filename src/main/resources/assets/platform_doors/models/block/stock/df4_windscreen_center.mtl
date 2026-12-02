@@ -1,3 +1,6 @@
+newmtl light_metal
+map_Kd #light_metal
+
 newmtl cab_wall
 map_Kd #cab_wall
 

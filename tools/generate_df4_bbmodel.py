@@ -34,7 +34,7 @@ EAVE = 32 + RAISE   # top of the windscreen / bottom of the forehead
 SKIRT = 3.0 + RAISE  # green eave band above the ceiling (y 32): the side wall's top up to the roof
 CAB_HC, HOOD_HC = 9.0 + RAISE, 9.6 + RAISE
 BL = 3.0   # how far the brow's front edge lies behind the furthest point: it overhangs the windscreen top (lean 4.5) by 1.5 px
-BROW = ((0, 6.6), (1.5, 7.6), (4.5, 8.5), (9, 8.9), (18, 9.0))   # centre-line roof rise d px behind the front edge
+BROW = tuple((d, r + RAISE) for d, r in ((0, 6.6), (1.5, 7.6), (4.5, 8.5), (9, 8.9), (18, 9.0)))   # centre-line roof rise d px behind the front edge
 TILES = {'front_w': (-2, 16, -1, 24, 64), 'front_c': (16, 32, -1, 24, 64), 'front_e': (32, 50, -1, 24, 64)}   # x0, x1, y0, y1, texels
 
 
@@ -484,10 +484,58 @@ def lamp_boxes(m):
         box(L * .48, L - .9, y0 + 1.0, y1 - 1.0, front + .15, front + .4, 'lens')   # white lens towards the corner
 
 
+def cuboid(m, a, b, tex, faces=None):
+    """Axis-aligned box from corner a to corner b; faces: {'north': tex, ...} overrides (north = -z, the front)."""
+    (x0, y0, z0), (x1, y1, z1) = a, b
+    f = faces or {}
+    m.add([(x0, y0, z0), (x0, y1, z0), (x1, y1, z0), (x1, y0, z0)], f.get('north', tex), want=(0, 0, -1), back=None)
+    m.add([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], f.get('south', tex), want=(0, 0, 1), back=None)
+    m.add([(x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)], f.get('west', tex), want=(-1, 0, 0), back=None)
+    m.add([(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)], f.get('east', tex), want=(1, 0, 0), back=None)
+    m.add([(x0, y1, z0), (x0, y1, z1), (x1, y1, z1), (x1, y1, z0)], f.get('up', tex), want=(0, 1, 0), back=None)
+    m.add([(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], f.get('down', tex), want=(0, -1, 0), back=None)
+
+
+def skin_z(x, y):
+    """z of the cab front's skin at (x, y)."""
+    u = abs(x - 24) * 26.0 / (26.0 - inset(y))
+    return plan(y, us=(min(u, 26.0),))[1][1]
+
+
+def front_details(m):
+    """Small fittings on the cab front and roof, from the photos: the intake grille under the swoosh's point, a grab rail under
+    each windscreen pane on two stand-offs, and a pair of air horns on the roof beside the headlamp."""
+    # intake grille: a light-metal frame with three dark slats, 1 px proud of the skin
+    zf = min(skin_z(x, y) for x in (19.5, 24, 28.5) for y in (4.8, 6, 7.2)) - 1.0
+    cuboid(m, (19.5, 4.8, zf), (28.5, 7.2, zf + 2.5), 'light_metal')
+    for y0 in (5.25, 5.85, 6.45):
+        cuboid(m, (20.1, y0, zf - .12), (27.9, y0 + .35, zf + .5), 'seal')
+    # grab rails under the panes (u 6..18 each side), on stand-offs back into the skin
+    y0, y1 = 21.3, 21.8
+    for sign in (-1, 1):
+        xa, xb = sorted((24 + sign * 6.0, 24 + sign * 18.0))
+        zr = min(skin_z(x, y) for x in (xa, xb, (xa + xb) / 2) for y in (y0, y1)) - 1.2
+        cuboid(m, (xa, y0, zr), (xb, y1, zr + .5), 'light_metal')
+        for x in (xa + .3, xb - .8):
+            cuboid(m, (x, y0, zr + .5), (x + .5, y1, skin_z(x + .25, (y0 + y1) / 2) + .4), 'light_metal')
+    # air horns: a short barrel with a wider bell facing forward, on a block, each side of the headlamp pedestal
+    base = 32 + SKIRT + (CAB_HC - SKIRT) * .92 + 1.0         # just under the roof skin there (the brow has nearly risen to the crown)
+    for cx in (15.0, 33.0):
+        cuboid(m, (cx - 1.0, base - 2.5, 9.0), (cx + 1.0, base + .8, 13.0), 'metal')
+        cy = base + 1.6
+        oct_ = lambda r: [(cx + r * math.cos(math.radians(22.5 + 45 * k)), cy + r * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)]
+        prism(m, oct_(.65), 8.0, 13.5, 'metal')
+        prism(m, oct_(1.1), 7.0, 8.0, 'metal')
+        for k in range(8):
+            (a0, b0), (a1, b1) = oct_(.8)[k], oct_(.8)[(k + 1) % 8]
+            m.add([(cx, cy, 7.0), (a0, b0, 7.0), (a1, b1, 7.0)], 'seal', want=(0, 0, -1), back=None)
+
+
 def cab_end():
     m = Mesh()
     lower_cab(m)
     lamp_boxes(m)
+    front_details(m)
     windscreen(m)
     roof_front(m, headlamp=True)
     return m

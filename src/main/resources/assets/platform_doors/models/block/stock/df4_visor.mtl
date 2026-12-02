@@ -1,11 +1,14 @@
+newmtl metal
+map_Kd #metal
+
+newmtl seal
+map_Kd #seal
+
 newmtl green
 map_Kd #green
 
 newmtl cab_wall
 map_Kd #cab_wall
-
-newmtl seal
-map_Kd #seal
 
 newmtl glass
 map_Kd #glass

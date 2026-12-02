@@ -1,3 +1,6 @@
+newmtl light_metal
+map_Kd #light_metal
+
 newmtl front_e
 map_Kd #front_e
 
