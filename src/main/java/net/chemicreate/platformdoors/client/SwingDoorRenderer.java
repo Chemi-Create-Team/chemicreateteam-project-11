@@ -27,10 +27,17 @@ public final class SwingDoorRenderer extends SafeBlockEntityRenderer<SwingDoorBl
 
     /** End door leaves, indexed [upper][right]; drawn in the facing=south frame and rotated into place. */
     public static final dev.engine_room.flywheel.lib.model.baked.PartialModel[][] END_LEAVES = new dev.engine_room.flywheel.lib.model.baked.PartialModel[2][2];
+    /** The end wall ("妻角") of the end door: Create hides the block model while the door is open or moving on a train, so the
+     *  renderer draws the static wall as well as the swinging leaf. */
+    public static final dev.engine_room.flywheel.lib.model.baked.PartialModel[][] END_WALLS = new dev.engine_room.flywheel.lib.model.baked.PartialModel[2][2];
     static {
-        for (int u = 0; u < 2; u++) for (int r = 0; r < 2; r++)
+        for (int u = 0; u < 2; u++) for (int r = 0; r < 2; r++) {
+            String name = "block/yw22c_end_door_" + (u == 1 ? "upper_" : "lower_") + (r == 1 ? "right" : "left");
             END_LEAVES[u][r] = dev.engine_room.flywheel.lib.model.baked.PartialModel.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                net.chemicreate.platformdoors.PlatformDoors.MOD_ID, "block/yw22c_end_door_" + (u == 1 ? "upper_" : "lower_") + (r == 1 ? "right" : "left") + "_leaf"));
+                net.chemicreate.platformdoors.PlatformDoors.MOD_ID, name + "_leaf"));
+            END_WALLS[u][r] = dev.engine_room.flywheel.lib.model.baked.PartialModel.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                net.chemicreate.platformdoors.PlatformDoors.MOD_ID, name + "_wall"));
+        }
     }
 
     /** 1.15 gangway door: leaves [upper][right] and the static bellows ring frames [upper], drawn in the facing=south frame. */
@@ -74,11 +81,15 @@ public final class SwingDoorRenderer extends SafeBlockEntityRenderer<SwingDoorBl
             // Pivot in the facing=south frame: the wall's inner face (x 4 / 12 px), the leaf's back face (z -1.5 px).
             float pivotX = (right ? 4f : 12f) / 16, pivotZ = -1.5f / 16;
             var buf = buffer.getBuffer(RenderType.cutoutMipped());
-            for (int u = 0; u < 2; u++)
+            for (int u = 0; u < 2; u++) {
+                CachedBuffers.partial(END_WALLS[u][right ? 1 : 0], state)
+                    .translate(.5f, u == 1 ? .998f : 0, .5f).rotateYDegrees(-facing.toYRot()).translate(-.5f, 0, -.5f)
+                    .light(light).renderInto(ms, buf);
                 CachedBuffers.partial(END_LEAVES[u][right ? 1 : 0], state)
                     .translate(.5f, u == 1 ? .998f : 0, .5f).rotateYDegrees(-facing.toYRot()).translate(-.5f, 0, -.5f)
                     .translate(pivotX, 0, pivotZ).rotateYDegrees(right ? -angle : angle).translate(-pivotX, 0, -pivotZ)
                     .light(light).renderInto(ms, buf);
+            }
             return;
         }
         if (state.is(net.chemicreate.platformdoors.PlatformDoors.SWING_DOOR.get())) {
