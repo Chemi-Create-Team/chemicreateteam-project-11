@@ -144,6 +144,39 @@ class Patch:
         mesh.add([inset(p) for p in c], glass, want=self.n, back=glass, fit=True)
 
 
+    def window_q(self, mesh, body, G, frame=1.4, depth=.9, glass='glass', open0=False, open1=False):
+        """Like window(), but the glass is any quad G = [bl, tl, tr, br] of (s, t) (slanted side, sloping top). open0/open1:
+        the glass runs over the s=0 / s=1 edge into the next facet (its side there must sit on that edge)."""
+        q = lambda st: self.at(*st)
+        fs, ft = frame / self.w, frame / self.h
+        (s0b, t0), (s0t, tL), (s1t, tR), (s1b, _) = G
+        F0b, F0t = (s0b, s0t) if open0 else (max(0, s0b - fs), max(0, s0t - fs))
+        F1b, F1t = (s1b, s1t) if open1 else (min(1, s1b + fs), min(1, s1t + fs))
+        fb = max(0, t0 - ft)
+        top = lambda s_: min(1, tL + (tR - tL) * (s_ - s0t) / (s1t - s0t) + ft)   # frame top line, extended across the facet
+        def quad(pts, tex, **kw):
+            mesh.add([q(p) for p in pts], tex, **kw)
+        quad([(0, 0), (0, fb), (1, fb), (1, 0)], body)
+        quad([(0, top(0)), (0, 1), (1, 1), (1, top(1))], body)
+        if not open0:
+            quad([(0, fb), (0, top(0)), (F0t, top(F0t)), (F0b, fb)], body)
+            quad([(F0b, fb), (F0t, top(F0t)), (s0t, tL), (s0b, t0)], 'seal')
+        if not open1:
+            quad([(F1b, fb), (F1t, top(F1t)), (1, top(1)), (1, fb)], body)
+            quad([(s1b, t0), (s1t, tR), (F1t, top(F1t)), (F1b, fb)], 'seal')
+        quad([(F0b, fb), (s0b, t0), (s1b, t0), (F1b, fb)], 'seal')
+        quad([(s0t, tL), (F0t, top(F0t)), (F1t, top(F1t)), (s1t, tR)], 'seal')
+        inset = lambda p: sub(p, mul(self.n, depth))
+        c = [q(p) for p in G]
+        mid = self.at(sum(p[0] for p in G) / 4, sum(p[1] for p in G) / 4)
+        for i in range(4):
+            if (i == 0 and open0) or (i == 2 and open1):
+                continue
+            a, b = c[i], c[(i + 1) % 4]
+            mesh.add([a, inset(a), inset(b), b], 'seal', want=sub(mid, mul(add(a, b), .5)), back=None)
+        mesh.add([inset(p) for p in c], glass, want=self.n, back=glass, fit=True)
+
+
 # --- plan geometry --------------------------------------------------------------------------------------------------------
 def h(u, exp=EXP):
     """0 at the centre line .. 1 at the side wall: how far back the arc lies, as a fraction of its depth."""
@@ -246,7 +279,7 @@ def lower_cab(m):
 
 def windscreen(m):
     """y 16..32: the plan shifts back with the lean. Side pane, corner pane, two big panes (one facet each), a 3.6 px centre pillar."""
-    r16, r20, r32 = (ring(plan(y), y) for y in (16, 20, 32))
+    r16, r20, r32 = (ring(plan(y), y) for y in (16, 18.5, 32))   # r20: the glass sill (18.5)
     sill = patches(r16, r20)                 # sill strip under the panes: painted with the front tiles (the swoosh's ends)
     for j, p in enumerate(sill):
         quad = [p.bl, p.tl, p.tr, p.br]
@@ -265,18 +298,26 @@ def windscreen(m):
         m.add([(ext[i][0], 16, ext[i][1]) for i in tri], 'green', want=(0, 1, 0), back=None)
     lo, hi = r20, r32                        # the panes lean with the upper part of the elevation profile
     n = len(lo) - 1
-    t = (.05, .9)
+    # One pane per side on the flat of the front (photo): framed at the 9 px centre pillar (u 4.5) and before the corner, its
+    # outer side leaning in (u 21.4 at the sill, 19.8 at the top) and its top dipping towards the corner. Corner facets stay green.
+    UI, UOB, UOT, TB, TTI, TTO = 4.5, 21.4, 19.8, .07, .93, .87
+    tt = lambda u: TTI + (TTO - TTI) * (u - UI) / (UOB - UI)
     for j, p in enumerate(patches(lo, hi)):
         k = min(j, n - 1 - j)             # mirror-symmetric role: 0 side, 1..2 narrow, 3..5 the pane, 6 pillar
         right = j > n - 1 - j             # s runs outward on the right half, inward on the left
-        if k == 3:                         # outer end of the pane: framed at the corner, open towards the centre
-            p.window(m, 'green', (1.0 / p.w, 1 - 1.0 / p.w, *t) if not right else (1.0 / p.w, 1 - 1.0 / p.w, *t),
-                     frame=1.4, open1=not right, open0=right)
-        elif k == 4:
-            p.window(m, 'green', (0, 1, *t), frame=1.4, open0=True, open1=True)
-        elif k == 5:                       # inner end: framed at the 6 px centre pillar (with the wipers)
-            p.window(m, 'green', (0, 1 - 1.2 / p.w, *t) if not right else (1.2 / p.w, 1, *t), glass='wiper', frame=1.4,
-                     open0=not right, open1=right)
+        if 3 <= k <= 5:
+            ua, ub = U[k - 1], U[k]                                    # u at the facet's outer / inner end
+            su = (lambda u: (ua - u) / (ua - ub)) if not right else (lambda u: 1 - (ua - u) / (ua - ub))
+            uo_b, uo_t = min(UOB, ua), min(UOT, ua)                    # outer side of the glass on this facet
+            ui = max(UI, ub)                                           # inner side
+            ends = [(su(uo_b), su(uo_t), uo_t), (su(ui), su(ui), ui)]  # (s at sill, s at top, u at top) for outer, inner
+            if right:
+                ends.reverse()
+            (sa_b, sa_t, ua_), (sb_b, sb_t, ub_) = ends
+            G = [(sa_b, TB), (sa_t, tt(ua_)), (sb_t, tt(ub_)), (sb_b, TB)]
+            outer_open, inner_open = k != 3, k != 5
+            o0, o1 = (outer_open, inner_open) if not right else (inner_open, outer_open)
+            p.window_q(m, 'green', G, glass='wiper' if k == 5 else 'glass', open0=o0, open1=o1)
         else:
             p.piece(m, 0, 1, 0, 1, 'green')
 
