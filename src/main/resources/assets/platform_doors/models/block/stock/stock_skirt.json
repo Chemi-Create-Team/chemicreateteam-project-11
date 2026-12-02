@@ -1,17 +1,16 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
+    "paint": "platform_doors:block/stock/yw_paint",
     "beam": "platform_doors:block/stock/stock_beam",
-    "cabinet": "platform_doors:block/stock/stock_cabinet",
-    "strap": "platform_doors:block/stock/stock_strap",
-    "particle": "#beam"
+    "particle": "#paint"
   },
   "elements": [
     {
       "from": [
         0,
-        0,
-        14
+        3,
+        14.35
       ],
       "to": [
         16,
@@ -20,10 +19,78 @@
       ],
       "faces": {
         "north": {
-          "texture": "#beam",
+          "texture": "#paint",
           "uv": [
             0,
             0,
+            16,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            0,
+            16,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            0,
+            1.6500000000000004,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            0,
+            1.6500000000000004,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            0,
+            16,
+            1.6500000000000004
+          ]
+        },
+        "down": {
+          "texture": "#paint",
+          "uv": [
+            0,
+            0,
+            16,
+            1.6500000000000004
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        14.6
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#beam",
+          "uv": [
+            0,
+            13,
             16,
             16
           ]
@@ -32,7 +99,7 @@
           "texture": "#beam",
           "uv": [
             0,
-            0,
+            13,
             16,
             16
           ]
@@ -41,8 +108,8 @@
           "texture": "#beam",
           "uv": [
             0,
-            0,
-            2,
+            13,
+            1.4000000000000004,
             16
           ]
         },
@@ -50,8 +117,8 @@
           "texture": "#beam",
           "uv": [
             0,
-            0,
-            2,
+            13,
+            1.4000000000000004,
             16
           ]
         },
@@ -61,7 +128,7 @@
             0,
             0,
             16,
-            2
+            1.4000000000000004
           ]
         },
         "down": {
@@ -70,7 +137,7 @@
             0,
             0,
             16,
-            2
+            1.4000000000000004
           ]
         }
       }

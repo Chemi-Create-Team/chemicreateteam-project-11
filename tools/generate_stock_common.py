@@ -41,15 +41,15 @@ def model(name,elements):
     o["textures"]["particle"]="#beam"
     (MODELS/(name+".json")).write_text(json.dumps(o,indent=2)+"\n")
 
-# Dark underframe band under the green body. Drawn by the side panels (df4_side / yw22c_side, skirt=true) that stand in the outer
-# cell at floor level: plate at local z 14..16 (the body face line), filling the cell.
-def skirt_box(a,b,tx):
-    # Explicit UVs: the auto UV of an element below y=0 would sample outside the texture.
-    w,h,d=b[0]-a[0],min(16,b[1]-a[1]),b[2]-a[2]
-    uv={"north":[0,0,w,h],"south":[0,0,w,h],"east":[0,0,d,h],"west":[0,0,d,h],"up":[0,0,w,d],"down":[0,0,w,d]}
+# Lower body side of the YW22C in the bogey row (yw22c_side, skirt=true; the DF4B has df4_skirt). Since 1.13.4 the green body runs
+# down to the bogeys like the DF4B one: a green plate on the wall panels' face line (z 14.35) over a 3px dark beam, inside the cell.
+def face_box(a,b,tx):
+    v=[0,16-b[1],16,16-a[1]]
+    uv={"north":v,"south":v,"east":[0,v[1],b[2]-a[2],v[3]],"west":[0,v[1],b[2]-a[2],v[3]],"up":[0,0,16,b[2]-a[2]],"down":[0,0,16,b[2]-a[2]]}
     return {"from":a,"to":b,"faces":{f:{"texture":"#"+tx,"uv":uv[f]} for f in uv}}
-# Since 1.13.3 the coach skirt sits in the bogey row like the DF4B one, so it stays inside its cell instead of hanging below the rails.
-model("stock_skirt",[skirt_box([0,0,14],[16,16,16],"beam")])
+(MODELS/"stock_skirt.json").write_text(json.dumps({"parent":"minecraft:block/block",
+    "textures":{"paint":"platform_doors:block/stock/yw_paint","beam":"platform_doors:block/stock/stock_beam","particle":"#paint"},
+    "elements":[face_box([0,3,14.35],[16,16,16],"paint"),face_box([0,0,14.6],[16,3,16],"beam")]},indent=2)+"\n")
 model("stock_equipment",[
     box([1,3,1],[15,14,15],faces={"north":"cabinet","south":"cabinet","west":"cabinet","east":"cabinet"}),
     box([2,14,2],[4,16,14],"strap"),box([12,14,2],[14,16,14],"strap")])
