@@ -126,7 +126,12 @@ final class DevShot {
                 case 1560 -> shot(mc, "df4_front_ref2_2.png");
                 case 1565 -> look(server, 6.0, -50.5, 33.0, 1.5, -54.5, 38.5); // hood roof: walkway and the cooling fan covers
                 case 1600 -> shot(mc, "df4_roof.png");
-                case 1620 -> mc.stop();
+                case 1605 -> server.execute(() -> stationDoors(server, DoorControl.ALL));
+                case 1610 -> look(server, 6.5, -56.5, 22.0, 3.5, -58.0, 25.5); // the east cab door opened at the station
+                case 1680 -> shot(mc, "df4_door_open.png");
+                case 1690 -> cam(server, 3.0, -53.0, 25.5, 0, 90);
+                case 1750 -> shot(mc, "df4_door_top.png");
+                case 1760 -> mc.stop();
                 default -> { }
             }
             return;

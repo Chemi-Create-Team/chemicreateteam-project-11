@@ -109,8 +109,12 @@ public final class SwingDoorRenderer extends SafeBlockEntityRenderer<SwingDoorBl
             return;
         }
         Direction hinge = right ? facing.getClockWise() : facing.getCounterClockWise();
-        float px = .5f - facing.getStepX() * (.5f - INSET) + hinge.getStepX() * (.5f - INSET);
-        float pz = .5f - facing.getStepZ() * (.5f - INSET) + hinge.getStepZ() * (.5f - INSET);
+        // Pivot: the leaf's inner face at the hinge edge. The DF4 cab door's mesh sits in the body skin 3..7.2px outside its cell
+        // (tools/generate_df4_sides.py), so it hinges at the cell corner 3px out and opens against the cab wall.
+        boolean df4 = state.is(net.chemicreate.platformdoors.PlatformDoors.DF4_DOOR.get());
+        float out = df4 ? .5f + 3f / 16 : .5f - INSET, side = df4 ? .5f : .5f - INSET;
+        float px = .5f - facing.getStepX() * out + hinge.getStepX() * side;
+        float pz = .5f - facing.getStepZ() * out + hinge.getStepZ() * side;
         var vb = buffer.getBuffer(RenderType.cutoutMipped());
         for (var half : DoubleBlockHalf.values()) {
             CachedBuffers.block(state.setValue(DoorBlock.OPEN, false).setValue(DoorBlock.HALF, half))

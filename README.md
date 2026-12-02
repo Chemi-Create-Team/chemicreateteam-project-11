@@ -2,7 +2,7 @@
 
 Create の駅に設置する可動式ホーム柵と、ブロックから組み立てて運転できる中国の鉄道車両を追加します。Minecraft **1.21.1**、NeoForge **21.1.219**、Create **6.0.10**、Java **21** で開発・検証しています。サーバーと参加するクライアントの両方に Create とこのアドオンを導入してください。
 
-[配布JAR 1.15.7](dist/create-platform-doors-1.15.7.jar?raw=true) ・ [車両設計図5枚のZIP](dist/df4b-yw22c-schematics.zip?raw=true) ・ [デモワールド](dist/platform-doors-demo-world.zip?raw=true)（展開して `saves` に入れる。周回線と駅があり、駅の組み立て画面で3両編成を組めます）
+[配布JAR 1.15.8](dist/create-platform-doors-1.15.8.jar?raw=true) ・ [車両設計図5枚のZIP](dist/df4b-yw22c-schematics.zip?raw=true) ・ [デモワールド](dist/platform-doors-demo-world.zip?raw=true)（展開して `saves` に入れる。周回線と駅があり、駅の組み立て画面で3両編成を組めます）
 
 ## 東風4B形とYW22C形硬臥車・YZ22形硬座車
 

@@ -54,6 +54,11 @@ shapes = {
     "df4_fan_roof": [[0, 0, 0, 16, 11.4, 16]],
     "lower_berth": [[2, 1.35, -13, 14, 4.3, 16], [2.2, 0, 15.2, 6.45, 16, 15.8]],   # 1.15: lower berth only, top 8px over the 12px floor
     "upper_berth": [[2, 0, -13, 14, 2.3, 16], [2, 9.85, -13, 14, 12.8, 16], [2.2, 0, 15.2, 6.45, 13, 15.8]],   # middle (22px) and upper (32.5px) berths
+    # 1.15.8 semi-compartment partitions (see generate_yw22c.berth): the berth plus its wall at local x 15.2..16 (a) or 0..0.8 (b).
+    "lower_berth_partition_a": [[2, 1.35, -13, 14, 4.3, 16], [2.2, 0, 15.2, 6.45, 16, 15.8], [15.2, 0, -13.5, 16, 16, 16]],
+    "lower_berth_partition_b": [[2, 1.35, -13, 14, 4.3, 16], [2.2, 0, 15.2, 6.45, 16, 15.8], [0, 0, -13.5, .8, 16, 16]],
+    "upper_berth_partition_a": [[2, 0, -13, 14, 2.3, 16], [2, 9.85, -13, 14, 12.8, 16], [2.2, 0, 15.2, 6.45, 13, 15.8], [15.2, 0, -13.5, 16, 16, 16]],
+    "upper_berth_partition_b": [[2, 0, -13, 14, 2.3, 16], [2, 9.85, -13, 14, 12.8, 16], [2.2, 0, 15.2, 6.45, 13, 15.8], [0, 0, -13.5, .8, 16, 16]],
     "washstand": [[.5, 0, .5, 15.5, 6.6, 11], [8, 6.6, 1.3, 8.8, 9.7, 4.5]],
     "pilot": [[-14, 0, -7, 30, 7, 2], [-14, 7, -2, 30, 16, 2], [3.5, 5, -6, 12, 10.6, 4]],
     "motor": [[2, 0, 0, 14, 13, 16], [1, 5, 0, 15, 11, 16]],
@@ -120,6 +125,10 @@ parts = [
     ("yw22c_garland_roof","YW22C Garland Ventilator Roof","YW22C形 ガーランド形通風器付き屋根","roof"),
     ("yw22c_lower_berth","YW22C Lower Berth","YW22C形 下段寝台","lower_berth"),
     ("yw22c_upper_berth","YW22C Middle and Upper Berths","YW22C形 中段・上段寝台","upper_berth"),
+    ("yw22c_lower_berth_partition_a","YW22C Lower Berth with Partition (Right)","YW22C形 下段寝台（仕切り壁付き・右）","lower_berth_partition_a"),
+    ("yw22c_lower_berth_partition_b","YW22C Lower Berth with Partition (Left)","YW22C形 下段寝台（仕切り壁付き・左）","lower_berth_partition_b"),
+    ("yw22c_upper_berth_partition_a","YW22C Middle and Upper Berths with Partition (Right)","YW22C形 中段・上段寝台（仕切り壁付き・右）","upper_berth_partition_a"),
+    ("yw22c_upper_berth_partition_b","YW22C Middle and Upper Berths with Partition (Left)","YW22C形 中段・上段寝台（仕切り壁付き・左）","upper_berth_partition_b"),
     ("yw22c_washstand","YW22C Washstand","YW22C形 洗面台","washstand"),
     ("yz22_marked_side","YZ22 Lettered Coach Side","YZ22形 表記入り側板","yw_side"),
     ("yz22_window_left","YZ22 Table Window (Left Half)","YZ22形 テーブル付き窓（左半分）","yw_side"),

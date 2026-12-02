@@ -234,9 +234,10 @@ def coach(seat=False):
     # one at z0+1 facing north (they face each other, a table on the window between them) and the aisle in the middle column;
     # z=2 and 25 stay free so the aisle reaches the washstands' passage beside the vestibule.
     for z0 in () if seat else range(2, 26, 3):
-        for z in (z0, z0 + 2):
-            put(blocks, (1, 1, z), part("yw22c_lower_berth", "west"))
-            put(blocks, (1, 2, z), part("yw22c_upper_berth", "west"))
+        # 1.15.8 semi-compartments: each stack carries the partition on its back (a: towards -z, b: towards +z).
+        for z, w in ((z0, "a"), (z0 + 2, "b")):
+            put(blocks, (1, 1, z), part(f"yw22c_lower_berth_partition_{w}", "west"))
+            put(blocks, (1, 2, z), part(f"yw22c_upper_berth_partition_{w}", "west"))
         put(blocks, (1, 1, z0 + 1), create("green_seat"))
     for z0 in range(3, 24, 2) if seat else ():
         for x in (0, 2):

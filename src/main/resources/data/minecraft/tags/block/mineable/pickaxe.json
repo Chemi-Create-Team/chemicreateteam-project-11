@@ -71,6 +71,10 @@
     "platform_doors:coach_floor",
     "platform_doors:yz22_marked_side",
     "platform_doors:yz22_window_left",
-    "platform_doors:yz22_window_right"
+    "platform_doors:yz22_window_right",
+    "platform_doors:yw22c_lower_berth_partition_a",
+    "platform_doors:yw22c_lower_berth_partition_b",
+    "platform_doors:yw22c_upper_berth_partition_a",
+    "platform_doors:yw22c_upper_berth_partition_b"
   ]
 }

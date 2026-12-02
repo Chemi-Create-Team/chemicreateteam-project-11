@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "platform_doors:block/stock/yw22c_upper_berth_partition_b"
+    },
+    "facing=east": {
+      "model": "platform_doors:block/stock/yw22c_upper_berth_partition_b",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "platform_doors:block/stock/yw22c_upper_berth_partition_b",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "platform_doors:block/stock/yw22c_upper_berth_partition_b",
+      "y": 270
+    }
+  }
+}

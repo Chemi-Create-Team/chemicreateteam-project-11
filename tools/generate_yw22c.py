@@ -324,7 +324,7 @@ def door_pocket(upper):
         el.append(box((0,14.8,14),(16,16,16),"paint"))
     return el
 
-def berth(upper):
+def berth(upper, wall=None):
     # 1.15: tops (quilt) above the 12px floor: lower 8px (row-1 local 4), middle 22px (row-2 local 2), upper 32.5px (row-2 local 12.5).
     # lower_berth is the row-1 cell (posts reach down to the floor, 4px under the cell), upper_berth the row-2 cell with the other two.
     parts = []
@@ -350,6 +350,12 @@ def berth(upper):
         parts.append(box((7.45,top-.5,14.95),(13.15,top,15.35),"steel"))
     # Head rail visibly joins the two modules through the ceiling seam.
     parts.append(box((2,bottom,-13),(2.75,16,-12.25),"wood"))
+    if wall:
+        # 1.15.8 semi-compartment: a partition between back-to-back stacks of neighbouring bays, from the window wall to the aisle
+        # edge and up to the 52px ceiling line. "a" stands at local x 15.2..16, "b" at 0..0.8 (the coach places them facing west, so
+        # "a" closes the bay towards -z and "b" towards +z).
+        x0 = 15.2 if wall == "a" else 0
+        parts.append(box((x0, bottom, -13.5), (x0 + .8, 20 if upper else 16, 16), "lining", {"south": "wood"}))
     return parts
 
 def washstand():
@@ -470,7 +476,8 @@ def main():
         ("battery_box",battery_box(),"under"),("water_tank",water_tank(),"under"),("air_reservoir",air_reservoir(),"under"),
         ("pipe_box",pipe_box(),"under"),("door_step",door_step(),"steel"),("hem",hem(),"paint"),
         ("door_pocket",door_pocket(False),"paint"),("door_pocket_top",door_pocket(True),"paint"),
-        ("lower_berth",berth(False),"quilt"),("upper_berth",berth(True),"quilt"),("washstand",washstand(),"ceramic")]:
+        ("lower_berth",berth(False),"quilt"),("upper_berth",berth(True),"quilt"),
+        *((f"{h}_berth_partition_{w}",berth(h == "upper",w),"quilt") for h in ("lower","upper") for w in ("a","b")),("washstand",washstand(),"ceramic")]:
         model(name,parts,particle)
     model("coach_floor",coach_floor(),"under",prefix="")
     # Wall pieces standing in the outer cell, drawn 16px along local z.

@@ -82,5 +82,9 @@
   "block.platform_doors.coach_floor": "Coach Floor",
   "block.platform_doors.yz22_marked_side": "YZ22 Lettered Coach Side",
   "block.platform_doors.yz22_window_left": "YZ22 Table Window (Left Half)",
-  "block.platform_doors.yz22_window_right": "YZ22 Table Window (Right Half)"
+  "block.platform_doors.yz22_window_right": "YZ22 Table Window (Right Half)",
+  "block.platform_doors.yw22c_lower_berth_partition_a": "YW22C Lower Berth with Partition (Right)",
+  "block.platform_doors.yw22c_lower_berth_partition_b": "YW22C Lower Berth with Partition (Left)",
+  "block.platform_doors.yw22c_upper_berth_partition_a": "YW22C Middle and Upper Berths with Partition (Right)",
+  "block.platform_doors.yw22c_upper_berth_partition_b": "YW22C Middle and Upper Berths with Partition (Left)"
 }

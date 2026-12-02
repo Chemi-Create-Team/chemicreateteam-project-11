@@ -82,5 +82,9 @@
   "block.platform_doors.coach_floor": "客車床板",
   "block.platform_doors.yz22_marked_side": "YZ22形 表記入り側板",
   "block.platform_doors.yz22_window_left": "YZ22形 テーブル付き窓（左半分）",
-  "block.platform_doors.yz22_window_right": "YZ22形 テーブル付き窓（右半分）"
+  "block.platform_doors.yz22_window_right": "YZ22形 テーブル付き窓（右半分）",
+  "block.platform_doors.yw22c_lower_berth_partition_a": "YW22C形 下段寝台（仕切り壁付き・右）",
+  "block.platform_doors.yw22c_lower_berth_partition_b": "YW22C形 下段寝台（仕切り壁付き・左）",
+  "block.platform_doors.yw22c_upper_berth_partition_a": "YW22C形 中段・上段寝台（仕切り壁付き・右）",
+  "block.platform_doors.yw22c_upper_berth_partition_b": "YW22C形 中段・上段寝台（仕切り壁付き・左）"
 }
