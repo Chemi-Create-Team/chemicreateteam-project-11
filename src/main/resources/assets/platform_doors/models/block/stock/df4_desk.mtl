@@ -7,3 +7,15 @@ map_Kd #cab_wall
 newmtl front_w
 map_Kd #front_w
 
+newmtl light_metal
+map_Kd #light_metal
+
+newmtl seal
+map_Kd #seal
+
+newmtl red
+map_Kd #red
+
+newmtl lens
+map_Kd #lens
+

@@ -59,7 +59,7 @@ def texture(name, canvas):
 
 def front_tiles(emblem):
     """The curved cab front below the windscreen is a mesh; its paint is three tiles by world x (see generate_df4_bbmodel.TILES):
-    the mint V swoosh (the side belt dipping to a point under the emblem), the lower mint band, the rail emblem and the lamp boxes."""
+    the mint V swoosh (the side belt dipping to a point under the emblem), the lower mint band, and the rail emblem (the lamp boxes are meshes)."""
     tiles = {'front_w': (-2, 16, -1, 21, 64), 'front_c': (16, 32, -1, 21, 64), 'front_e': (32, 50, -1, 21, 64)}
     for name, (x0, x1, y0, y1, size) in tiles.items():
         rng = random.Random(name)
@@ -78,12 +78,6 @@ def front_tiles(emblem):
                 if 20.0 <= x <= 28.0 and 11.8 <= y <= 19.8:   # rail emblem above the V (only its cream strokes)
                     px = emblem[min(15, int((19.8 - y) / 8.0 * 16))][min(15, int((x - 20.0) / 8.0 * 16))]
                     if sum(px[:3]) > 450: c = '%02x%02x%02x' % px[:3]
-                if 8.8 <= y <= 12.6 and 17.2 <= u <= 24.6:   # lamp box at the outer end: light metal, dark seal, red lamp inside, white outside
-                    c = 'b0b2a4'
-                    if 9.4 <= y <= 12.0 and 17.8 <= u <= 24.0:
-                        c = '222e30'
-                        if 9.8 <= y <= 11.6 and 18.2 <= u <= 20.8: c = 'a34639'
-                        if 9.8 <= y <= 11.6 and 21.2 <= u <= 23.6: c = 'e9dca3'
                 d = rng.choice([-3, 0, 0, 0, 3])
                 row.append((*[min(255, max(0, n + d)) for n in rgba(c)[:3]], 255))
             canvas.append(row)

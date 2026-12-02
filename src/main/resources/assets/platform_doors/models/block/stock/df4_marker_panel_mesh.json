@@ -7,6 +7,10 @@
     "front_e": "platform_doors:block/stock/df4_front_e",
     "cab_wall": "platform_doors:block/stock/df4_cab_wall",
     "green": "platform_doors:block/stock/df4_green",
+    "light_metal": "platform_doors:block/stock/df4_light_metal",
+    "seal": "platform_doors:block/stock/df4_seal",
+    "red": "platform_doors:block/stock/df4_red",
+    "lens": "platform_doors:block/stock/df4_lens",
     "particle": "platform_doors:block/stock/df4_green"
   },
   "model": "platform_doors:models/block/stock/df4_marker_panel.obj"

@@ -434,9 +434,59 @@ def pilot(m):
         cap(m, plan_(y), y, tex, up, l)
 
 
+LAMP_U, LAMP_Y = (16.8, 23.8), (8.8, 12.6)   # marker lamp boxes at the outer ends of the front, under the V's arms (photo)
+
+
+def lamp_boxes(m):
+    """Raised light-metal lamp boxes on the curved front: a box set on the chord between the two u ends (so it stands proud of
+    the skin by ~1.5 px everywhere and is buried behind it), with a dark seal panel, a round red lamp inside and a white
+    lens outside on its face."""
+    yc = sum(LAMP_Y) / 2
+    pts = plan(yc, us=LAMP_U)
+    for (pa, pb) in ((pts[1], pts[2]), (pts[-2], pts[-3])):   # (outer, inner) on the west and on the east half
+        ax = unit((pb[0] - pa[0], 0.0, pb[1] - pa[1]))          # along the chord, outer -> inner
+        n = (ax[2], 0.0, -ax[0]) if pa[0] < pb[0] else (-ax[2], 0.0, ax[0])
+        if n[2] > 0:
+            n = mul(n, -1)                                       # outward = towards -z (the front)
+        L = length(sub((pb[0], 0, pb[1]), (pa[0], 0, pa[1])))
+        o = (pa[0], 0.0, pa[1])
+        # how far the skin stands in front of the chord inside the box's footprint
+        bulge = 0.0
+        for i in range(9):
+            u = LAMP_U[1] + (LAMP_U[0] - LAMP_U[1]) * i / 8
+            for y in (LAMP_Y[0], 9.0, yc, LAMP_Y[1]):
+                q = plan(y, us=(u,))[1]
+                q = (q[0] if pa[0] < 24 else 48 - q[0], 0.0, q[1])
+                bulge = max(bulge, dot(sub(q, o), n))
+        P = lambda a, b, c: add(add(add(o, mul(ax, a)), (0.0, b, 0.0)), mul(n, c))
+        front, back = bulge + 1.5, -1.5
+        y0, y1 = LAMP_Y
+        def box(a0, a1, b0, b1, c0, c1, tex, face_tex=None):
+            cs = [P(a, b, c) for a in (a0, a1) for b in (b0, b1) for c in (c0, c1)]
+            idx = lambda a, b, c: cs[a * 4 + b * 2 + c]
+            faces = [((0, 0, 1), (0, 1, 1), (1, 1, 1), (1, 0, 1), n, face_tex or tex),          # front
+                     ((0, 0, 0), (0, 1, 0), (0, 1, 1), (0, 0, 1), mul(ax, -1), tex),            # outer end
+                     ((1, 0, 0), (1, 0, 1), (1, 1, 1), (1, 1, 0), ax, tex),                     # inner end
+                     ((0, 1, 0), (1, 1, 0), (1, 1, 1), (0, 1, 1), (0, 1, 0), tex),              # top
+                     ((0, 0, 0), (0, 0, 1), (1, 0, 1), (1, 0, 0), (0, -1, 0), tex)]             # bottom
+            for *corner, want, t in faces:
+                m.add([idx(*c) for c in corner], t, want=want, back=None)
+        box(0, L, y0, y1, back, front, 'light_metal')
+        box(.5, L - .5, y0 + .5, y1 - .5, front, front + .15, 'seal')
+        cx, cb, r = L * .30, yc, 1.25                           # red round lamp towards the centre line (a runs inner -> outer here: the cells mirror x)
+        ring_ = [(cx + r * math.cos(math.radians(22.5 + 45 * k)), cb + r * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)]
+        for k in range(8):
+            (a0, b0), (a1, b1) = ring_[k], ring_[(k + 1) % 8]
+            m.add([P(a0, b0, front + .15), P(a0, b0, front + .55), P(a1, b1, front + .55), P(a1, b1, front + .15)], 'seal',
+                  want=sub(P((a0 + a1) / 2, (b0 + b1) / 2, 0), P(cx, cb, 0)), back=None)
+            m.add([P(cx, cb, front + .55), P(a0, b0, front + .55), P(a1, b1, front + .55)], 'red', want=n, back=None)
+        box(L * .48, L - .9, y0 + 1.0, y1 - 1.0, front + .15, front + .4, 'lens')   # white lens towards the corner
+
+
 def cab_end():
     m = Mesh()
     lower_cab(m)
+    lamp_boxes(m)
     windscreen(m)
     roof_front(m, headlamp=True)
     return m
