@@ -255,7 +255,7 @@ def save(name, elements, particle='green', shift=False):
 # Shape helpers. Block models are drawn in model pixels; element rotation is limited to 22.5 / 45 degrees. The curved body (cab
 # front, roofs, pilot volumes) is NOT built here: it is mesh geometry in tools/models/df4/*.bbmodel (see bbmodel_to_obj.py);
 # this file only keeps the flat boxy blocks and the hand-written JSON "detail" models that ride along with the meshes.
-CAB_HC, HOOD_HC = 9.0, 9.6   # crown rise above the ceiling (roof meshes: tools/generate_df4_bbmodel.py)
+CAB_HC, HOOD_HC = 12.0, 12.6   # crown rise above the ceiling (roof meshes: tools/generate_df4_bbmodel.py)
 
 
 def rbox(c, size, axis, angle, mat, faces=None):

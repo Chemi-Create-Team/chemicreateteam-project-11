@@ -29,8 +29,10 @@ SIDE_K = 4.0 / 5.5   # side-edge rake per px of centre lean: the windscreen corn
 A, ZD, EXP = 26.0, 14.0, 3.5   # plan arc: half width, depth of its tangent point with the side wall, superellipse exponent
 U = (26.0, 25.2, 24.3, 20.4, 15.0, 1.8)   # arc vertices (distance from the centre line, side wall first); windscreen/forehead/roof share them
 ROOF = {26.0: 0.0, 25.2: 1.9, 24.3: 3.0, 20.4: 4.9, 15.0: 5.7, 1.8: 6.0}   # roof section: height above the eave band at each U
-SKIRT = 3.0         # green eave band above the ceiling
-CAB_HC, HOOD_HC = 9.0, 9.6
+RAISE = 3.0         # 1.13.0: the body is 3 px taller (75 px above the rail, 4.75 m x 3.3 m): the windscreen and eave go up by this
+EAVE = 32 + RAISE   # top of the windscreen / bottom of the forehead
+SKIRT = 3.0 + RAISE  # green eave band above the ceiling (y 32): the side wall's top up to the roof
+CAB_HC, HOOD_HC = 9.0 + RAISE, 9.6 + RAISE
 BL = 3.0   # how far the brow's front edge lies behind the furthest point: it overhangs the windscreen top (lean 4.5) by 1.5 px
 BROW = ((0, 6.6), (1.5, 7.6), (4.5, 8.5), (9, 8.9), (18, 9.0))   # centre-line roof rise d px behind the front edge
 TILES = {'front_w': (-2, 16, -1, 21, 64), 'front_c': (16, 32, -1, 21, 64), 'front_e': (32, 50, -1, 21, 64)}   # x0, x1, y0, y1, texels
@@ -279,7 +281,7 @@ def lower_cab(m):
 
 def windscreen(m):
     """y 16..32: the plan shifts back with the lean. Side pane, corner pane, two big panes (one facet each), a 3.6 px centre pillar."""
-    r16, r20, r32 = (ring(plan(y), y) for y in (16, 18.5, 32))   # r20: the glass sill (18.5)
+    r16, r20, r32 = (ring(plan(y), y) for y in (16, 18.5, EAVE))   # r20: the glass sill (18.5); r32: the windscreen top
     sill = patches(r16, r20)                 # sill strip under the panes: painted with the front tiles (the swoosh's ends)
     for j, p in enumerate(sill):
         quad = [p.bl, p.tl, p.tr, p.br]
@@ -345,12 +347,12 @@ def brow(d):
 def roof_front(m, headlamp=False):
     """y 32..: green forehead leaning back, the brow overhanging it (the overhang fades out at the sides), then the roof sinking
     to the front. The roof rings run from the arc to the straight line z = 16 where the next roof block starts."""
-    f0, f1 = plan(32), plan(35)
-    eave = ring(plan(35, lean=BL), 32 + SKIRT)
-    strip(m, ring(f0, 32), ring(f1, 35), 'green')
-    cap(m, f0, 32, 'cab_wall', False)
-    strip(m, ring(f1, 35)[::-1], eave[::-1], 'roof', want=(0, -1, 0), back=None)   # brow underside
-    pts = plan(35, lean=BL)
+    f0, f1 = plan(EAVE), plan(EAVE + 3)
+    eave = ring(plan(EAVE + 3, lean=BL), 32 + SKIRT)
+    strip(m, ring(f0, EAVE), ring(f1, EAVE + 3), 'green')
+    cap(m, plan(32), 32, 'cab_wall', False)            # the cab ceiling (the windscreen's top runs on above it outside)
+    strip(m, ring(f1, EAVE + 3)[::-1], eave[::-1], 'roof', want=(0, -1, 0), back=None)   # brow underside
+    pts = plan(EAVE + 3, lean=BL)
     rings = (0, .083, .25, .5, 1.0)
     def top(j, f):
         x, z = pts[j]
@@ -375,7 +377,7 @@ def prism(m, section, z0, z1, tex, caps=True):
 
 def lamp(m):
     """Cylindrical (12-gon) headlamp housing on its base, its lens flush with the brow."""
-    cx, cy = 24.0, 32 + 9.4
+    cx, cy = 24.0, 32 + 9.4 + RAISE
     ring12 = lambda ap, z: [(cx + ap / math.cos(math.radians(15)) * math.cos(math.radians(15 + 30 * k)),
                              cy + ap / math.cos(math.radians(15)) * math.sin(math.radians(15 + 30 * k)), z) for k in range(12)]
     def tube(ap, z0, z1, tex):
@@ -396,10 +398,10 @@ def lamp(m):
     for k in range(12):
         m.add([ring_out[k], ring_out[(k + 1) % 12], ring_in[(k + 1) % 12], ring_in[k]], 'metal', want=(0, 0, -1), back=None)
     # pedestal: a tapered bar down into the roof
-    bx = [(19.8, 36.0), (28.2, 36.0), (28.2, cy), (19.8, cy)]
+    bx = [(19.8, 36.0 + RAISE), (28.2, 36.0 + RAISE), (28.2, cy), (19.8, cy)]
     for (xa, ya), (xb, yb), want in zip(bx, bx[1:] + bx[:1], ((0, -1, 0), (1, 0, 0), (0, 1, 0), (-1, 0, 0))):
         m.add([(xa, ya, BL-2.3), (xa, ya, 9.3), (xb, yb, 9.3), (xb, yb, BL-2.3)], 'metal', want=want, back=None)
-    m.add([(19.8, 36.0, BL-2.3), (28.2, 36.0, BL-2.3), (28.2, cy, BL-2.3), (19.8, cy, BL-2.3)], 'metal', want=(0, 0, -1), back=None)
+    m.add([(19.8, 36.0 + RAISE, BL-2.3), (28.2, 36.0 + RAISE, BL-2.3), (28.2, cy, BL-2.3), (19.8, cy, BL-2.3)], 'metal', want=(0, 0, -1), back=None)
 
 
 PILOT_EXP = 5.0
@@ -494,17 +496,18 @@ def cab_end():
 
 # --- roof sections: cross-section extruded along z ---------------------------------------------------------------------------
 def roof_piece(hc, x0, x1, z0, z1):
-    """Cant-rail section from the side skin: the eave band continues the side tumblehome (inset(32) -> inset(35)), so the
+    """Cant-rail section from the side skin: the eave band continues the side tumblehome (inset(32) -> inset(EAVE) -> inset(32 + SKIRT)), so the
     shoulder meets the wall top and the front arc without a step."""
     m = Mesh()
-    k = 24.0 / 26.0                     # half width at the eave top (y 35) over the full 26: the arc vertices U scale with it
-    e32, e35 = X0 + inset(32), X0 + inset(35)
+    k = 24.0 / 26.0                     # half width at the eave top over the full 26: the arc vertices U scale with it
+    e32, e35, e38 = X0 + inset(32), X0 + inset(EAVE), X0 + inset(32 + SKIRT)
     edge = x0 == X0
-    xs = sorted({e35 if edge else x0, x1} | {round(x, 6) for u in U for x in (24 - u * k, 24 + u * k) if x0 < x < x1 and x > e35 - 1e-9})
+    xs = sorted({e38 if edge else x0, x1} | {round(x, 6) for u in U for x in (24 - u * k, 24 + u * k) if x0 < x < x1 and x > e38 - 1e-9})
     top = [(x, 32 + roof_rise(x, hc)) for x in xs]
     xa = e32 if edge else x0
     if edge:
-        m.add([(e32, 32, z0), (e32, 32, z1), (e35, 35, z1), (e35, 35, z0)], 'green', want=(-1, 0, 0))
+        m.add([(e32, 32, z0), (e32, 32, z1), (e35, EAVE, z1), (e35, EAVE, z0)], 'green', want=(-1, 0, 0))
+        m.add([(e35, EAVE, z0), (e35, EAVE, z1), (e38, 32 + SKIRT, z1), (e38, 32 + SKIRT, z0)], 'green', want=(-1, 0, 0))
     for (xa_, ya), (xb, yb) in zip(top, top[1:]):
         m.add([(xa_, ya, z0), (xa_, ya, z1), (xb, yb, z1), (xb, yb, z0)], 'roof', want=(0, 1, 0), back=None)
     m.add([(xa, 32, z0), (x1, 32, z0), (x1, 32, z1), (xa, 32, z1)], 'cab_wall', want=(0, -1, 0), back=None)

@@ -4,14 +4,17 @@ map_Kd #green
 newmtl cab_wall
 map_Kd #cab_wall
 
+newmtl seal
+map_Kd #seal
+
+newmtl wiper
+map_Kd #wiper
+
 newmtl roof
 map_Kd #roof
 
 newmtl metal
 map_Kd #metal
-
-newmtl seal
-map_Kd #seal
 
 newmtl lamp
 map_Kd #lamp

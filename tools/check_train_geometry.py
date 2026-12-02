@@ -212,9 +212,9 @@ if __name__ == '__main__':
         (low, high), boxes = trains.measure(name)
         width, length, height = high[0]-low[0], high[2]-low[2], high[1]-rail_head
         print(f'{name}: width {width:.2f}px, length {length:.2f}px, height above rail {height:.2f}px')
-        # The DF4B is 4.5 blocks (72px) tall (4.75 m at 1 m per block would be 76px; 52px wide to 72px high matches the photos' front
+        # The DF4B is 75px tall (1.13.0; 4.75 m x 3.3 m: 52px wide gives ~75px; 1.12 had 72px from a head-on photo, which looked low)
         # proportions) with its floor level with the bogey blocks and a two-block body under its roof; the coach keeps its three-block interior (100px).
-        assert abs(width-52) < 1 and abs(height-(72 if name == 'df4b' else 100)) < 1, f'Outside the specified loading gauge: {name}'
+        assert abs(width-52) < 1 and abs(height-(75 if name == 'df4b' else 100)) < 1, f'Outside the specified loading gauge: {name}'
         if name == 'df4b':
             assert 336 <= length <= 352, f'21 cells of 16px plus the nose and pilot, not {length}px'
             clear = cab_headroom(boxes, 32)
