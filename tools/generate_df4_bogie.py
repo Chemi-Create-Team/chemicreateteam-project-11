@@ -19,7 +19,7 @@ H = 0.75   # default ring centre; the wheelsets are built around y=0
 COLORS = {"frame": (126, 190, 160), "box": (126, 190, 160), "cover": (126, 190, 160), "sand": (122, 184, 156),
           "dark": (46, 48, 52), "dbox": (56, 58, 62), "dspring": (70, 72, 78), "gear": (92, 96, 100),
           "spring": (88, 92, 96), "motor": (52, 62, 74),
-          "tyre": (170, 174, 176), "web": (52, 54, 58), "rubber": (22, 22, 24), "shoe": (92, 56, 40),
+          "tyre": (66, 68, 72), "web": (40, 41, 44), "rubber": (22, 22, 24), "shoe": (92, 56, 40),
           "pipe": (150, 154, 156), "red": (178, 40, 30), "steel": (170, 174, 176)}
 for name, c in COLORS.items():
     im = Image.new("RGB", (4, 4), c)
@@ -52,7 +52,9 @@ class Obj:
                 j = (i + 1) % len(a)
                 self.face(mat, [a[i], a[j], b[j], b[i]], inside=c)
         if caps:
-            for r in (rings[0], rings[-1]): self.face(mat, list(r), inside=c)
+            # NeoForge's OBJ loader only takes triangles and quads: fan an n-gon cap into triangles.
+            for r in (rings[0], rings[-1]):
+                for i in range(1, len(r) - 1): self.face(mat, [r[0], r[i], r[i + 1]], inside=c)
     def box(self, mat, x0, x1, y0, y1, z0, z1):
         r = lambda x, y, z: [x, y, z]
         self.solid(mat, [[r(x0,y0,z0), r(x1,y0,z0), r(x1,y1,z0), r(x0,y1,z0)],
@@ -101,11 +103,8 @@ def wheelset(name, r, web):
         X = lambda a, b: (min(s*a, s*b), max(s*a, s*b))
         w.ring("tyre", *X(.86, 1.04), r - .09, r, cy=0, n=20)              # tyre
         w.ring("tyre", *X(.84, .89), r - .02, r + .05, cy=0, n=20)         # flange on the inner face
-        w.cyl(web, [s*.93, 0, 0], [s*.99, 0, 0], r - .07, 20)              # disc / spoked centre
-        w.cyl(web, [s*.90, 0, 0], [s*1.05, 0, 0], .17, 12)                 # hub
-        for k in range(10):                                                # spokes
-            a = 2*math.pi*k/10 + math.pi/10
-            w.cyl(web, [s*1.0, .14*math.cos(a), .14*math.sin(a)], [s*1.0, (r-.09)*math.cos(a), (r-.09)*math.sin(a)], .03, 4)
+        w.cyl(web, [s*.86, 0, 0], [s*1.02, 0, 0], r - .08, 20)              # solid disc wheel centre, flush with the tyre
+        w.cyl(web, [s*.84, 0, 0], [s*1.05, 0, 0], .17, 12)                 # hub
     w.write(name, COLORS)
 
 def brake(f, s, X, a, r, h, top, mat):
@@ -114,7 +113,7 @@ def brake(f, s, X, a, r, h, top, mat):
         f.box("shoe", *X(.91, 1.04), h-.18, h+.18, *sorted((zs, zs + dz*.07)))
         f.cyl(mat, [s*.98, top, zs + dz*.04], [s*.98, h+.18, zs + dz*.04], .025, 4)
 
-# ---- DF4B Co-Co: light green cast side frames over red/silver wheels, boxes with coil springs on both sides ----
+# ---- DF4B Co-Co: light green cast side frames over dark solid disc wheels, boxes with coil springs on both sides ----
 def bar(f, mat, p0, p1, w, x0, x1):
     """Flat strap (belt) from p0 to p1 (y, z), width w in the yz plane, x thickness x0..x1."""
     dy, dz = p1[0]-p0[0], p1[1]-p0[1]; l = math.hypot(dy, dz); ny, nz = -dz/l*w/2, dy/l*w/2
@@ -128,7 +127,7 @@ def coil(f, s, x, y0, y1, a, r, n=4):
 
 R, H4, P = .625, .979, 1.7
 AX = (-P, 0.0, P)
-wheelset("df4_bogie_wheelset", R, "red")
+wheelset("df4_bogie_wheelset", R, "web")
 f = Obj()
 for s in (-1, 1):
     X = lambda a, b: (min(s*a, s*b), max(s*a, s*b))
