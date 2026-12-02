@@ -136,11 +136,11 @@ def paint():
         line(grille, 0, y + 3, 15, y + 3, '173a25')
     texture('grille', grille)
     # Mid-grey riveted underframe plate hanging under the body down to the bogie top.
-    under = art('underframe', 'bcc0b6', 3)
-    line(under, 0, 0, 15, 0, 'd6d9ce')
-    line(under, 0, 15, 15, 15, '8c9188')
+    under = art('underframe', '3c3f3d', 3)
+    line(under, 0, 0, 15, 0, '545855')
+    line(under, 0, 15, 15, 15, '262827')
     for x in (2, 6, 10, 14):
-        dot(under, x, 7, 'd0d3c8'); dot(under, x, 8, '6d726a')
+        dot(under, x, 7, '4e524f'); dot(under, x, 8, '222423')
     texture('underframe', under)
     # Tall vertical louvre slats of the lower engine-room panels.
     louvre = art('louvre', '2d6640', 2)
@@ -470,11 +470,11 @@ def hatch():
 
 # Underframe equipment slung from the skirted side panels (the cell hangs below the floor: y < 0 is under the solebar).
 def tank_side():
-    # Fuel tank (light green like the roof and the bogie frames): eight-sided section, straps and an inspection lid with its level
+    # Fuel tank (dark cast grey like the bogie frames): eight-sided section, straps and an inspection lid with its level
     # gauge. Every cell is the same and symmetric about its centre (x 8), so the tank reads the same on both sides and
     # mirrored about its own centre, whatever the number of cells.
-    tank = [box((0,-3,14.8),(16,6,32),'light_green'), box((0,-5,17.2),(16,-3,29.6),'light_green'),
-            box((0,-4,15.4),(16,-3,17.2),'light_green')]
+    tank = [box((0,-3,14.8),(16,6,32),'cast'), box((0,-5,17.2),(16,-3,29.6),'cast'),
+            box((0,-4,15.4),(16,-3,17.2),'cast')]
     for x in (0, 3, 12, 15):
         tank.append(box((x,-4.2,14.6),(x+1,6,32),'metal'))
     tank += [box((5.2,-2.4,14.2),(10.8,2.2,14.8),'metal'), box((5.8,-1.8,14.0),(10.2,1.6,14.2),'light_metal'),   # inspection lid

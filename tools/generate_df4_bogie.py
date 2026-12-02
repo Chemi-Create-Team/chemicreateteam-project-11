@@ -16,7 +16,7 @@ MODELS, TEXTURES = ASSETS / "models/block", ASSETS / "textures/block/df4_bogie"
 TEXTURES.mkdir(parents=True, exist_ok=True)
 H = 0.75   # default ring centre; the wheelsets are built around y=0
 
-COLORS = {"frame": (126, 190, 160), "box": (126, 190, 160), "cover": (126, 190, 160), "sand": (122, 184, 156),
+COLORS = {"frame": (52, 55, 56), "box": (60, 63, 64), "cover": (60, 63, 64), "sand": (68, 70, 70),
           "dark": (46, 48, 52), "dbox": (56, 58, 62), "dspring": (70, 72, 78), "gear": (92, 96, 100),
           "spring": (88, 92, 96), "motor": (52, 62, 74),
           "tyre": (66, 68, 72), "web": (40, 41, 44), "rubber": (22, 22, 24), "shoe": (92, 56, 40),
@@ -113,7 +113,7 @@ def brake(f, s, X, a, r, h, top, mat):
         f.box("shoe", *X(.91, 1.04), h-.18, h+.18, *sorted((zs, zs + dz*.07)))
         f.cyl(mat, [s*.98, top, zs + dz*.04], [s*.98, h+.18, zs + dz*.04], .025, 4)
 
-# ---- DF4B Co-Co: light green cast side frames over dark solid disc wheels, boxes with coil springs on both sides ----
+# ---- DF4B Co-Co: dark grey cast side frames over dark solid disc wheels, boxes with coil springs on both sides ----
 def bar(f, mat, p0, p1, w, x0, x1):
     """Flat strap (belt) from p0 to p1 (y, z), width w in the yz plane, x thickness x0..x1."""
     dy, dz = p1[0]-p0[0], p1[1]-p0[1]; l = math.hypot(dy, dz); ny, nz = -dz/l*w/2, dy/l*w/2
