@@ -99,14 +99,13 @@ public final class RollingStockGameTests {
         for (int z = 0; z < 24; z++) {
             for (int x : new int[] {1, 2, 3}) {
                 if (x == 2 && (z == 3 || z == 20)) continue; // bogey cell
-                h.assertTrue(level.getBlockState(coach.offset(x, 1, z)).is(net.minecraft.world.level.block.Blocks.GRAY_CONCRETE),
-                    "Interior floor is plain grey concrete at " + coach.offset(x, 1, z));
+                h.assertTrue(level.getBlockState(coach.offset(x, 1, z)).is(net.minecraft.world.level.block.Blocks.DEEPSLATE_TILE_SLAB),
+                    "Interior floor is a top deepslate tile slab at " + coach.offset(x, 1, z));
             }
             for (int x : new int[] {0, 4}) {
                 var edge = level.getBlockState(coach.offset(x, 1, z));
-                h.assertTrue(edge.getBlock() instanceof net.chemicreate.platformdoors.stock.SkirtedStockPartBlock
-                        && edge.getValue(net.chemicreate.platformdoors.stock.SkirtedStockPartBlock.SKIRT),
-                    "Floor-level outer cell holds the side panel drawn as underframe band at " + coach.offset(x, 1, z));
+                h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(edge.getBlock()).getPath().equals("yw22c_lower_side_plate"),
+                    "Floor-level outer cell holds the upper half of the coach lower side plate at " + coach.offset(x, 1, z));
             }
         }
         for (int z = 2; z <= 21; z++) {

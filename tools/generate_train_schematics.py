@@ -180,6 +180,13 @@ def coach():
     for z in (3, 20):
         del blocks[1, 1, z]
     blocks = {(x, y - 1 if y else 0, z): state for (x, y, z), state in blocks.items()}
+    # 1.13.5: in the bogey row the floor is a top deepslate-tile slab and the body side the upper half of the coach lower side
+    # plate, so the bogeys show under an 8px body band and the floor top stays where it was.
+    for (x, y, z), state in list(blocks.items()):
+        if y == 0 and state == FLOOR:
+            blocks[x, y, z] = ("minecraft:deepslate_tile_slab", (("type", "top"), ("waterlogged", "false")))
+        elif y == 0 and state[0] == "platform_doors:yw22c_side":
+            blocks[x, y, z] = part("yw22c_lower_side_plate", dict(state[1])["facing"], half="top")
     return blocks, length, None
 
 

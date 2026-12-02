@@ -619,6 +619,20 @@ def cab_groups():
     return groups + [('df4_pilot', (16, -16, 0), pil)]
 
 
+# 1.13.5: the body above the floor is stretched upwards so the DF4B stands as tall as the YW22C (about 84px above the rail
+# instead of 75px). The design above is kept in its photo-matched proportions and only the finished meshes are scaled in y;
+# the floor row (y < 0: pilot, skirts) stays as it is and the block rows do not move, so a cell's model reaches further up.
+SY = 1.1833
+
+
+def stretch(mesh, ybase=0.0):
+    """Mesh with every height y (local, ybase above the floor top) above the floor scaled by SY."""
+    out = Mesh()
+    f = lambda y: (max(y + ybase, 0.0) * SY + min(y + ybase, 0.0)) - ybase
+    out.faces = [{**face, 'v': [(p[0], f(p[1]), p[2]) for p in face['v']]} for face in mesh.faces]
+    return out
+
+
 # --- Blockbench file --------------------------------------------------------------------------------------------------
 def bbmodel(name, groups):
     textures, tex_id, elements, outliner, uid = [], {}, [], [], lambda: str(uuid.uuid4())
@@ -676,7 +690,7 @@ def preview(path, groups):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    cab, roof = cab_groups(), cab_roof()
+    cab, roof = [[(n, o, stretch(m)) for n, o, m in g] for g in (cab_groups(), cab_roof())]
     for name, groups in (('df4_cab_end', cab), ('df4_roof', roof)):
         (OUT / f'{name}.bbmodel').write_text(json.dumps(bbmodel(name, groups), separators=(',', ':')) + '\n')
         print(name, {g: len(m.faces) for g, _, m in groups})

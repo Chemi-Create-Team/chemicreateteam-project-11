@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import generate_df4 as d
 from df4_section import INSET, inset
-from generate_df4_bbmodel import Mesh, bbmodel, OUT
+from generate_df4_bbmodel import Mesh, bbmodel, OUT, stretch
 
 FACES = {   # outward direction and the vanilla cuboid UV convention: (u fraction, v fraction) from the unsheared point
     'north': (0, 0, -1), 'south': (0, 0, 1), 'west': (-1, 0, 0), 'east': (1, 0, 0), 'up': (0, 1, 0), 'down': (0, -1, 0)}
@@ -65,12 +65,12 @@ SKIRTS = {'skirt': d.skirt, 'tank_side': equipment, 'battery_side': equipment, '
 def groups():
     out = []
     for name, (make, ybase) in WALLS.items():
-        out.append((f'df4_{name}', (0, 0, 0), skin(d.shifted(make()), ybase, zshift=16)))
+        out.append((f'df4_{name}', (0, 0, 0), stretch(skin(d.shifted(make()), ybase, zshift=16), ybase)))
     for name, make in SKIRTS.items():
-        out.append((f'df4_{name}', (0, 0, 0), skin(make(), -16, rigid=True)))
+        out.append((f'df4_{name}', (0, 0, 0), stretch(skin(make(), -16, rigid=True), -16)))
     for half, ybase in (('lower', 0), ('upper', 16)):
         for hinge in ('left', 'right'):
-            out.append((f'df4_door_{half}_{hinge}', (0, 0, 0), skin(d.door_leaf(half, hinge), ybase)))
+            out.append((f'df4_door_{half}_{hinge}', (0, 0, 0), stretch(skin(d.door_leaf(half, hinge), ybase), ybase)))
     return out
 
 

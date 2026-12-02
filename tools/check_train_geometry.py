@@ -16,6 +16,8 @@ from zipfile import ZipFile
 
 import nbtlib
 
+SY = 1.1833   # the DF4B's upward stretch above the floor (generate_df4_bbmodel.SY)
+
 
 class Resources:
     def __init__(self, path):
@@ -151,6 +153,11 @@ class Trains:
                 body.append([[16*x,16*(y+1),16*z], [16*x+16,16*(y+2),16*z+16]])
                 collision.append(body[-1])
                 continue
+            if block_id == 'minecraft:deepslate_tile_slab':  # the YW22C floor in the bogey row: top slabs (1.13.5)
+                assert props['type'] == 'top'
+                body.append([[16*x,16*(y+1)+8,16*z], [16*x+16,16*(y+2),16*z+16]])
+                collision.append(body[-1])
+                continue
             states = self.variant(block_id, props)
             if not isinstance(states, list):
                 states = [states]
@@ -212,9 +219,9 @@ if __name__ == '__main__':
         (low, high), boxes = trains.measure(name)
         width, length, height = high[0]-low[0], high[2]-low[2], high[1]-rail_head
         print(f'{name}: width {width:.2f}px, length {length:.2f}px, height above rail {height:.2f}px')
-        # The DF4B is 75px tall (1.13.0; 4.75 m x 3.3 m: 52px wide gives ~75px; 1.12 had 72px from a head-on photo, which looked low)
-        # proportions) with its floor level with the bogey blocks and a two-block body under its roof; the coach does the same and keeps its three-block interior (84px).
-        assert abs(width-52) < 1 and abs(height-(75 if name == 'df4b' else 84)) < 1, f'Outside the specified loading gauge: {name}'
+        # Both cars stand 84px above the rail with their floors level with the bogey blocks: the YW22C has a three-block interior,
+        # the DF4B a two-block one whose body above the floor is stretched upwards (SY in generate_df4_bbmodel.py, 1.13.5) to match.
+        assert abs(width-52) < 1 and abs(height-84) < 1, f'Outside the specified loading gauge: {name}'
         if name == 'df4b':
             assert 336 <= length <= 352, f'21 cells of 16px plus the nose and pilot, not {length}px'
             clear = cab_headroom(boxes, 32)
@@ -224,7 +231,7 @@ if __name__ == '__main__':
             # pilot cell starts 16px above the track block base) to the headlamp top; the apron and pilot are the lowest 12px.
             front = high[1] - 16
             print(f'DF4B cab front: {width:.1f}px wide, {front:.1f}px from pilot to headlamp top ({width/front:.2f}), apron+pilot {12/front:.0%}')
-            assert 0.80 <= width / front <= 0.90 and 0.17 <= 12 / front <= 0.22, 'The cab front is too tall or its apron too big for the photos'
+            assert 0.68 <= width / front <= 0.76 and 0.14 <= 12 / front <= 0.19, 'The cab front is too tall or its apron too big for the photos'
             # The side skin is a bulged mesh: its outer face sits further in at the eave (y 32) than at the window sill (y 16).
             wall = trains.assets['platform_doors'].read('assets/platform_doors/models/block/stock/df4_cab_wall.obj').decode()
             outer = {}
@@ -232,7 +239,8 @@ if __name__ == '__main__':
                 if line.startswith('v '):
                     _, x, y, z = line.split()
                     outer[round(float(y) * 16, 2)] = min(outer.get(round(float(y) * 16, 2), 99), float(z) * 16)
-            tuck = outer[16.0] - outer[0.0]
+            near = lambda y: outer[min(outer, key=lambda k: abs(k - y))]   # df4_cab_wall is the row 16..32 above the floor, stretched by SY
+            tuck = near(32 * SY - 16) - near(16 * SY - 16)
             print(f'DF4B side skin tucks in {tuck:.2f}px from the sill band to the eave')
             assert tuck <= 1.5, 'The DF4B body side must be vertical; only the eave rounds into the roof'
         if name == 'yw22c':
