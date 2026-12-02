@@ -33,6 +33,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Geometry in px: the wall's inner face is {@link #WALL_FACE} inside the outer column, the seat reaches
  * {@link #AISLE_EDGE} from the wall side, i.e. {@link #AISLE_EDGE} - 16 = 3 px into the middle column,
  * which leaves a 10 px aisle between two seats (x 19..29 of 48).
+ * In the 22-series coaches the floor top is 4 px below the seat's cell (row 1), so the model's legs reach down to y = -4 px; the shape and
+ * the Create seat entity stay at the cell base.
  */
 public class HardSeatBlock extends SeatBlock {
     public static final double WALL_FACE = 1.5, AISLE_EDGE = 19, AISLE_WIDTH = 48 - 2 * AISLE_EDGE;
@@ -107,6 +109,7 @@ public class HardSeatBlock extends SeatBlock {
     }
 
     @Override protected BlockState mirror(BlockState state, Mirror mirror) {
+        if (mirror == Mirror.NONE) return state;   // structure placement calls mirror() with NONE too
         BlockState flipped = state.setValue(AISLE, state.getValue(AISLE) == DoorHingeSide.RIGHT ? DoorHingeSide.LEFT : DoorHingeSide.RIGHT);
         return flipped.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }

@@ -51,6 +51,20 @@ public final class HardSeatGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "test_empty", timeoutTicks = 10)
+    public static void legsReachTheCoachFloorFourPixelsBelowTheCell(GameTestHelper h) throws Exception {
+        // The 22-series coach floor top is 12 px above the bogey row base, the seat's cell (row 1) starts at 16 px.
+        for (var side : new String[] {"right", "left"}) {
+            try (var in = HardSeatBlock.class.getResourceAsStream("/assets/platform_doors/models/block/hard_seat_" + side + ".json")) {
+                double low = 99;
+                for (var element : JsonParser.parseReader(new InputStreamReader(in)).getAsJsonObject().getAsJsonArray("elements"))
+                    low = Math.min(low, element.getAsJsonObject().getAsJsonArray("from").get(1).getAsDouble());
+                h.assertTrue(low == -4, "The " + side + " model's legs end 4 px below the block, found " + low);
+            }
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "test_empty", timeoutTicks = 20)
     public static void theAisleSideFollowsTheClickedHalf(GameTestHelper h) {
         var player = h.makeMockPlayer(GameType.SURVIVAL);

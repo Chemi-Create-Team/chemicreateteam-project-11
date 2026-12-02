@@ -36,6 +36,7 @@
     "platform_doors:df4_cooling_intake",
     "platform_doors:swing_door",
     "platform_doors:df4_door",
+    "platform_doors:yw22c_end_door",
     "platform_doors:yw22c_window_left",
     "platform_doors:yw22c_window_right",
     "platform_doors:yw22c_aisle_window_left",
@@ -59,6 +60,17 @@
     "platform_doors:yw22c_door_pocket",
     "platform_doors:yw22c_door_pocket_top",
     "platform_doors:yw22c_garland_roof",
-    "platform_doors:df4_bogie_skirt"
+    "platform_doors:df4_bogie_skirt",
+    "platform_doors:df4_side_window",
+    "platform_doors:df4_mesh_louvre",
+    "platform_doors:df4_small_window",
+    "platform_doors:df4_small_window_l",
+    "platform_doors:df4_side_number",
+    "platform_doors:df4_side_depot",
+    "platform_doors:yw22c_hem",
+    "platform_doors:coach_floor",
+    "platform_doors:yz22_marked_side",
+    "platform_doors:yz22_window_left",
+    "platform_doors:yz22_window_right"
   ]
 }

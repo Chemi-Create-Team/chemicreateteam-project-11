@@ -2,11 +2,9 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "band": "platform_doors:block/stock/yw_band",
-    "gasket": "platform_doors:block/stock/yw_gasket",
     "lining": "platform_doors:block/stock/yw_lining",
     "paint": "platform_doors:block/stock/yw_paint",
-    "steel": "platform_doors:block/stock/yw_steel",
+    "silver": "platform_doors:block/stock/yw_silver",
     "particle": "#paint"
   },
   "elements": [
@@ -14,11 +12,11 @@
       "from": [
         0,
         0,
-        14.35
+        10.8
       ],
       "to": [
         16,
-        10,
+        4,
         17.5
       ],
       "faces": {
@@ -26,7 +24,7 @@
           "texture": "#paint",
           "uv": [
             0,
-            6,
+            12,
             16,
             16
           ]
@@ -35,7 +33,7 @@
           "texture": "#lining",
           "uv": [
             0,
-            6,
+            12,
             16,
             16
           ]
@@ -44,8 +42,8 @@
           "texture": "#paint",
           "uv": [
             0,
-            6,
-            3.15,
+            12,
+            6.7,
             16
           ]
         },
@@ -53,18 +51,18 @@
           "texture": "#paint",
           "uv": [
             0,
-            6,
-            3.1499999999999986,
+            12,
+            6.699999999999999,
             16
           ]
         },
         "up": {
-          "texture": "#lining",
+          "texture": "#silver",
           "uv": [
             0,
             0,
             16,
-            3.15
+            6.7
           ]
         },
         "down": {
@@ -73,279 +71,7 @@
             0,
             0,
             16,
-            3.1499999999999986
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0.3,
-        14.15
-      ],
-      "to": [
-        16,
-        1.1,
-        14.35
-      ],
-      "faces": {
-        "north": {
-          "texture": "#steel",
-          "uv": [
-            0,
-            14.9,
-            16,
-            15.7
-          ]
-        },
-        "south": {
-          "texture": "#steel",
-          "uv": [
-            0,
-            14.9,
-            16,
-            15.7
-          ]
-        },
-        "west": {
-          "texture": "#steel",
-          "uv": [
-            14.15,
-            14.9,
-            14.35,
-            15.7
-          ]
-        },
-        "east": {
-          "texture": "#steel",
-          "uv": [
-            1.65,
-            14.9,
-            1.85,
-            15.7
-          ]
-        },
-        "up": {
-          "texture": "#steel",
-          "uv": [
-            0,
-            14.15,
-            16,
-            14.35
-          ]
-        },
-        "down": {
-          "texture": "#steel",
-          "uv": [
-            0,
-            1.65,
-            16,
-            1.85
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        6.8,
-        14.1
-      ],
-      "to": [
-        16,
-        7.6,
-        14.35
-      ],
-      "faces": {
-        "north": {
-          "texture": "#band",
-          "uv": [
-            0,
-            8.4,
-            16,
-            9.2
-          ]
-        },
-        "south": {
-          "texture": "#band",
-          "uv": [
-            0,
-            8.4,
-            16,
-            9.2
-          ]
-        },
-        "west": {
-          "texture": "#band",
-          "uv": [
-            14.1,
-            8.4,
-            14.35,
-            9.2
-          ]
-        },
-        "east": {
-          "texture": "#band",
-          "uv": [
-            1.65,
-            8.4,
-            1.9,
-            9.2
-          ]
-        },
-        "up": {
-          "texture": "#band",
-          "uv": [
-            0,
-            14.1,
-            16,
-            14.35
-          ]
-        },
-        "down": {
-          "texture": "#band",
-          "uv": [
-            0,
-            1.65,
-            16,
-            1.9
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        8.3,
-        14.1
-      ],
-      "to": [
-        16,
-        9,
-        14.35
-      ],
-      "faces": {
-        "north": {
-          "texture": "#band",
-          "uv": [
-            0,
-            7,
-            16,
-            7.7
-          ]
-        },
-        "south": {
-          "texture": "#band",
-          "uv": [
-            0,
-            7,
-            16,
-            7.7
-          ]
-        },
-        "west": {
-          "texture": "#band",
-          "uv": [
-            14.1,
-            7,
-            14.35,
-            7.7
-          ]
-        },
-        "east": {
-          "texture": "#band",
-          "uv": [
-            1.65,
-            7,
-            1.9,
-            7.7
-          ]
-        },
-        "up": {
-          "texture": "#band",
-          "uv": [
-            0,
-            14.1,
-            16,
-            14.35
-          ]
-        },
-        "down": {
-          "texture": "#band",
-          "uv": [
-            0,
-            1.65,
-            16,
-            1.9
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0.45,
-        17.5
-      ],
-      "to": [
-        16,
-        1.1,
-        17.8
-      ],
-      "faces": {
-        "north": {
-          "texture": "#gasket",
-          "uv": [
-            0,
-            14.9,
-            16,
-            15.55
-          ]
-        },
-        "south": {
-          "texture": "#gasket",
-          "uv": [
-            0,
-            14.9,
-            16,
-            15.55
-          ]
-        },
-        "west": {
-          "texture": "#gasket",
-          "uv": [
-            1.5,
-            14.9,
-            1.8,
-            15.55
-          ]
-        },
-        "east": {
-          "texture": "#gasket",
-          "uv": [
-            14.2,
-            14.9,
-            14.5,
-            15.55
-          ]
-        },
-        "up": {
-          "texture": "#gasket",
-          "uv": [
-            0,
-            1.5,
-            16,
-            1.8
-          ]
-        },
-        "down": {
-          "texture": "#gasket",
-          "uv": [
-            0,
-            14.2,
-            16,
-            14.5
+            6.699999999999999
           ]
         }
       }

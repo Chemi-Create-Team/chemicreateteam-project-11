@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "platform_doors:yw22c_side"
+    },
+    {
+      "item": "minecraft:iron_door"
+    }
+  ],
+  "result": {
+    "id": "platform_doors:yw22c_end_door",
+    "count": 1
+  }
+}

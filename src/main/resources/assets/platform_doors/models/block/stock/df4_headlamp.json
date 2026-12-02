@@ -9,6 +9,7 @@
     "cab_wall": "platform_doors:block/stock/df4_cab_wall",
     "seal": "platform_doors:block/stock/df4_seal",
     "wiper": "platform_doors:block/stock/df4_wiper",
+    "light_green": "platform_doors:block/stock/df4_light_green",
     "roof": "platform_doors:block/stock/df4_roof",
     "lamp": "platform_doors:block/stock/df4_lamp",
     "particle": "platform_doors:block/stock/df4_roof"

@@ -8,6 +8,7 @@ import com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour;
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.behaviour.DoorMovingInteraction;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorMovementBehaviour;
+import net.chemicreate.platformdoors.door.EndDoorBlock;
 import net.chemicreate.platformdoors.door.SwingDoorBlock;
 import net.chemicreate.platformdoors.door.SwingDoorBlockEntity;
 import com.simibubi.create.content.contraptions.actors.seat.SeatInteractionBehaviour;
@@ -66,8 +67,14 @@ public final class PlatformDoors {
             .noOcclusion().pushReaction(PushReaction.DESTROY)));
     public static final DeferredItem<Item> DF4_DOOR_ITEM = ITEMS.register("df4_door",
         () -> new DoubleHighBlockItem(DF4_DOOR.get(), new Item.Properties()));
+    /** The 22-series coach's L-shaped end door (end wall + side door); shares the swing door's block entity type. */
+    public static final DeferredBlock<EndDoorBlock> END_DOOR = BLOCKS.register("yw22c_end_door", () -> new EndDoorBlock(
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3f, 6f).sound(SoundType.NETHERITE_BLOCK)
+            .noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final DeferredItem<Item> END_DOOR_ITEM = ITEMS.register("yw22c_end_door",
+        () -> new DoubleHighBlockItem(END_DOOR.get(), new Item.Properties()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SwingDoorBlockEntity>> SWING_DOOR_ENTITY =
-        ENTITIES.register("swing_door", () -> BlockEntityType.Builder.of((pos, state) -> new SwingDoorBlockEntity(PlatformDoors.SWING_DOOR_ENTITY.get(), pos, state), SWING_DOOR.get(), DF4_DOOR.get()).build(null));
+        ENTITIES.register("swing_door", () -> BlockEntityType.Builder.of((pos, state) -> new SwingDoorBlockEntity(PlatformDoors.SWING_DOOR_ENTITY.get(), pos, state), SWING_DOOR.get(), DF4_DOOR.get(), END_DOOR.get()).build(null));
 
     public static final DeferredBlock<HardSeatBlock> HARD_SEAT = BLOCKS.register("hard_seat", () -> new HardSeatBlock(
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1.5f, 4.5f).sound(SoundType.WOOL)
@@ -75,11 +82,11 @@ public final class PlatformDoors {
     public static final DeferredItem<BlockItem> HARD_SEAT_ITEM = ITEMS.registerSimpleBlockItem(HARD_SEAT);
 
     public PlatformDoors(IEventBus bus) {
-        StockParts.register(BLOCKS, ITEMS, bus, SWING_DOOR_ITEM, DF4_DOOR_ITEM, HARD_SEAT_ITEM);
+        StockParts.register(BLOCKS, ITEMS, bus, SWING_DOOR_ITEM, DF4_DOOR_ITEM, END_DOOR_ITEM, HARD_SEAT_ITEM);
         bus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(() -> {
             Df4Bogeys.register();
             // Same station auto-open, contraption animation tick and right-click handling as Create's train door.
-            for (var door : List.of(SWING_DOOR, DF4_DOOR)) {
+            for (var door : List.of(SWING_DOOR, DF4_DOOR, END_DOOR)) {
                 MovementBehaviour.REGISTRY.register(door.get(), new SlidingDoorMovementBehaviour());
                 MovingInteractionBehaviour.REGISTRY.register(door.get(), new DoorMovingInteraction());
             }

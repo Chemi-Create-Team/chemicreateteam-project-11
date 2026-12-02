@@ -9,11 +9,11 @@
       "y": 0
     },
     "facing=south,half=lower,hinge=left,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_lower_left",
+      "model": "platform_doors:block/swing_door_lower_left_leaf",
       "y": 90
     },
     "facing=south,half=lower,hinge=left,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_lower_left",
+      "model": "platform_doors:block/swing_door_lower_left_leaf",
       "y": 90
     },
     "facing=south,half=lower,hinge=right,open=false,visible=false": {
@@ -25,11 +25,11 @@
       "y": 0
     },
     "facing=south,half=lower,hinge=right,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_lower_right",
+      "model": "platform_doors:block/swing_door_lower_right_leaf",
       "y": 270
     },
     "facing=south,half=lower,hinge=right,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_lower_right",
+      "model": "platform_doors:block/swing_door_lower_right_leaf",
       "y": 270
     },
     "facing=south,half=upper,hinge=left,open=false,visible=false": {
@@ -41,11 +41,11 @@
       "y": 0
     },
     "facing=south,half=upper,hinge=left,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_upper_left",
+      "model": "platform_doors:block/swing_door_upper_left_leaf",
       "y": 90
     },
     "facing=south,half=upper,hinge=left,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_upper_left",
+      "model": "platform_doors:block/swing_door_upper_left_leaf",
       "y": 90
     },
     "facing=south,half=upper,hinge=right,open=false,visible=false": {
@@ -57,11 +57,11 @@
       "y": 0
     },
     "facing=south,half=upper,hinge=right,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_upper_right",
+      "model": "platform_doors:block/swing_door_upper_right_leaf",
       "y": 270
     },
     "facing=south,half=upper,hinge=right,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_upper_right",
+      "model": "platform_doors:block/swing_door_upper_right_leaf",
       "y": 270
     },
     "facing=west,half=lower,hinge=left,open=false,visible=false": {
@@ -73,11 +73,11 @@
       "y": 90
     },
     "facing=west,half=lower,hinge=left,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_lower_left",
+      "model": "platform_doors:block/swing_door_lower_left_leaf",
       "y": 180
     },
     "facing=west,half=lower,hinge=left,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_lower_left",
+      "model": "platform_doors:block/swing_door_lower_left_leaf",
       "y": 180
     },
     "facing=west,half=lower,hinge=right,open=false,visible=false": {
@@ -89,11 +89,11 @@
       "y": 90
     },
     "facing=west,half=lower,hinge=right,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_lower_right",
+      "model": "platform_doors:block/swing_door_lower_right_leaf",
       "y": 0
     },
     "facing=west,half=lower,hinge=right,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_lower_right",
+      "model": "platform_doors:block/swing_door_lower_right_leaf",
       "y": 0
     },
     "facing=west,half=upper,hinge=left,open=false,visible=false": {
@@ -105,11 +105,11 @@
       "y": 90
     },
     "facing=west,half=upper,hinge=left,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_upper_left",
+      "model": "platform_doors:block/swing_door_upper_left_leaf",
       "y": 180
     },
     "facing=west,half=upper,hinge=left,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_upper_left",
+      "model": "platform_doors:block/swing_door_upper_left_leaf",
       "y": 180
     },
     "facing=west,half=upper,hinge=right,open=false,visible=false": {
@@ -121,11 +121,11 @@
       "y": 90
     },
     "facing=west,half=upper,hinge=right,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_upper_right",
+      "model": "platform_doors:block/swing_door_upper_right_leaf",
       "y": 0
     },
     "facing=west,half=upper,hinge=right,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_upper_right",
+      "model": "platform_doors:block/swing_door_upper_right_leaf",
       "y": 0
     },
     "facing=north,half=lower,hinge=left,open=false,visible=false": {
@@ -137,11 +137,11 @@
       "y": 180
     },
     "facing=north,half=lower,hinge=left,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_lower_left",
+      "model": "platform_doors:block/swing_door_lower_left_leaf",
       "y": 270
     },
     "facing=north,half=lower,hinge=left,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_lower_left",
+      "model": "platform_doors:block/swing_door_lower_left_leaf",
       "y": 270
     },
     "facing=north,half=lower,hinge=right,open=false,visible=false": {
@@ -153,11 +153,11 @@
       "y": 180
     },
     "facing=north,half=lower,hinge=right,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_lower_right",
+      "model": "platform_doors:block/swing_door_lower_right_leaf",
       "y": 90
     },
     "facing=north,half=lower,hinge=right,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_lower_right",
+      "model": "platform_doors:block/swing_door_lower_right_leaf",
       "y": 90
     },
     "facing=north,half=upper,hinge=left,open=false,visible=false": {
@@ -169,11 +169,11 @@
       "y": 180
     },
     "facing=north,half=upper,hinge=left,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_upper_left",
+      "model": "platform_doors:block/swing_door_upper_left_leaf",
       "y": 270
     },
     "facing=north,half=upper,hinge=left,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_upper_left",
+      "model": "platform_doors:block/swing_door_upper_left_leaf",
       "y": 270
     },
     "facing=north,half=upper,hinge=right,open=false,visible=false": {
@@ -185,11 +185,11 @@
       "y": 180
     },
     "facing=north,half=upper,hinge=right,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_upper_right",
+      "model": "platform_doors:block/swing_door_upper_right_leaf",
       "y": 90
     },
     "facing=north,half=upper,hinge=right,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_upper_right",
+      "model": "platform_doors:block/swing_door_upper_right_leaf",
       "y": 90
     },
     "facing=east,half=lower,hinge=left,open=false,visible=false": {
@@ -201,11 +201,11 @@
       "y": 270
     },
     "facing=east,half=lower,hinge=left,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_lower_left",
+      "model": "platform_doors:block/swing_door_lower_left_leaf",
       "y": 0
     },
     "facing=east,half=lower,hinge=left,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_lower_left",
+      "model": "platform_doors:block/swing_door_lower_left_leaf",
       "y": 0
     },
     "facing=east,half=lower,hinge=right,open=false,visible=false": {
@@ -217,11 +217,11 @@
       "y": 270
     },
     "facing=east,half=lower,hinge=right,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_lower_right",
+      "model": "platform_doors:block/swing_door_lower_right_leaf",
       "y": 180
     },
     "facing=east,half=lower,hinge=right,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_lower_right",
+      "model": "platform_doors:block/swing_door_lower_right_leaf",
       "y": 180
     },
     "facing=east,half=upper,hinge=left,open=false,visible=false": {
@@ -233,11 +233,11 @@
       "y": 270
     },
     "facing=east,half=upper,hinge=left,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_upper_left",
+      "model": "platform_doors:block/swing_door_upper_left_leaf",
       "y": 0
     },
     "facing=east,half=upper,hinge=left,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_upper_left",
+      "model": "platform_doors:block/swing_door_upper_left_leaf",
       "y": 0
     },
     "facing=east,half=upper,hinge=right,open=false,visible=false": {
@@ -249,11 +249,11 @@
       "y": 270
     },
     "facing=east,half=upper,hinge=right,open=true,visible=false": {
-      "model": "platform_doors:block/swing_door_upper_right",
+      "model": "platform_doors:block/swing_door_upper_right_leaf",
       "y": 180
     },
     "facing=east,half=upper,hinge=right,open=true,visible=true": {
-      "model": "platform_doors:block/swing_door_upper_right",
+      "model": "platform_doors:block/swing_door_upper_right_leaf",
       "y": 180
     }
   }

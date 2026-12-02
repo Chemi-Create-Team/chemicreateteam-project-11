@@ -10,6 +10,7 @@
     "cab_wall": "platform_doors:block/stock/df4_cab_wall",
     "glass": "platform_doors:block/stock/df4_glass",
     "wiper": "platform_doors:block/stock/df4_wiper",
+    "light_green": "platform_doors:block/stock/df4_light_green",
     "roof": "platform_doors:block/stock/df4_roof",
     "particle": "platform_doors:block/stock/df4_roof"
   },

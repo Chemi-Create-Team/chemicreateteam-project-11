@@ -25,6 +25,28 @@ public final class SwingDoorRenderer extends SafeBlockEntityRenderer<SwingDoorBl
 
     public SwingDoorRenderer(BlockEntityRendererProvider.Context context) { }
 
+    /** End door leaves, indexed [upper][right]; drawn in the facing=south frame and rotated into place. */
+    public static final dev.engine_room.flywheel.lib.model.baked.PartialModel[][] END_LEAVES = new dev.engine_room.flywheel.lib.model.baked.PartialModel[2][2];
+    static {
+        for (int u = 0; u < 2; u++) for (int r = 0; r < 2; r++)
+            END_LEAVES[u][r] = dev.engine_room.flywheel.lib.model.baked.PartialModel.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                net.chemicreate.platformdoors.PlatformDoors.MOD_ID, "block/yw22c_end_door_" + (u == 1 ? "upper_" : "lower_") + (r == 1 ? "right" : "left") + "_leaf"));
+    }
+
+    /** 1.15 gangway door: leaves [upper][right] and the static bellows ring frames [upper], drawn in the facing=south frame. */
+    public static final dev.engine_room.flywheel.lib.model.baked.PartialModel[][] SWING_LEAVES = new dev.engine_room.flywheel.lib.model.baked.PartialModel[2][2];
+    public static final dev.engine_room.flywheel.lib.model.baked.PartialModel[] SWING_FRAMES = new dev.engine_room.flywheel.lib.model.baked.PartialModel[2];
+    static {
+        for (int u = 0; u < 2; u++) {
+            String half = u == 1 ? "upper" : "lower";
+            SWING_FRAMES[u] = dev.engine_room.flywheel.lib.model.baked.PartialModel.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                net.chemicreate.platformdoors.PlatformDoors.MOD_ID, "block/swing_door_" + half + "_frame"));
+            for (int r = 0; r < 2; r++)
+                SWING_LEAVES[u][r] = dev.engine_room.flywheel.lib.model.baked.PartialModel.of(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                    net.chemicreate.platformdoors.PlatformDoors.MOD_ID, "block/swing_door_" + half + "_" + (r == 1 ? "right" : "left") + "_leaf"));
+        }
+    }
+
     private static Field animation() {
         try {
             var field = com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlockEntity.class.getDeclaredField("animation");
@@ -48,6 +70,33 @@ public final class SwingDoorRenderer extends SafeBlockEntityRenderer<SwingDoorBl
         float angle = 90 * t * t * (3 - 2 * t);
         Direction facing = state.getValue(DoorBlock.FACING);
         boolean right = state.getValue(DoorBlock.HINGE) == DoorHingeSide.RIGHT;
+        if (state.getBlock() instanceof net.chemicreate.platformdoors.door.EndDoorBlock) {
+            // Pivot in the facing=south frame: the wall's inner face (x 4 / 12 px), the leaf's back face (z -1.5 px).
+            float pivotX = (right ? 4f : 12f) / 16, pivotZ = -1.5f / 16;
+            var buf = buffer.getBuffer(RenderType.cutoutMipped());
+            for (int u = 0; u < 2; u++)
+                CachedBuffers.partial(END_LEAVES[u][right ? 1 : 0], state)
+                    .translate(.5f, u == 1 ? .998f : 0, .5f).rotateYDegrees(-facing.toYRot()).translate(-.5f, 0, -.5f)
+                    .translate(pivotX, 0, pivotZ).rotateYDegrees(right ? -angle : angle).translate(-pivotX, 0, -pivotZ)
+                    .light(light).renderInto(ms, buf);
+            return;
+        }
+        if (state.is(net.chemicreate.platformdoors.PlatformDoors.SWING_DOOR.get())) {
+            // The coach's gangway door: the bellows ring stays, only the leaf swings about the hinge edge (south frame: 0.75px in).
+            float pivotX = right ? INSET : 1 - INSET, pivotZ = INSET;
+            var buf = buffer.getBuffer(RenderType.cutoutMipped());
+            for (int u = 0; u < 2; u++) {
+                float y = u == 1 ? .998f : 0;
+                CachedBuffers.partial(SWING_FRAMES[u], state)
+                    .translate(.5f, y, .5f).rotateYDegrees(-facing.toYRot()).translate(-.5f, 0, -.5f)
+                    .light(light).renderInto(ms, buf);
+                CachedBuffers.partial(SWING_LEAVES[u][right ? 1 : 0], state)
+                    .translate(.5f, y, .5f).rotateYDegrees(-facing.toYRot()).translate(-.5f, 0, -.5f)
+                    .translate(pivotX, 0, pivotZ).rotateYDegrees(right ? -angle : angle).translate(-pivotX, 0, -pivotZ)
+                    .light(light).renderInto(ms, buf);
+            }
+            return;
+        }
         Direction hinge = right ? facing.getClockWise() : facing.getCounterClockWise();
         float px = .5f - facing.getStepX() * (.5f - INSET) + hinge.getStepX() * (.5f - INSET);
         float pz = .5f - facing.getStepZ() * (.5f - INSET) + hinge.getStepZ() * (.5f - INSET);

@@ -10,3 +10,6 @@ map_Kd #belt
 newmtl grille
 map_Kd #grille
 
+newmtl light_green
+map_Kd #light_green
+

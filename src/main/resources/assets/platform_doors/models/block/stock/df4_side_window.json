@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "panel": "platform_doors:block/stock/df4_panel",
+    "cab_wall": "platform_doors:block/stock/df4_cab_wall",
+    "belt": "platform_doors:block/stock/df4_belt",
+    "light_green": "platform_doors:block/stock/df4_light_green",
+    "light_metal": "platform_doors:block/stock/df4_light_metal",
+    "glass": "platform_doors:block/stock/df4_glass",
+    "particle": "platform_doors:block/stock/df4_green"
+  },
+  "model": "platform_doors:models/block/stock/df4_side_window.obj"
+}

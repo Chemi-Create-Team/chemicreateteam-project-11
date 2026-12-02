@@ -33,6 +33,7 @@ public final class Df4BogeyRenderer implements BogeyRenderer {
     public static final PartialModel WHEELSET = partial("df4_bogie_wheelset");
     public static final PartialModel COACH_FRAME = partial("yw22c_bogie_frame");
     public static final PartialModel COACH_WHEELSET = partial("yw22c_bogie_wheelset");
+    public static final PartialModel DRIVE_FRAME = partial("yw22c_drive_bogie_frame");
 
     private final PartialModel frameModel, wheelModel;
     private final float[] axles;
@@ -51,12 +52,17 @@ public final class Df4BogeyRenderer implements BogeyRenderer {
     }
 
     public static BogeyStyle.SizeRenderer create() {
-        var r = new Df4BogeyRenderer(FRAME, WHEELSET, 1.01f, .66f, -1.55f, 0f, 1.55f);
+        var r = new Df4BogeyRenderer(FRAME, WHEELSET, .979f, .625f, -1.7f, 0f, 1.7f);
         return new BogeyStyle.SizeRenderer(r, r.visual());
     }
 
     public static BogeyStyle.SizeRenderer createCoach() {
-        var r = new Df4BogeyRenderer(COACH_FRAME, COACH_WHEELSET, .98f, .63f, -.95f, .95f);
+        var r = new Df4BogeyRenderer(COACH_FRAME, COACH_WHEELSET, .904f, .55f, -1.3f, 1.3f);
+        return new BogeyStyle.SizeRenderer(r, r.visual());
+    }
+
+    public static BogeyStyle.SizeRenderer createCoachDrive() {
+        var r = new Df4BogeyRenderer(DRIVE_FRAME, COACH_WHEELSET, .904f, .55f, -1.3f, 1.3f);
         return new BogeyStyle.SizeRenderer(r, r.visual());
     }
 

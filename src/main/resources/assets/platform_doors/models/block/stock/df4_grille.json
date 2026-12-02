@@ -8,6 +8,7 @@
     "cab_wall": "platform_doors:block/stock/df4_cab_wall",
     "belt": "platform_doors:block/stock/df4_belt",
     "grille": "platform_doors:block/stock/df4_grille",
+    "light_green": "platform_doors:block/stock/df4_light_green",
     "particle": "platform_doors:block/stock/df4_green"
   },
   "model": "platform_doors:models/block/stock/df4_grille.obj"

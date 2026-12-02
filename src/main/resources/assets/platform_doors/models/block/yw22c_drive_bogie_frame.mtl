@@ -1,0 +1,51 @@
+newmtl frame
+map_Kd #frame
+
+newmtl box
+map_Kd #box
+
+newmtl cover
+map_Kd #cover
+
+newmtl sand
+map_Kd #sand
+
+newmtl dark
+map_Kd #dark
+
+newmtl dbox
+map_Kd #dbox
+
+newmtl dspring
+map_Kd #dspring
+
+newmtl gear
+map_Kd #gear
+
+newmtl spring
+map_Kd #spring
+
+newmtl motor
+map_Kd #motor
+
+newmtl tyre
+map_Kd #tyre
+
+newmtl web
+map_Kd #web
+
+newmtl rubber
+map_Kd #rubber
+
+newmtl shoe
+map_Kd #shoe
+
+newmtl pipe
+map_Kd #pipe
+
+newmtl red
+map_Kd #red
+
+newmtl steel
+map_Kd #steel
+

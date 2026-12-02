@@ -16,6 +16,9 @@ map_Kd #glass
 newmtl wiper
 map_Kd #wiper
 
+newmtl light_green
+map_Kd #light_green
+
 newmtl roof
 map_Kd #roof
 

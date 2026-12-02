@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "platform_doors:swing_door",
-    "platform_doors:df4_door"
+    "platform_doors:df4_door",
+    "platform_doors:yw22c_end_door"
   ]
 }

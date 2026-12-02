@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "create:iron_sheet"
+  },
+  "result": {
+    "id": "platform_doors:coach_floor",
+    "count": 1
+  }
+}

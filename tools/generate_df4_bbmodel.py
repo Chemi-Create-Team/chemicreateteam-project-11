@@ -16,7 +16,7 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from df4_section import inset, lean_at
+from df4_section import inset, lean_at, SX, SY
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXTURES = ROOT / 'src/main/resources/assets/platform_doors/textures/block/stock'
@@ -349,7 +349,7 @@ def roof_front(m, headlamp=False):
     to the front. The roof rings run from the arc to the straight line z = 16 where the next roof block starts."""
     f0, f1 = plan(EAVE), plan(EAVE + 3)
     eave = ring(plan(EAVE + 3, lean=BL), 32 + SKIRT)
-    strip(m, ring(f0, EAVE), ring(f1, EAVE + 3), 'green')
+    strip(m, ring(f0, EAVE), ring(f1, EAVE + 3), 'light_green')
     cap(m, plan(32), 32, 'cab_wall', False)            # the cab ceiling (the windscreen's top runs on above it outside)
     strip(m, ring(f1, EAVE + 3)[::-1], eave[::-1], 'roof', want=(0, -1, 0), back=None)   # brow underside
     pts = plan(EAVE + 3, lean=BL)
@@ -554,8 +554,8 @@ def roof_piece(hc, x0, x1, z0, z1):
     top = [(x, 32 + roof_rise(x, hc)) for x in xs]
     xa = e32 if edge else x0
     if edge:
-        m.add([(e32, 32, z0), (e32, 32, z1), (e35, EAVE, z1), (e35, EAVE, z0)], 'green', want=(-1, 0, 0))
-        m.add([(e35, EAVE, z0), (e35, EAVE, z1), (e38, 32 + SKIRT, z1), (e38, 32 + SKIRT, z0)], 'green', want=(-1, 0, 0))
+        m.add([(e32, 32, z0), (e32, 32, z1), (e35, EAVE, z1), (e35, EAVE, z0)], 'light_green', want=(-1, 0, 0))
+        m.add([(e35, EAVE, z0), (e35, EAVE, z1), (e38, 32 + SKIRT, z1), (e38, 32 + SKIRT, z0)], 'light_green', want=(-1, 0, 0))
     for (xa_, ya), (xb, yb) in zip(top, top[1:]):
         m.add([(xa_, ya, z0), (xa_, ya, z1), (xb, yb, z1), (xb, yb, z0)], 'roof', want=(0, 1, 0), back=None)
     m.add([(xa, 32, z0), (x1, 32, z0), (x1, 32, z1), (xa, 32, z1)], 'cab_wall', want=(0, -1, 0), back=None)
@@ -624,7 +624,6 @@ def cab_groups():
 # in height and width. The design above is kept as it is and only the finished meshes are scaled: heights above the floor
 # (the floor row, y < 0, keeps its height) and every across-the-train coordinate about the centre line. The length and the
 # block cells do not change, so a cell's model reaches further up and out.
-SY = 1.1833
 
 
 def stretch(mesh, ybase=0.0, axis=0, centre=24.0):
@@ -635,7 +634,7 @@ def stretch(mesh, ybase=0.0, axis=0, centre=24.0):
     f = lambda y: (max(y + ybase, 0.0) * SY + min(y + ybase, 0.0)) - ybase
     def g(p):
         q = [p[0], f(p[1]), p[2]]
-        q[axis] = centre + (p[axis] - centre) * SY
+        q[axis] = centre + (p[axis] - centre) * SX
         return tuple(q)
     out.faces = [{**face, 'v': [g(p) for p in face['v']]} for face in mesh.faces]
     return out

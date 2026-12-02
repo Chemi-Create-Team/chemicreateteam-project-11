@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "platform_doors:yw22c_side"
+    },
+    {
+      "item": "minecraft:glass_pane"
+    },
+    {
+      "tag": "minecraft:planks"
+    }
+  ],
+  "result": {
+    "id": "platform_doors:yz22_window_left",
+    "count": 2
+  }
+}

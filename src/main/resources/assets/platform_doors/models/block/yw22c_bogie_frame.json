@@ -5,6 +5,12 @@
   "textures": {
     "frame": "platform_doors:block/df4_bogie/frame",
     "box": "platform_doors:block/df4_bogie/box",
+    "cover": "platform_doors:block/df4_bogie/cover",
+    "sand": "platform_doors:block/df4_bogie/sand",
+    "dark": "platform_doors:block/df4_bogie/dark",
+    "dbox": "platform_doors:block/df4_bogie/dbox",
+    "dspring": "platform_doors:block/df4_bogie/dspring",
+    "gear": "platform_doors:block/df4_bogie/gear",
     "spring": "platform_doors:block/df4_bogie/spring",
     "motor": "platform_doors:block/df4_bogie/motor",
     "tyre": "platform_doors:block/df4_bogie/tyre",
@@ -14,7 +20,6 @@
     "pipe": "platform_doors:block/df4_bogie/pipe",
     "red": "platform_doors:block/df4_bogie/red",
     "steel": "platform_doors:block/df4_bogie/steel",
-    "sand": "platform_doors:block/df4_bogie/sand",
     "particle": "platform_doors:block/df4_bogie/frame"
   },
   "model": "platform_doors:models/block/yw22c_bogie_frame.obj"

@@ -6,6 +6,7 @@
   "textures": {
     "green": "platform_doors:block/stock/df4_green",
     "cab_wall": "platform_doors:block/stock/df4_cab_wall",
+    "light_green": "platform_doors:block/stock/df4_light_green",
     "belt": "platform_doors:block/stock/df4_belt",
     "seal": "platform_doors:block/stock/df4_seal",
     "glass": "platform_doors:block/stock/df4_glass",

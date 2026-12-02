@@ -26,6 +26,12 @@ public final class Df4Bogeys {
         .displayName(Component.translatable("platform_doors.bogey.yw22c_two_axle"))
         .size(BogeySizes.SMALL, AllBlocks.SMALL_BOGEY, () -> Df4BogeyRenderer::createCoach)
         .build();
+    public static final BogeyStyle COACH_DRIVE_STYLE = new BogeyStyle.Builder(
+        ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "yw22c_two_axle_drive"),
+        AllBogeyStyles.STANDARD_CYCLE_GROUP)
+        .displayName(Component.translatable("platform_doors.bogey.yw22c_two_axle_drive"))
+        .size(BogeySizes.SMALL, AllBlocks.SMALL_BOGEY, () -> Df4BogeyRenderer::createCoachDrive)
+        .build();
 
     private Df4Bogeys() {}
 
@@ -34,7 +40,8 @@ public final class Df4Bogeys {
         // belongs in printable NBT. Direct writers supplied by other mods take priority.
         SafeNbtWriterRegistry.REGISTRY.registerProvider(type -> type == AllBlockEntityTypes.BOGEY.get()
             ? (entity, tag, registries) -> {
-                if (entity instanceof StandardBogeyBlockEntity bogey && (bogey.getStyle() == STYLE || bogey.getStyle() == COACH_STYLE)) {
+                if (entity instanceof StandardBogeyBlockEntity bogey && (bogey.getStyle() == STYLE || bogey.getStyle() == COACH_STYLE
+                    || bogey.getStyle() == COACH_DRIVE_STYLE)) {
                     var data = new CompoundTag();
                     data.putString("BogeyStyle", bogey.getStyle().id.toString());
                     tag.put("BogeyData", data);

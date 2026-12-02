@@ -10,6 +10,7 @@
     "wiper": "platform_doors:block/stock/df4_wiper",
     "green": "platform_doors:block/stock/df4_green",
     "glass": "platform_doors:block/stock/df4_glass",
+    "light_green": "platform_doors:block/stock/df4_light_green",
     "roof": "platform_doors:block/stock/df4_roof",
     "particle": "platform_doors:block/stock/df4_roof"
   },

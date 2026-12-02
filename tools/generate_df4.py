@@ -5,13 +5,17 @@ import math
 import random
 import struct
 import zlib
+import sys
 
 BASE = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/platform_doors'
 ART = BASE / 'textures/block/stock'
 MODELS = BASE / 'models/block/stock'
 ART.mkdir(parents=True, exist_ok=True)
 MODELS.mkdir(parents=True, exist_ok=True)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from df4_section import SY
 DIRECTIONS = ('north', 'south', 'east', 'west', 'up', 'down')
+CAP = 15.2   # top line of the cab side windows (design y in the upper row): the body is light green above it (1.15.0)
 
 
 def rgba(value):
@@ -84,9 +88,36 @@ def front_tiles(emblem):
         texture(name, canvas)
 
 
+def decal(name, w, h, lines, plate=None):
+    """Lettering tile: the panel's green with cream CJK / ASCII text from the bitmap face of WenQuanYi Zen Hei (Sharp: crisp at
+    small sizes) and an optional red plate. lines = (text, size, x, y); plate = (x0, y0, x1, y1)."""
+    from PIL import Image, ImageDraw, ImageFont
+    font = '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'
+    img = Image.new('RGBA', (w, h), rgba('2b5c42'))
+    base = art('panel', '2b5c42', 3)
+    for y in range(h):
+        for x in range(w):
+            img.putpixel((x, y), base[y % 16][x % 16])
+    d = ImageDraw.Draw(img)
+    d.fontmode = '1'
+    for text, size, x, y in lines:
+        d.text((x, y), text, font=ImageFont.truetype(font, size, index=2), fill=rgba('f1ead2'))
+    if plate:
+        d.rectangle(plate, fill=rgba('b3261e'), outline=rgba('d9d2b8'))
+        x0, y0, x1, y1 = plate
+        d.line((x0 + 2, (y0 + y1) // 2, x1 - 2, (y0 + y1) // 2), fill=rgba('e8dfc2'))
+    texture(name, [[tuple(img.getpixel((x, y))) for x in range(w)] for y in range(h)])
+
+
+def lettering():
+    # Both tiles cover a whole lower side panel (16 x 16 design px, 20.8 px tall once stretched by SY): about 2 texels per px.
+    decal('number_side', 32, 42, [('东风4', 11, 2, 13), ('2110', 12, 4, 25)], plate=(21, 5, 28, 9))
+    decal('depot_side', 32, 42, [('上局', 12, 4, 11), ('沪段', 12, 4, 25)])
+
+
 def paint():
-    colors = {'green': '2b5c42', 'light_green': '4a8a63', 'belt': 'a6e2c4',
-              'roof': '77827a', 'roof_seam': '666f68', 'seal': '222e30',
+    colors = {'green': '2b5c42', 'light_green': '7ebea0', 'belt': 'a6e2c4',
+              'roof': '7ebea0', 'roof_seam': '5f9a7c', 'seal': '222e30',
               'metal': '666d68', 'light_metal': 'b0b2a4', 'sill': '414941',
               'cab': '859186', 'cab_wall': 'a4ab97', 'red': 'a34639', 'plow': 'c8472a',
               'engine': '595950', 'cast': '3a3e39', 'pipe': '73776c', 'lens': 'f2e4a7'}
@@ -117,6 +148,20 @@ def paint():
         rect(louvre, x, 0, x, 15, '173a25')
         rect(louvre, x + 1, 0, x + 1, 15, '47875e')
     texture('louvre', louvre)
+    # Mesh louvre: a dark lattice of light wire diagonals (1.15.0 hood side).
+    mesh = art('mesh', '1c2923', 2)
+    for i in range(0, 16, 4):
+        for k in range(16):
+            dot(mesh, (i + k) % 16, k, '9aa89c'); dot(mesh, (i - k) % 16, k, '6f7e72')
+    texture('mesh', mesh)
+    # Roof walkway: dark plate with a light grating of square holes.
+    walk = art('walkway', '59615a', 2)
+    for y in range(0, 16, 3):
+        line(walk, 0, y, 15, y, 'a4aca2')
+    for x in range(1, 16, 3):
+        line(walk, x, 0, x, 15, '7f877e')
+    texture('walkway', walk)
+    lettering()
     glass = art('glass', '00000000')
     for x, y in ((0, 2), (1, 1), (2, 0), (11, 15), (12, 14), (13, 13), (15, 11)):
         dot(glass, x, y, 'b6d3cb')
@@ -145,8 +190,9 @@ def paint():
     rect(plate, 0, 2, 15, 2, 'c4886c')
     rect(plate, 0, 12, 15, 12, '612c24')
     digits = {'1':['010','110','010','010','111'], '9':['111','101','111','001','111'],
-              '5':['111','100','111','001','111'], '8':['111','101','111','101','111']}
-    for i, c in enumerate('1958'):
+              '5':['111','100','111','001','111'], '8':['111','101','111','101','111'],
+              '2':['111','001','111','100','111'], '0':['111','101','101','101','111']}
+    for i, c in enumerate('2110'):   # 1.15.0: loco 2110, as on the cab sides
         for y, row in enumerate(digits[c]):
             for x, bit in enumerate(row):
                 if bit == '1':
@@ -317,26 +363,91 @@ def cooling_intake():
     return louvre_panel(13.6, 2.4, 'louvre')
 
 
+def cap():
+    # The light-green band above the top line of the cab windows (design y 15.2..16 of the upper row).
+    return box((0, CAP, -1.95), (16, 16, -1.75), 'light_green')
+
+
+def hood_wall(openings, glazing):
+    # Upper hood wall with rectangular openings [(x0, y0, x1, y1)]: panel slabs around them, mint belt, light-green cap.
+    xs = sorted({0, 16, *[o[0] for o in openings], *[o[2] for o in openings]})
+    el = [box((0, 0, -1.75), (16, 16, 1), 'panel', faces={'south': 'cab_wall'}) if not openings else
+          box((0, 0, -1.75), (16, min(o[1] for o in openings), 1), 'panel', faces={'south': 'cab_wall'}),
+          box((0, 0, -1.95), (16, BAND, -1.75), 'belt'), cap()]
+    if openings:
+        y0, y1 = min(o[1] for o in openings), max(o[3] for o in openings)
+        el.append(box((0, y1, -1.75), (16, 16, 1), 'panel', faces={'south': 'cab_wall'}))
+        for a, b in zip(xs, xs[1:]):
+            if not any(o[0] <= a and b <= o[2] for o in openings):
+                el.append(box((a, y0, -1.75), (b, y1, 1), 'panel', faces={'south': 'cab_wall'}))
+    return el + glazing
+
+
+def sash(x0, y0, x1, y1, t=.9):
+    # Silver window sash: four bars standing proud of the skin around the opening (x0..x1, y0..y1 = outer edge of the bars).
+    return [box((x0, y0, -1.95), (x1, y0 + t, -1.6), 'light_metal'), box((x0, y1 - t, -1.95), (x1, y1, -1.6), 'light_metal'),
+            box((x0, y0 + t, -1.95), (x0 + t, y1 - t, -1.6), 'light_metal'), box((x1 - t, y0 + t, -1.95), (x1, y1 - t, -1.6), 'light_metal')]
+
+
+def side_window():
+    # Square hood window (13.4 px wide, 13.6 px tall once stretched by SY) with a silver sash and a mullion.
+    pane = (2.2, 5.4, 13.8, 14.1)
+    return hood_wall([pane], sash(1.3, 4.5, 14.7, 15.0) + [box((7.6, 5.4, -1.95), (8.4, 14.1, -1.6), 'light_metal'),
+            box((pane[0], pane[1], -.3), (pane[2], pane[3], 0), 'glass', faces={'north': stamp('glass'), 'south': stamp('glass')})])
+
+
+def small_window(left=False):
+    # Half of the small window in the middle of the hood: it straddles two cells; this half has its outer sash at the cell's
+    # +x edge (left=False) or -x edge. The window is 10.4 px wide and square after the stretch.
+    flip = (lambda x: 16 - x) if left else (lambda x: x)
+    fix = lambda e: {**e, 'from': [min(flip(e['from'][0]), flip(e['to'][0])), *e['from'][1:]],
+                     'to': [max(flip(e['from'][0]), flip(e['to'][0])), *e['to'][1:]]}
+    pane = (11.6, 6.2, 16, 12.2)
+    bars = sash(10.8, 5.4, 16, 13.0, .8)[:3]
+    el = hood_wall([pane], bars + [box((pane[0], pane[1], -.3), (pane[2], pane[3], 0), 'glass',
+                                       faces={'north': stamp('glass'), 'south': stamp('glass')})])
+    # the slab to the left of the opening is the cell's plain wall; hood_wall adds it as the span 0..11.2
+    return [fix(e) for e in el] if left else el
+
+
+def mesh_louvre():
+    # Upper hood wall with a stainless mesh screen in a silver frame.
+    return hood_wall([], []) + [box((1.2, 4.6, -1.95), (14.8, 15.0, -1.75), 'light_metal'),
+            box((2.0, 5.4, -2.0), (14.0, 14.2, -1.7), 'mesh', faces={'north': ('mesh', [0, 0, 16, 16])})]
+
+
+def side_number():
+    # Lower side panel with the cab number "东风4 2110" and the small red builder's plate (decal tile number_side).
+    return [box((0, 0, -1.75), (16, 16, 1), 'panel', faces={'south': 'cab_wall'}),
+            box((0, 0, -1.95), (16, 16, -1.75), None, faces={'north': ('number_side', [0, 0, 16, 16])})]
+
+
+def side_depot():
+    # Lower side panel with the depot lettering "上局沪段" (decal tile depot_side).
+    return [box((0, 0, -1.75), (16, 16, 1), 'panel', faces={'south': 'cab_wall'}),
+            box((0, 0, -1.95), (16, 16, -1.75), None, faces={'north': ('depot_side', [0, 0, 16, 16])})]
+
+
 def upper_louvre():
     # Upper equipment-room louvre panel above the mint belt.
     return [box((0, 0, -1.75), (16, 16, 1), 'panel', faces={'south': 'cab_wall'}),
             box((0, 0, -1.95), (16, BAND, -1.75), 'belt'),
-            box((0, BAND, -1.95), (1.4, 16, -1.75), 'panel'), box((14.6, BAND, -1.95), (16, 16, -1.75), 'panel'),
-            box((1.4, BAND, -1.95), (14.6, 6.2, -1.75), 'panel'), box((1.4, 15, -1.95), (14.6, 16, -1.75), 'panel'),
-            box((1.4, 6.2, -1.95), (14.6, 15, -1.75), 'grille', faces={'north': ('grille', [0, 0, 16, 16])})]
+            box((0, BAND, -1.95), (1.4, CAP, -1.75), 'panel'), box((14.6, BAND, -1.95), (16, CAP, -1.75), 'panel'),
+            box((1.4, BAND, -1.95), (14.6, 6.2, -1.75), 'panel'), box((1.4, 15, -1.95), (14.6, CAP, -1.75), 'panel'),
+            box((1.4, 6.2, -1.95), (14.6, 15, -1.75), 'grille', faces={'north': ('grille', [0, 0, 16, 16])}), cap()]
 
 
 def plain_upper():
     # Upper wall without louvres (cab side wall): mint belt, flat panel above.
     return [box((0, 0, -1.75), (16, 16, 1.35), 'panel', faces={'south': 'cab_wall'}),
             box((0, 0, -1.95), (16, BAND, -1.75), 'belt'),
-            box((0, BAND, -1.95), (1.4, 16, -1.75), 'panel'), box((14.6, BAND, -1.95), (16, 16, -1.75), 'panel')]
+            box((0, BAND, -1.95), (1.4, CAP, -1.75), 'panel'), box((14.6, BAND, -1.95), (16, CAP, -1.75), 'panel'), cap()]
 
 
 def cab_window():
     # Big cab side window above the belt; silver sill and grab rails.
     panels = [box((0, 0, -1.75), (16, 4.4, 1.35), 'green', faces={'south': 'cab_wall'}),
-              box((0, 15.2, -1.75), (16, 16, 1.35), 'green', faces={'south': 'cab_wall'}),
+              box((0, CAP, -1.75), (16, 16, 1.35), 'light_green', faces={'south': 'cab_wall'}),
               box((0, 0, -1.95), (16, BAND, -1.75), 'belt'),
               box((0, 4.4, -1.75), (1.2, 15.2, 1.35), 'seal'), box((14.8, 4.4, -1.75), (16, 15.2, 1.35), 'seal'),
               box((1.2, 4.4, -.3), (14.8, 15.2, 0), 'glass', faces={'north': stamp('glass'), 'south': stamp('glass')}),
@@ -359,11 +470,18 @@ def hatch():
 
 # Underframe equipment slung from the skirted side panels (the cell hangs below the floor: y < 0 is under the solebar).
 def tank_side():
-    # Fuel tank: eight-sided section, light grey, three straps per cell.
-    tank = [box((0,-3,14.8),(16,6,32),'underframe'), box((0,-5,17.2),(16,-3,29.6),'underframe'),
-            box((0,-4,15.4),(16,-3,17.2),'underframe')]
-    for x in (0, 7.4, 15):
+    # Fuel tank (light green like the roof and the bogie frames): eight-sided section, straps and an inspection lid with its level
+    # gauge. Every cell is the same and symmetric about its centre (x 8), so the tank reads the same on both sides and
+    # mirrored about its own centre, whatever the number of cells.
+    tank = [box((0,-3,14.8),(16,6,32),'light_green'), box((0,-5,17.2),(16,-3,29.6),'light_green'),
+            box((0,-4,15.4),(16,-3,17.2),'light_green')]
+    for x in (0, 3, 12, 15):
         tank.append(box((x,-4.2,14.6),(x+1,6,32),'metal'))
+    tank += [box((5.2,-2.4,14.2),(10.8,2.2,14.8),'metal'), box((5.8,-1.8,14.0),(10.2,1.6,14.2),'light_metal'),   # inspection lid
+             box((7.2,-.2,13.8),(8.8,.8,14.0),'sill')]                                                       # its handle
+    tank += [box((x,y,14.0),(x+.8,y+.8,14.2),'sill') for x in (5.6, 9.6) for y in (-2.2, 1.4)]              # lid bolts
+    tank += [box((6.6,3.0,14.2),(9.4,5.8,14.8),'metal'),                                                      # level gauge: bezel,
+             box((7.0,3.4,14.0),(9.0,5.4,14.2),'light_metal'), box((7.8,3.6,13.9),(8.2,5.0,14.0),'seal')]  # dial and needle
     return tank
 
 
@@ -390,10 +508,6 @@ def reservoir_side():
 def lower_corner(port):
     # Driver's worktop and instruments (port) and the cab number on the side. The mesh shell is the wall.
     el = []
-    side = box((-1.9, 4.2, 10.2), (-1.4, 10.6, 15.8), 'green', faces={'west': stamp('cab_number')})
-    if not port:
-        side = box((17.4, 4.2, 10.2), (17.9, 10.6, 15.8), 'green', faces={'east': stamp('cab_number')})
-    el.append(side)
     if port:
         el += [box((4.5, 0, 6.8), (14.5, 8.2, 9.8), 'cab'),   # the lower front recedes (elevation profile): the desk body stands behind it
                
@@ -426,13 +540,30 @@ def pilot_details():
     return el
 
 
+def crown(hc):
+    # Local height of the roof crown in its cell: the mesh is the design (floor + 32 + hc) scaled by SY (roof cells start at 32).
+    return (32 + hc) * SY - 32
+
+
 def roof_details(kind):
-    # Hand-written fittings on the roof crown: the two cab seams, the hood ridge band, the radiator fan.
+    # Hand-written fittings on the roof crown (heights are the stretched ones): the two cab seams, the hood's long narrow
+    # walkway (running board) and the cooling fan covers with their relief (rim, guard bars, hub, bridge over the walkway line).
     if kind == 'cab':
-        return [box((5.5, CAB_HC - .4, 0), (6.3, CAB_HC + .3, 16), 'roof_seam'), box((9.7, CAB_HC - .4, 0), (10.5, CAB_HC + .3, 16), 'roof_seam')]
-    if kind == 'fan':
-        return [box((.7, HOOD_HC - .8, .65), (15.3, HOOD_HC + 1.8, 15.35), 'roof_seam', faces={'up': stamp('roof_fan')})]
-    return [box((5, HOOD_HC - .4, 0), (11, HOOD_HC + .5, 16), 'roof_seam')]
+        c = crown(CAB_HC)
+        return [box((5.5, c - .2, 0), (6.3, c + .5, 16), 'roof_seam'), box((9.7, c - .2, 0), (10.5, c + .5, 16), 'roof_seam')]
+    c = crown(HOOD_HC)
+    walk = [box((5.6, c - .2, 0), (10.4, c + .9, 16), 'walkway', faces={'up': stamp('walkway')}),
+            box((5.4, c - .2, 0), (5.8, c + 1.5, 16), 'light_metal'), box((10.2, c - .2, 0), (10.6, c + 1.5, 16), 'light_metal')]
+    if kind != 'fan':
+        return walk
+    top = c + 3.2
+    fan = [box((.7, c - .6, .65), (15.3, c + 2.4, 15.35), 'roof_seam', faces={'up': stamp('roof_fan')}),            # cover
+           box((.7, c + 2.4, .65), (15.3, top, 1.6), 'metal'), box((.7, c + 2.4, 14.4), (15.3, top, 15.35), 'metal'),   # rim
+           box((.7, c + 2.4, 1.6), (1.6, top, 14.4), 'metal'), box((14.4, c + 2.4, 1.6), (15.3, top, 14.4), 'metal'),
+           box((1.6, c + 2.4, 7.4), (14.4, c + 3.0, 8.6), 'light_metal'),                                         # guard bars
+           box((7.4, c + 2.4, 1.6), (8.6, c + 3.0, 14.4), 'light_metal'),
+           box((6.4, c + 2.4, 6.4), (9.6, c + 3.8, 9.6), 'cast')]                                                   # hub
+    return fan + [box((5.6, c + 2.4, 0), (10.4, c + 2.9, .65), 'walkway'), box((5.6, c + 2.4, 15.35), (10.4, c + 2.9, 16), 'walkway')]
 
 
 def door_leaf(half, hinge):
@@ -442,7 +573,7 @@ def door_leaf(half, hinge):
     # upper: a window as big as the cab side window next to it (eave band to the mint belt), as in the side-view photo
     leaf = [box((0,0,-1.65),(16,16,1.5),'panel',faces={'south':'cab_wall'})] if half == 'lower' else [
         box((0,0,-1.65),(16,4.4,1.5),'panel',faces={'south':'cab_wall'}),
-        box((0,15.2,-1.65),(16,16,1.5),'panel',faces={'south':'cab_wall'}),
+        box((0,15.2,-1.65),(16,16,1.5),'light_green',faces={'south':'cab_wall'}),
         box((0,4.4,-1.65),(2.0,15.2,1.5),'panel',faces={'south':'cab_wall'}),
         box((14.0,4.4,-1.65),(16,15.2,1.5),'panel',faces={'south':'cab_wall'}),
         box((2.0,4.4,-1.72),(14.0,5.0,1.52),'light_metal'), box((2.0,14.6,-1.72),(14.0,15.2,1.52),'light_metal'),

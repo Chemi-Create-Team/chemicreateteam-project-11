@@ -86,7 +86,7 @@ public final class SwingDoorGameTests {
         for (var name : new String[] {"yw22c", "df4b_yw22c"}) {
             var template = manager.getOrCreate(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "trains/" + name));
             long count = template.filterBlocks(BlockPos.ZERO, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), PlatformDoors.SWING_DOOR.get()).size();
-            h.assertTrue(count == 12, name + " has six swing doors of two blocks, found " + count);
+            h.assertTrue(count == 4, name + " has two gangway swing doors of two blocks (the side doors are L-shaped end doors since 1.15.0), found " + count);
         }
         h.succeed();
     }
@@ -105,5 +105,40 @@ public final class SwingDoorGameTests {
             h.assertTrue(!h.getBlockState(pos).getValue(DoorBlock.OPEN), "Losing power closes the door");
             h.succeed();
         });
+    }
+
+    private static boolean occupied(net.minecraft.world.phys.shapes.VoxelShape shape, Direction leaf, Direction wall, double a, double b) {
+        double x = .5 + leaf.getStepX() * a + wall.getStepX() * b, z = .5 + leaf.getStepZ() * a + wall.getStepZ() * b;
+        return shape.toAabbs().stream().anyMatch(box -> box.contains(x, .5, z));
+    }
+
+    @GameTest(template = "test_empty", timeoutTicks = 10)
+    public static void theEndDoorIsAnLShapedTrainDoor(GameTestHelper h) {
+        var block = PlatformDoors.END_DOOR.get();
+        var train = (DoorBlock) AllBlocks.TRAIN_DOOR.get();
+        h.assertTrue(block instanceof SlidingDoorBlock && block.type().doorOpen() == train.type().doorOpen()
+            && MovementBehaviour.REGISTRY.get(block) instanceof SlidingDoorMovementBehaviour, "End door is a Create train door");
+        // facing, hinge for the four corners (x0,z0), (x0,z27), (x2,z0), (x2,z27); the wall is on the hinge side.
+        Object[][] corners = {{Direction.EAST, net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT},
+            {Direction.EAST, net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT},
+            {Direction.WEST, net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT},
+            {Direction.WEST, net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT}};
+        Direction[] walls = {Direction.NORTH, Direction.SOUTH, Direction.NORTH, Direction.SOUTH};
+        for (int i = 0; i < 4; i++) {
+            var facing = (Direction) corners[i][0];
+            var hinge = (net.minecraft.world.level.block.state.properties.DoorHingeSide) corners[i][1];
+            var leaf = facing.getOpposite();
+            var wall = walls[i];
+            var state = block.defaultBlockState().setValue(DoorBlock.FACING, facing).setValue(DoorBlock.HINGE, hinge);
+            var closed = state.getShape(h.getLevel(), BlockPos.ZERO);
+            var open = state.setValue(DoorBlock.OPEN, true).getShape(h.getLevel(), BlockPos.ZERO);
+            double edge = .5 - 1.5 / 16;
+            h.assertTrue(occupied(closed, leaf, wall, 0, .5 - 2. / 16) && occupied(closed, leaf, wall, edge, -.2)
+                && !occupied(closed, leaf, wall, 0, -.2), "Closed end door is L shaped at corner " + i);
+            h.assertTrue(occupied(open, leaf, wall, 0, .5 - 2. / 16) && !occupied(open, leaf, wall, edge, -.2)
+                && occupied(open, leaf, wall, .5 - 5. / 16, .5 - 5.5 / 16) && !occupied(open, leaf, wall, 0, -.2),
+                "Open end door keeps the wall and the leaf lies along it, side opening clear, at corner " + i);
+        }
+        h.succeed();
     }
 }

@@ -3,6 +3,9 @@
 Seats stand in the outer floor columns of a 3-block car. The wall's inner face is 1.5 px inside its column, and the
 central aisle is 10 px wide (x 19..29 of the 48 px floor), so a seat reaches from the wall to AISLE_EDGE px, i.e. 3 px
 into the middle column. HardSeatBlock.WALL_FACE and AISLE_OVERHANG repeat these numbers.
+The 22-series coach floor top is 12 px above the bogey-row base, i.e. 4 px below the base of the cell the seat stands in (row 1),
+so the legs reach down FLOOR_DROP px below the block to stand on the floor. The Create seat entity (and so the passenger) stays at
+the cell base, which puts the cushion 12 px over the floor and the feet 4 px above it.
 """
 from pathlib import Path
 import json
@@ -10,7 +13,7 @@ import random
 from PIL import Image
 from generate_yw22c import box, ASSETS
 
-WALL_FACE, AISLE_EDGE = 1.5, 19.0
+WALL_FACE, AISLE_EDGE, FLOOR_DROP = 1.5, 19.0, 4
 TEXTURES = ASSETS / "textures/block"
 MATERIALS = {  # name: (base rgb, noise)
     "fabric": ((95, 115, 165), 7), "shade": ((60, 74, 118), 5),
@@ -37,8 +40,8 @@ def elements(right):
         bx(b - .6, 6, 13.8, b, 23.2, 16, "chrome"),        # chrome edge on the aisle end
         bx(a, 6, 7.2, b, 8, 14, "fabric"),                 # cushion
         bx(a, 6.4, 6, b, 7.8, 7.2, "shade"),               # rolled front edge
-        bx(a, 0, 8, a + 1.4, 6, 13, "steel"),              # wall-side support
-        bx(b - 1.4, 0, 8, b, 6, 13, "steel"),              # aisle-side leg
+        bx(a, -FLOOR_DROP, 8, a + 1.4, 6, 13, "steel"),              # wall-side support
+        bx(b - 1.4, -FLOOR_DROP, 8, b, 6, 13, "steel"),              # aisle-side leg
         bx(a + 1.4, 4, 9.5, b - 1.4, 5, 11.5, "steel")]    # cross rail
 
 def write(name, parts):

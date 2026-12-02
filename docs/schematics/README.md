@@ -1,12 +1,14 @@
-# DF4B・YW22C の組立設計図
+# DF4B・YW22C・YZ22 の組立設計図
 
-3枚とも Create の設計図台で読み込める圧縮 NBT です。同じファイルがMODに組み込まれています。
+全て Create の設計図台で読み込める圧縮 NBT です。同じファイルがMODに組み込まれています。
 
 | 車両 | 設計図 | 長さ | 小型台車の位置 |
 | --- | --- | ---: | --- |
 | DF4B 機関車 | [df4b.nbt](../../src/main/resources/data/platform_doors/structure/trains/df4b.nbt?raw=true) | 21ブロック | 3、17 |
-| YW22C 硬臥車 | [yw22c.nbt](../../src/main/resources/data/platform_doors/structure/trains/yw22c.nbt?raw=true) | 24ブロック（妻面の外板は両端のブロックから2pxずつ張り出す） | 3、20 |
+| YW22C 硬臥車 | [yw22c.nbt](../../src/main/resources/data/platform_doors/structure/trains/yw22c.nbt?raw=true) | 28ブロック（1.15.0から。妻面は端のブロックの境界にそろい、幌だけが6px張り出す） | 3、24 |
 | DF4B ＋ YW22C | [df4b_yw22c.nbt](../../src/main/resources/data/platform_doors/structure/trains/df4b_yw22c.nbt?raw=true) | 46ブロック | 3、17、25、42 |
+| YZ22 硬座車 | [yz22.nbt](../../src/main/resources/data/platform_doors/structure/trains/yz22.nbt?raw=true) | 28ブロック（YW22Cと同じ車体。座席44席） | 3、24 |
+| DF4B ＋ YW22C ＋ YZ22 | [df4b_yw22c_yz22.nbt](../../src/main/resources/data/platform_doors/structure/trains/df4b_yw22c_yz22.nbt?raw=true) | 82ブロック（24＋1＋28＋1＋28） | 5、18、28、49、57、78 |
 
 位置は、先頭端のブロックを0として後ろへ数えます。編成の2両は間に1ブロックのすき間があり、車体ごとに別々の接着範囲を収録しています。客車だけを置いた場合は、運転台のある車両を同じ駅の編成範囲に追加してください。
 

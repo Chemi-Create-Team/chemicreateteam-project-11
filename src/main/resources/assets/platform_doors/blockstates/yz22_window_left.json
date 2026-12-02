@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "platform_doors:block/stock/yz22_window_left"
+    },
+    "facing=east": {
+      "model": "platform_doors:block/stock/yz22_window_left",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "platform_doors:block/stock/yz22_window_left",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "platform_doors:block/stock/yz22_window_left",
+      "y": 270
+    }
+  }
+}

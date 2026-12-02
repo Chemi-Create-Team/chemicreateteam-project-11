@@ -4,6 +4,24 @@ map_Kd #frame
 newmtl box
 map_Kd #box
 
+newmtl cover
+map_Kd #cover
+
+newmtl sand
+map_Kd #sand
+
+newmtl dark
+map_Kd #dark
+
+newmtl dbox
+map_Kd #dbox
+
+newmtl dspring
+map_Kd #dspring
+
+newmtl gear
+map_Kd #gear
+
 newmtl spring
 map_Kd #spring
 
@@ -30,7 +48,4 @@ map_Kd #red
 
 newmtl steel
 map_Kd #steel
-
-newmtl sand
-map_Kd #sand
 

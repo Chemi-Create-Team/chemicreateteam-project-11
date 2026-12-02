@@ -1,5 +1,5 @@
-newmtl green
-map_Kd #green
+newmtl light_green
+map_Kd #light_green
 
 newmtl cab_wall
 map_Kd #cab_wall

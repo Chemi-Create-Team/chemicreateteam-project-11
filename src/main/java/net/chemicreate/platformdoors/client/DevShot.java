@@ -42,6 +42,9 @@ final class DevShot {
     private static final String OPEN = System.getProperty("platform_doors.openWorld");
     /** With -Dplatform_doors.loco=1 only the locomotive reference shots are taken (3/4 front, side, cab, front, far, bogies, low 3/4, top, high 3/4). */
     private static final boolean LOCO = System.getProperty("platform_doors.loco") != null;
+    /** With -Dplatform_doors.yz22=1 the YZ22 seat coach alone (trains/yz22) is placed and shot: side, aisle, a bay, the end, the lettering. */
+    private static final boolean YZ22 = System.getProperty("platform_doors.yz22") != null;
+    private static final String TRAIN = YZ22 ? "trains/yz22" : "trains/df4b_yw22c";
     private static int tick = -1, wait;
     private static boolean created;
 
@@ -85,19 +88,19 @@ final class DevShot {
                 case 1 -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1600, 960);
                 case 100 -> server.execute(() -> setup(server));
                 case 200 -> server.execute(() -> assemble(server, true));
-                case 280 -> cam(server, 8, -56.9, 19.5, 35, 3);
+                case 280 -> cam(server, 9.5, -56.4, 19.0, 35, 3);
                 case 340 -> shot(mc, "df4_34.png");
-                case 350 -> cam(server, -9, -57.2, 34.5, -90, 1);
+                case 350 -> cam(server, -12, -57.0, 35.0, -90, 1);
                 case 410 -> shot(mc, "df4_side.png");
-                case 420 -> cam(server, 1.5, -57.9, 27.5, 180, 12);
+                case 420 -> cam(server, 1.5, -57.2, 27.5, 180, 12);
                 case 480 -> shot(mc, "df4_cab.png");
-                case 490 -> cam(server, 1.5, -59.2, 15.5, 0, 1);
+                case 490 -> cam(server, 1.5, -58.8, 14.5, 0, 1);
                 case 550 -> shot(mc, "df4_front.png");
-                case 560 -> cam(server, 12, -55.0, 6, 28, 6);
+                case 560 -> cam(server, 14, -54.0, 5, 28, 6);
                 case 620 -> shot(mc, "df4_far.png");
-                case 640 -> cam(server, -3.0, -60.6, 22.0, -56, -4);
+                case 640 -> cam(server, -3.0, -60.6, 25.5, -56, -4);
                 case 700 -> shot(mc, "df4_bogie.png");
-                case 710 -> cam(server, -3.2, -60.5, 27.2, -90, -2);
+                case 710 -> cam(server, -3.2, -60.5, 28.5, -90, -2);
                 case 770 -> shot(mc, "df4_bogie2.png");
                 case 780 -> look(server, 4.3, -61.4, 17.7, 2.0, -59.4, 23); // low front 3/4, like the reference photo
                 case 840 -> shot(mc, "df4_34low.png");
@@ -119,7 +122,35 @@ final class DevShot {
                 case 1500 -> shot(mc, "df4_front_ref2_1.png");
                 case 1530 -> look(server, -0.3, -60.4, 21.8, 1.5, -58.6, 27.0);
                 case 1560 -> shot(mc, "df4_front_ref2_2.png");
+                case 1565 -> look(server, 6.0, -50.5, 33.0, 1.5, -54.5, 38.5); // hood roof: walkway and the cooling fan covers
+                case 1600 -> shot(mc, "df4_roof.png");
                 case 1620 -> mc.stop();
+                default -> { }
+            }
+            return;
+        }
+        if (YZ22) {   // the coach stands at BASE (world x 0..2, z 23..50): floor top y -58.25, aisle x 1.5
+            switch (tick) {
+                case 1 -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1600, 900);
+                case 100 -> server.execute(() -> setup(server));
+                case 200 -> server.execute(() -> assemble(server, true));
+                case 280 -> cam(server, -24, -55.5, 37, -90, 3);
+                case 340 -> shot(mc, "yz22_side.png");
+                case 350 -> cam(server, 1.5, -58.25, 25.2, 0, 2);
+                case 410 -> shot(mc, "yz22_aisle.png");
+                case 420 -> cam(server, 1.5, -58.45, 33.0, 90, 14);
+                case 480 -> shot(mc, "yz22_bay_west.png");
+                case 490 -> cam(server, 1.5, -58.45, 33.0, -90, 14);
+                case 550 -> shot(mc, "yz22_bay_east.png");
+                case 560 -> cam(server, 1.5, -58.25, 49.0, 180, 2);
+                case 620 -> shot(mc, "yz22_aisle_back.png");
+                case 630 -> cam(server, -9, -57.2, 56, -148, 8);
+                case 690 -> shot(mc, "yz22_end.png");
+                case 700 -> cam(server, -6, -56.6, 28, -90, 0);
+                case 760 -> shot(mc, "yz22_lettering.png");
+                case 770 -> cam(server, 4.5, -57.8, 32.0, 120, 22);
+                case 830 -> shot(mc, "yz22_bay_close.png");
+                case 840 -> mc.stop();
                 default -> { }
             }
             return;
@@ -128,23 +159,23 @@ final class DevShot {
             case 1 -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1200, 720);
             case 100 -> server.execute(() -> setup(server));
             case 200 -> server.execute(() -> assemble(server, true));
-            case 280 -> cam(server, -17.5, -55.5, 57, -90, 3);
+            case 280 -> cam(server, -17.5, -55.5, 62, -90, 3);
             case 340 -> shot(mc, "train_side.png");
-            case 350 -> cam(server, -7, -58, 57, -90, 8);
+            case 350 -> cam(server, -7, -58, 62, -90, 8);
             case 410 -> shot(mc, "train_side_close.png");
-            case 420 -> cam(server, 2.5, -56.9, 49, 0, -8);
+            case 420 -> cam(server, 2.5, -58.3, 50.5, 0, -8);
             case 480 -> shot(mc, "train_inside.png");
-            case 490 -> cam(server, 1.5, -56.9, 66, 180, 0);
+            case 490 -> cam(server, 2.5, -58.3, 72.5, 180, 0);
             case 550 -> shot(mc, "train_inside2.png");
-            case 560 -> cam(server, -12, -52, 57, -90, 25);
+            case 560 -> cam(server, -12, -52, 62, -90, 25);
             case 565 -> shot(mc, "train_high.png");
-            case 570 -> cam(server, -12, -55, 78, -145, 6);
+            case 570 -> cam(server, -12, -55, 85, -145, 6);
             case 630 -> shot(mc, "yw22c-exterior.png");
             case 640 -> cam(server, -12, -55.2, 19, -44, 8);
             case 700 -> shot(mc, "df4b-exterior.png");
             case 710 -> cam(server, 1.5, -56.9, 27.5, 180, 12);
             case 770 -> shot(mc, "df4b-desk.png");
-            case 780 -> cam(server, 2.5, -56.9, 56, 0, 3);
+            case 780 -> cam(server, 2.5, -58.3, 55.5, 0, 3);
             case 840 -> shot(mc, "yw22c-berths.png");
             case 850 -> { server.execute(() -> doorSetup(server)); cam(server, 10.5, -60.7, 37.0, 0, 0); }
             case 890 -> shot(mc, "door_front.png");
@@ -157,14 +188,14 @@ final class DevShot {
             case 975 -> shot(mc, "door_open.png");
             case 976 -> cam(server, 8.8, -60.6, 42.9, -140, 0);
             case 1000 -> shot(mc, "door_open_back.png");
-            case 1005 -> cam(server, -4.4, -56.3, 46.5, -90, 4);
+            case 1005 -> cam(server, -4.4, -56.6, 49.5, -90, 4);
             case 1060 -> shot(mc, "train_door_closed.png");
             case 1061 -> server.execute(() -> stationDoors(server, DoorControl.ALL));
             case 1068 -> shot(mc, "train_door_swing1.png");
             case 1071 -> shot(mc, "train_door_swing2.png");
             case 1074 -> shot(mc, "train_door_swing3.png");
             case 1100 -> shot(mc, "train_door_open.png");
-            case 1105 -> cam(server, -5.6, -56.3, 41.2, -58, 6);
+            case 1105 -> cam(server, -5.6, -56.6, 44.5, -58, 6);
             case 1165 -> shot(mc, "train_doors_side.png");
             case 1175 -> server.execute(() -> seatSetup(server));
             case 1176 -> cam(server, 101.5, SEAT_Y + 1.7, 100.5, 0, 6);
@@ -173,26 +204,35 @@ final class DevShot {
             case 1280 -> shot(mc, "seat_closeup.png");
             case 1281 -> cam(server, 96, SEAT_Y + 4, 106, -75, 30);
             case 1320 -> shot(mc, "seat_high.png");
-            case 1330 -> cam(server, -12, -56.2, 52.5, -90, 0);
+            case 1330 -> cam(server, -12, -56.2, 57.5, -90, 0);
             case 1380 -> shot(mc, "win_side.png");
-            case 1381 -> cam(server, -5.2, -55.7, 49, -90, 2);
+            case 1381 -> cam(server, -4.2, -56.6, 56.5, -90, 0);
             case 1430 -> shot(mc, "win_close.png");
-            case 1431 -> cam(server, -3.6, -52.3, 72.6, -130, 9);
+            case 1431 -> cam(server, -3.6, -52.3, 79.6, -130, 9);
             case 1480 -> shot(mc, "roof_end.png");
             case 1481 -> cam(server, -4.2, -52.4, 19.4, -49, 12);
             case 1530 -> shot(mc, "roof_end_df4.png");
             case 1540 -> server.execute(() -> newBlocks(server));
             case 1541 -> cam(server, 194.5, -58.6, 203.5, -90, 6);
             case 1600 -> shot(mc, "c_new.png");
-            case 1610 -> cam(server, -5, -57.6, 74.2, -150, 6);
+            case 1610 -> cam(server, -5, -57.6, 81.2, -150, 6);
             case 1670 -> shot(mc, "c_end.png");
-            case 1680 -> cam(server, -3.0, -57.0, 46.5, -90, 6);
+            case 1680 -> cam(server, -3.0, -57.0, 47.5, -90, 6);
             case 1740 -> shot(mc, "coupling_side.png");
-            case 1750 -> cam(server, -1.5, -55.4, 50.5, -150, 22);
+            case 1750 -> cam(server, -1.5, -55.4, 52.5, -150, 22);
             case 1810 -> shot(mc, "coupling_high.png");
-            case 1820 -> cam(server, -2.0, -57.0, 64.0, -25, 8);
+            case 1820 -> cam(server, -2.0, -57.2, 72.0, -25, 8);
             case 1880 -> shot(mc, "c_door.png");
-            case 1890 -> mc.stop();
+            // 1.15 coach details: bogie and underframe from the side, gangway door and bellows from inside, ceiling and berths.
+            case 1890 -> cam(server, -6, -59.2, 51.5, -90, -2);
+            case 1950 -> shot(mc, "coach_bogie.png");
+            case 1960 -> cam(server, 1.5, -58.3, 53.5, 180, -3);
+            case 2020 -> shot(mc, "coach_gangway_inside.png");
+            case 2030 -> cam(server, 2.5, -58.3, 60.5, 0, -25);
+            case 2090 -> shot(mc, "coach_ceiling.png");
+            case 2100 -> cam(server, -4.5, -57.4, 49.5, -120, 10);
+            case 2160 -> shot(mc, "coach_vestibule_side.png");
+            case 2170 -> mc.stop();
             default -> { }
         }
     }
@@ -217,7 +257,7 @@ final class DevShot {
                     level.setBlockAndUpdate(pos, x == stationPos.getX() && y == BASE.getY() + 1 ? line : stone);
                 }
         var template = level.getStructureManager().getOrCreate(
-            ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "trains/df4b_yw22c"));
+            ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, TRAIN));
         template.placeInWorld(level, BASE, BASE, new StructurePlaceSettings().addProcessor(SchematicProcessor.INSTANCE)
             .setIgnoreEntities(false), level.random, 2);
         command(server, "setworldspawn -6 -60 40");
@@ -229,20 +269,20 @@ final class DevShot {
     private static void worldTick(Minecraft mc, net.minecraft.server.MinecraftServer server) {
         switch (tick) {
             case 1 -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1200, 720);
-            case 80 -> { command(server, "gamemode spectator @p"); cam(server, -17.5, -55.5, 57, -90, 3); }
+            case 80 -> { command(server, "gamemode spectator @p"); cam(server, -17.5, -55.5, 62, -90, 3); }
             case 140 -> shot(mc, "world_before.png");
             case 150 -> server.execute(() -> assemble(server, false));
-            case 230 -> cam(server, -17.5, -55.5, 57, -90, 3);
+            case 230 -> cam(server, -17.5, -55.5, 62, -90, 3);
             case 290 -> shot(mc, "coach_side.png");
-            case 300 -> cam(server, 2.5, -56.9, 49, 0, -8);
+            case 300 -> cam(server, 2.5, -58.3, 50.5, 0, -8);
             case 360 -> shot(mc, "coach_inside.png");
-            case 370 -> cam(server, 1.5, -56.9, 66, 180, 0);
+            case 370 -> cam(server, 2.5, -58.3, 72.5, 180, 0);
             case 430 -> shot(mc, "coach_inside2.png");
-            case 440 -> cam(server, 11, -55.5, 57, 90, 3);
+            case 440 -> cam(server, 11, -55.5, 62, 90, 3);
             case 500 -> shot(mc, "coach_platform.png");
-            case 510 -> cam(server, -9, -57.5, 74, -150, 8);
+            case 510 -> cam(server, -9, -57.5, 81, -150, 8);
             case 570 -> shot(mc, "coach_end.png");
-            case 580 -> cam(server, -5.5, -58.9, 52, -90, 6);
+            case 580 -> cam(server, -5.5, -59.0, 51.5, -90, 6);
             case 640 -> shot(mc, "coach_underframe.png");
             case 650 -> mc.stop();
             default -> { }
@@ -380,7 +420,7 @@ final class DevShot {
         station.enterAssemblyMode(null);
         if (place) {
             var template = level.getStructureManager().getOrCreate(
-                ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "trains/df4b_yw22c"));
+                ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, TRAIN));
             template.placeInWorld(level, BASE, BASE, new StructurePlaceSettings().addProcessor(SchematicProcessor.INSTANCE)
                 .setIgnoreEntities(false), level.random, 2);
         }

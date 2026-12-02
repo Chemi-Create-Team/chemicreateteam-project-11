@@ -24,3 +24,9 @@ def inset(y):
 
 def lean_at(y):
     return interp(LEAN, y)
+
+
+# 1.15.0 size: the finished meshes are scaled about the floor top / the centre line (generate_df4_bbmodel.stretch). Height: the roof
+# top stands 89.6 px above the rail (5.6 blocks); width: 52 px of the design -> 62.4 px (3.9 blocks).
+SY = 1.2984   # heights above the floor
+SX = 1.2      # across the train, about the centre line

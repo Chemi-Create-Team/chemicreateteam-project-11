@@ -16,6 +16,9 @@ map_Kd #green
 newmtl glass
 map_Kd #glass
 
+newmtl light_green
+map_Kd #light_green
+
 newmtl roof
 map_Kd #roof
 

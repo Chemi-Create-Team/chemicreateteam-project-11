@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from generate_yw22c import eave_flats   # the coach roof shoulder solid follows the model flats
+
 ROOT = Path(__file__).resolve().parents[1] / "src/main/resources"
 ASSETS = ROOT / "assets/platform_doors"
 DATA = ROOT / "data/platform_doors"
@@ -27,7 +29,12 @@ shapes = {
     "lower_plate": [[0, 0, 14, 16, 8, 16]],
     # 1.14 coach hem pieces in the bogey row (upper 7px of the plate; equipment under the floor has no shape) and the
     # door pocket jambs in front of a vestibule door (the gap between them is the way in).
-    "under_plate": [[0, 9, 14, 16, 16, 16]],
+    "under_plate": [[0, 5, 10.8, 16, 16, 16]],   # 1.15 coach hem: 5..16px from the outer skin 5.2px outside the floor edge
+    # 1.15 coach walls (outer skin at z 10.8): side/window/lettered panel, skin under the roof shoulder (48..52px), door step with its jambs.
+    "yw_side": [[0, 0, 10.8, 16, 16, 16]],
+    "yw_upper": [[0, 0, 10.8, 16, 4, 16]],
+    "yw_step": [[0, 5, 10.8, 1.4, 16, 16], [14.6, 5, 10.8, 16, 16, 16], [1.4, 10.5, 10.8, 14.6, 12, 16], [1.4, 0, 10.8, 14.6, 4, 16]],
+    "coach_floor": [[0, 0, 0, 16, 12, 16]],
     "pocket": [[0, 0, 14, 1.2, 16, 16], [14.8, 0, 14, 16, 16, 16]],
     "right_cheek": walls(2) + [[14.5, 0, -2, 18, 16, 16]],
     # The windscreen leans back in small steps (about 9 degrees overall). Corner blocks are turned across the diagonal for the other side, so their
@@ -37,17 +44,17 @@ shapes = {
                      [-2, 8, 0, 1.5, 16, 16], [0, 8, -2, 16, 16, 1.5]],
     "visor": [[-2, 0, 2, 16, 9, 16], [2, 0, -2, 16, 9, 16]],
     "end": [[-2, 0, -2, 1.5, 16, 16], [-2, 0, -2, 16, 16, 1.5]],
-    "roof": [[0, 0, 0, 16, 9.5, 16]],
-    "eave": [[0, 0, -2, 16, 3, 16], [0, 3, 2, 16, 6, 16], [0, 6, 8, 16, 8.5, 16]],
+    "roof": [[0, 4, 0, 16, 16, 16]],
+    "eave": [[0, 4, a, 16, hi, b] for a, b, lo, hi in eave_flats()],   # 1.15: row-3 shoulder, nothing below the 52px ceiling line
     # DF4B roof: a shallow arc over the two-block body, crown 9.6px over the ceiling (9px over the cab), no dome.
     "df4_eave": [[0, 0, -2, 16, 3, 16], [0, 3, 0, 16, 4.6, 16], [0, 4.6, 4, 16, 6.4, 16], [0, 6.4, 9, 16, 7.9, 16], [0, 7.9, 14, 16, 8.8, 16]],
     "cab_eave": [[0, 0, -2, 16, 3, 16], [0, 3, 0, 16, 4.4, 16], [0, 4.4, 4, 16, 6.1, 16], [0, 6.1, 9, 16, 7.5, 16], [0, 7.5, 14, 16, 8.4, 16]],
     "cab_crown": [[0, 0, 0, 16, 9, 16]],
     "df4_roof": [[0, 0, 0, 16, 9.6, 16]],
     "df4_fan_roof": [[0, 0, 0, 16, 11.4, 16]],
-    "lower_berth": [[2, 1.2, -13, 14, 4.15, 16], [2, 12.8, -13, 14, 15.75, 16], [2.2, 0, 15.2, 6.45, 16, 15.8]],
-    "upper_berth": [[2, 9, -13, 14, 11.95, 16], [2.2, 0, 15.2, 6.45, 12, 15.8]],
-    "washstand": [[.5, 0, .5, 15.5, 10.6, 11], [8, 10.6, 1.3, 8.8, 13.7, 4.5]],
+    "lower_berth": [[2, 1.35, -13, 14, 4.3, 16], [2.2, 0, 15.2, 6.45, 16, 15.8]],   # 1.15: lower berth only, top 8px over the 12px floor
+    "upper_berth": [[2, 0, -13, 14, 2.3, 16], [2, 9.85, -13, 14, 12.8, 16], [2.2, 0, 15.2, 6.45, 13, 15.8]],   # middle (22px) and upper (32.5px) berths
+    "washstand": [[.5, 0, .5, 15.5, 6.6, 11], [8, 6.6, 1.3, 8.8, 9.7, 4.5]],
     "pilot": [[-14, 0, -7, 30, 7, 2], [-14, 7, -2, 30, 16, 2], [3.5, 5, -6, 12, 10.6, 4]],
     "motor": [[2, 0, 0, 14, 13, 16], [1, 5, 0, 15, 11, 16]],
     "generator": [[2, 0, 0, 14, 13, 16]],
@@ -64,6 +71,12 @@ parts = [
     ("df4_reservoir_side","DF4B Air Reservoir Side Panel","東風4B形 空気だめ付き側板","side"),
     ("df4_grille","DF4B Upper Louvre Panel","東風4B形 上部ルーバー板","side"),
     ("df4_cooling_intake","DF4B Lower Louvre Door","東風4B形 下部ルーバー扉","side"),
+    ("df4_side_window","DF4B Hood Side Window","東風4B形 機関室側窓","side"),
+    ("df4_mesh_louvre","DF4B Mesh Louvre Panel","東風4B形 金網ルーバー板","side"),
+    ("df4_small_window","DF4B Small Hood Window (Right-Edge Half)","東風4B形 機関室小窓（右縁の半分）","side"),
+    ("df4_small_window_l","DF4B Small Hood Window (Left-Edge Half)","東風4B形 機関室小窓（左縁の半分）","side"),
+    ("df4_side_number","DF4B Numbered Side Panel","東風4B形 番号入り側板","side"),
+    ("df4_side_depot","DF4B Depot Lettered Side Panel","東風4B形 配属標記入り側板","side"),
     ("df4_hatch","DF4B Equipment Hatch","東風4B形 機器室点検扉","side"),
     ("df4_cab_wall","DF4B Cab Side Wall","東風4B形 運転室側壁","side"),
     ("df4_cab_window","DF4B Cab Side Window","東風4B形 運転室側窓","side"),
@@ -82,30 +95,35 @@ parts = [
     ("df4_diesel","DF4B Diesel Engine Section","東風4B形 ディーゼル機関","motor"),
     ("df4_generator","DF4B Main Generator","東風4B形 主発電機","generator"),
     ("df4_desk","DF4B Driver’s Instrument Desk","東風4B形 運転台計器盤","desk"),
-    ("yw22c_side","YW22C Coach Side","YW22C形 客車側板","side"),
-    ("yw22c_upper_side","Coach Upper Side Panel","客車上部側板","side"),
+    ("yw22c_side","YW22C Coach Side","YW22C形 客車側板","yw_side"),
+    ("yw22c_upper_side","Coach Upper Side Panel","客車上部側板","yw_upper"),
     ("yw22c_lower_side_plate","Coach Lower Side Plate","客車下部側板","lower_plate"),
     ("yw22c_battery_box","YW22C Battery Box Hem","YW22C形 蓄電池箱付き裾板","under_plate"),
     ("yw22c_water_tank","YW22C Water Tank Hem","YW22C形 水タンク付き裾板","under_plate"),
     ("yw22c_air_reservoir","YW22C Air Reservoir Hem","YW22C形 空気だめ付き裾板","under_plate"),
     ("yw22c_pipe_box","YW22C Pipe Box Hem","YW22C形 配管箱付き裾板","under_plate"),
-    ("yw22c_door_step","YW22C Door Step","YW22C形 乗降ステップ","under_plate"),
+    ("yw22c_door_step","YW22C Door Step","YW22C形 乗降ステップ","yw_step"),
+    ("yw22c_hem","YW22C Hem Plate","YW22C形 裾板","under_plate"),
+    ("coach_floor","Coach Floor","客車床板","coach_floor"),
     ("yw22c_door_pocket","YW22C Door Pocket with Grab Irons","YW22C形 乗降口（手すり付き）","pocket"),
     ("yw22c_door_pocket_top","YW22C Upper Door Pocket","YW22C形 乗降口上部","pocket"),
-    ("yw22c_marked_side","YW22C Lettered Coach Side","YW22C形 表記入り側板","side"),
-    ("yw22c_window_left","YW22C Compartment Window (Left Half)","YW22C形 寝台室窓（左半分）","side"),
-    ("yw22c_window_right","YW22C Compartment Window (Right Half)","YW22C形 寝台室窓（右半分）","side"),
-    ("yw22c_aisle_window_left","YW22C Corridor Window (Left Half)","YW22C形 通路側窓（左半分）","side"),
-    ("yw22c_aisle_window_right","YW22C Corridor Window (Right Half)","YW22C形 通路側窓（右半分）","side"),
+    ("yw22c_marked_side","YW22C Lettered Coach Side","YW22C形 表記入り側板","yw_side"),
+    ("yw22c_window_left","YW22C Compartment Window (Left Half)","YW22C形 寝台室窓（左半分）","yw_side"),
+    ("yw22c_window_right","YW22C Compartment Window (Right Half)","YW22C形 寝台室窓（右半分）","yw_side"),
+    ("yw22c_aisle_window_left","YW22C Corridor Window (Left Half)","YW22C形 通路側窓（左半分）","yw_side"),
+    ("yw22c_aisle_window_right","YW22C Corridor Window (Right Half)","YW22C形 通路側窓（右半分）","yw_side"),
     ("yw22c_end","YW22C Vestibule Corner","YW22C形 デッキ妻角","end"),
     ("yw22c_end_top","YW22C Upper Vestibule Corner","YW22C形 デッキ妻角（屋根下）","end"),
     ("yw22c_eave","YW22C Curved Roof Shoulder","YW22C形 丸屋根肩部","eave"),
     ("yw22c_roof","YW22C Roof Crown","YW22C形 丸屋根中央部","roof"),
     ("yw22c_vented_roof","YW22C Roof Vent","YW22C形 通風器付き屋根","roof"),
     ("yw22c_garland_roof","YW22C Garland Ventilator Roof","YW22C形 ガーランド形通風器付き屋根","roof"),
-    ("yw22c_lower_berth","YW22C Lower and Middle Berths","YW22C形 下段・中段寝台","lower_berth"),
-    ("yw22c_upper_berth","YW22C Upper Berth","YW22C形 上段寝台","upper_berth"),
+    ("yw22c_lower_berth","YW22C Lower Berth","YW22C形 下段寝台","lower_berth"),
+    ("yw22c_upper_berth","YW22C Middle and Upper Berths","YW22C形 中段・上段寝台","upper_berth"),
     ("yw22c_washstand","YW22C Washstand","YW22C形 洗面台","washstand"),
+    ("yz22_marked_side","YZ22 Lettered Coach Side","YZ22形 表記入り側板","yw_side"),
+    ("yz22_window_left","YZ22 Table Window (Left Half)","YZ22形 テーブル付き窓（左半分）","yw_side"),
+    ("yz22_window_right","YZ22 Table Window (Right Half)","YZ22形 テーブル付き窓（右半分）","yw_side"),
 ]
 def ingredient(item):
     return {"tag":item[1:]} if item.startswith("#") else {"item":item}
@@ -125,6 +143,7 @@ craft = {
     "df4_generator": ([plate, "create:shaft", "minecraft:copper_ingot"], 1),
     "df4_desk": ([df_side, "minecraft:lever", "minecraft:compass"], 1),
     "yw22c_window_left": ([yw_side, glass], 2),
+    "yz22_window_left": ([yw_side, glass, "#minecraft:planks"], 2),
     "yw22c_lower_berth": ([plate, "#minecraft:planks", "#minecraft:wool", "minecraft:ladder"], 1),
     "yw22c_upper_berth": ([plate, "#minecraft:wool", "minecraft:ladder"], 1),
     "yw22c_washstand": (["minecraft:bucket", plate, "#minecraft:planks"], 1),
@@ -146,6 +165,8 @@ def recipe_for(name):
     source = df_side if name.startswith("df4_") else yw_side if name.startswith("yw22c_") else plate
     if name.startswith("df4_windscreen"): source = ID+"df4_cab_window"
     if name in WINDOWS: source = ID+"yw22c_window_left"
+    if name == "yz22_window_right": source = ID+"yz22_window_left"
+    elif name.startswith("yz22_"): source = yw_side
     return {"type":"minecraft:stonecutting","ingredient":ingredient(source),"result":result}, source
 
 def generate():
@@ -194,6 +215,7 @@ def generate():
         s["itemGroup.platform_doors.rolling_stock"]=tab
         s["platform_doors.bogey.df4_three_axle"]="東風4B形 三軸台車" if lang=="ja_jp" else "DF4B Three-Axle Bogey"
         s["platform_doors.bogey.yw22c_two_axle"]="YW22C形 二軸台車" if lang=="ja_jp" else "YW22C Two-Axle Bogey"
+        s["platform_doors.bogey.yw22c_two_axle_drive"]="YW22C形 二軸台車（発電機駆動）" if lang=="ja_jp" else "YW22C Two-Axle Bogey (Generator Drive)"
         s.update({"block.platform_doors."+p[0]:p[i] for p in parts})
         write(path,s)
     path=ROOT/"data/minecraft/tags/block/mineable/pickaxe.json"

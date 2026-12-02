@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "panel": "platform_doors:block/stock/df4_panel",
+    "cab_wall": "platform_doors:block/stock/df4_cab_wall",
+    "depot_side": "platform_doors:block/stock/df4_depot_side",
+    "particle": "platform_doors:block/stock/df4_green"
+  },
+  "model": "platform_doors:models/block/stock/df4_side_depot.obj"
+}
