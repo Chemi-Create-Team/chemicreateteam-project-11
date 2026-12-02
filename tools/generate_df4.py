@@ -60,7 +60,7 @@ def texture(name, canvas):
 def front_tiles(emblem):
     """The curved cab front below the windscreen is a mesh; its paint is three tiles by world x (see generate_df4_bbmodel.TILES):
     the mint V swoosh (the side belt dipping to a point under the emblem), the lower mint band, and the rail emblem (the lamp boxes are meshes)."""
-    tiles = {'front_w': (-2, 16, -1, 21, 64), 'front_c': (16, 32, -1, 21, 64), 'front_e': (32, 50, -1, 21, 64)}
+    tiles = {'front_w': (-2, 16, -1, 24, 64), 'front_c': (16, 32, -1, 24, 64), 'front_e': (32, 50, -1, 24, 64)}
     for name, (x0, x1, y0, y1, size) in tiles.items():
         rng = random.Random(name)
         canvas = []

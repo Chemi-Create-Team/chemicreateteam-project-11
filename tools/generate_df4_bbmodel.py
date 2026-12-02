@@ -35,7 +35,7 @@ SKIRT = 3.0 + RAISE  # green eave band above the ceiling (y 32): the side wall's
 CAB_HC, HOOD_HC = 9.0 + RAISE, 9.6 + RAISE
 BL = 3.0   # how far the brow's front edge lies behind the furthest point: it overhangs the windscreen top (lean 4.5) by 1.5 px
 BROW = ((0, 6.6), (1.5, 7.6), (4.5, 8.5), (9, 8.9), (18, 9.0))   # centre-line roof rise d px behind the front edge
-TILES = {'front_w': (-2, 16, -1, 21, 64), 'front_c': (16, 32, -1, 21, 64), 'front_e': (32, 50, -1, 21, 64)}   # x0, x1, y0, y1, texels
+TILES = {'front_w': (-2, 16, -1, 24, 64), 'front_c': (16, 32, -1, 24, 64), 'front_e': (32, 50, -1, 24, 64)}   # x0, x1, y0, y1, texels
 
 
 def sub(a, b): return tuple(p - q for p, q in zip(a, b))
@@ -281,7 +281,7 @@ def lower_cab(m):
 
 def windscreen(m):
     """y 16..32: the plan shifts back with the lean. Side pane, corner pane, two big panes (one facet each), a 3.6 px centre pillar."""
-    r16, r20, r32 = (ring(plan(y), y) for y in (16, 18.5, EAVE))   # r20: the glass sill (18.5); r32: the windscreen top
+    r16, r20, r32 = (ring(plan(y), y) for y in (16, 22.5, EAVE))   # r20: the glass sill (22.5); r32: the windscreen top
     sill = patches(r16, r20)                 # sill strip under the panes: painted with the front tiles (the swoosh's ends)
     for j, p in enumerate(sill):
         quad = [p.bl, p.tl, p.tr, p.br]
