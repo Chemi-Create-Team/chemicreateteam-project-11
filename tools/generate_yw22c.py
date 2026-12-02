@@ -106,8 +106,12 @@ def side(marked):
     return parts
 
 def plain_side():
-    # Upper side panel: bare body skin, nothing painted on it.
-    return [box((0,0,-1.65),(16,16,1.5),"paint",{"south":"lining"})]
+    # Upper side panel (1.13.6): 10px of body skin over the windows with the sill line and the two cream stripes of the
+    # full panel 6px lower; the rounded roof shoulder (eave) comes down over the remaining 6px of the cell.
+    return [box((0,0,-1.65),(16,10,1.5),"paint",{"south":"lining","up":"lining"}),
+            box((0,.3,-1.85),(16,1.1,-1.65),"steel"),
+            box((0,6.8,-1.9),(16,7.6,-1.65),"band"),box((0,8.3,-1.9),(16,9,-1.65),"band"),
+            box((0,.45,1.5),(16,1.1,1.8),"gasket")]
 
 def lower_plate(y0, y1):
     # 2px plate on the inside-edge line of a wall cell (local z 14..16); the outside is north.
@@ -155,12 +159,36 @@ def end_wall():
         parts.append(box((outer,0,start),(1.75,16,end),"paint"))
     return parts
 
+# Rounded roof shoulder: seven flats (across from the outer face at -2 to the aisle side at 16, bottom, top). 1.13.6: the shoulder
+# reaches 6px further down (to the 10px upper side panel) with the same top, about one block tall.
+EAVE_PROFILE = [(-2,-.4,-1.35,1.45),(-.4,1.25,.15,3.15),(1.25,3.3,1.7,4.7),
+                (3.3,5.9,3.25,6.15),(5.9,9.2,4.65,7.25),(9.2,12.5,5.85,8),(12.5,16,6.55,8.55)]
+def drop(y):
+    return 8.55 - (8.55 - y) * (8.55 + 7.35) / (8.55 + 1.35)
+
 def eave(x0=0, x1=16):
     # Seven flats follow the rounded roof shoulder without extending into the aisle.
-    profile = [(-2,-.4,-1.35,1.45),(-.4,1.25,.15,3.15),(1.25,3.3,1.7,4.7),
-               (3.3,5.9,3.25,6.15),(5.9,9.2,4.65,7.25),(9.2,12.5,5.85,8),(12.5,16,6.55,8.55)]
-    return [box((x0,low,minz),(x1,high,maxz),"steel",{"down":"lining"})
-            for minz,maxz,low,high in profile]
+    # The inward (south) faces are inside the car below the ceiling line, so they get the interior lining as well.
+    return [box((x0,drop(low),minz),(x1,drop(high),maxz),"steel",{"down":"lining","south":"lining"})
+            for minz,maxz,low,high in EAVE_PROFILE]
+
+def end_top(axis=0):
+    # Vestibule corner in the row under the eave: the end wall stops under each shoulder flat (its bottom, one row up), so
+    # the corner follows the rounded roof instead of standing square above it. The across-the-car axis runs from the outer
+    # face (-2) inwards: local x for the north/south-facing corners, local z for the east/west ones (model end_top_s).
+    parts = []
+    for e in end_wall():
+        tex = {d: f["texture"][1:] for d, f in e["faces"].items()}
+        lo_, hi_ = e["from"][axis], e["to"][axis]
+        cuts = sorted({lo_, hi_} | {c for lo, hi, _, _ in EAVE_PROFILE for c in (lo, hi) if lo_ < c < hi_})
+        for a, b in zip(cuts, cuts[1:]):
+            low = next((l for lo, hi, l, _ in EAVE_PROFILE if lo <= (a + b) / 2 < hi), 99)
+            start, end = list(e["from"]), list(e["to"])
+            start[axis], end[axis] = a, b
+            end[1] = min(end[1], drop(low) + 16)
+            if end[1] > start[1]:
+                parts.append(box(start, end, tex["north"], tex))
+    return parts
 
 def roof(vent, z0=0, z1=16):
     parts = [box((0,6.85,z0),(3,8.8,z1),"steel",{"down":"lining"}),
@@ -216,7 +244,7 @@ def main():
         ("eave_cap_a",eave(-2,0),"steel"),("eave_cap_b",eave(16,18),"steel"),
         ("roof_cap_a",roof(False,-2,0),"steel"),("roof_cap_b",roof(False,16,18),"steel"),
         ("end_header",end_header(),"paint"),
-        ("end",end_wall(),"paint"),
+        ("end",end_wall(),"paint"),("end_top",end_top(),"paint"),("end_top_s",end_top(2),"paint"),
         ("eave",eave(),"steel"),("roof",roof(False),"steel"),("vented_roof",roof(True),"steel"),
         ("lower_berth",berth(False),"quilt"),("upper_berth",berth(True),"quilt"),("washstand",washstand(),"ceramic")]:
         model(name,parts,particle)

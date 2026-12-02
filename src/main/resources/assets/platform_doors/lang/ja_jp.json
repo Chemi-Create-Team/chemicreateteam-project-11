@@ -58,5 +58,6 @@
   "block.platform_doors.df4_hatch": "東風4B形 機器室点検扉",
   "block.platform_doors.df4_visor": "東風4B形 運転室前面屋根角",
   "block.platform_doors.df4_cab_roof_edge": "東風4B形 運転室屋根肩部",
-  "block.platform_doors.df4_cab_roof": "東風4B形 運転室屋根中央部"
+  "block.platform_doors.df4_cab_roof": "東風4B形 運転室屋根中央部",
+  "block.platform_doors.yw22c_end_top": "YW22C形 デッキ妻角（屋根下）"
 }

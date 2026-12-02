@@ -58,5 +58,6 @@
   "block.platform_doors.df4_hatch": "DF4B Equipment Hatch",
   "block.platform_doors.df4_visor": "DF4B Cab Front Roof Corner",
   "block.platform_doors.df4_cab_roof_edge": "DF4B Cab Roof Shoulder",
-  "block.platform_doors.df4_cab_roof": "DF4B Cab Roof Crown"
+  "block.platform_doors.df4_cab_roof": "DF4B Cab Roof Crown",
+  "block.platform_doors.yw22c_end_top": "YW22C Upper Vestibule Corner"
 }

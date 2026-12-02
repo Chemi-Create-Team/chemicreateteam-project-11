@@ -220,8 +220,9 @@ if __name__ == '__main__':
         width, length, height = high[0]-low[0], high[2]-low[2], high[1]-rail_head
         print(f'{name}: width {width:.2f}px, length {length:.2f}px, height above rail {height:.2f}px')
         # Both cars stand 84px above the rail with their floors level with the bogey blocks: the YW22C has a three-block interior,
-        # the DF4B a two-block one whose body above the floor is stretched upwards (SY in generate_df4_bbmodel.py, 1.13.5) to match.
-        assert abs(width-52) < 1 and abs(height-84) < 1, f'Outside the specified loading gauge: {name}'
+        # the DF4B a two-block one whose body above the floor is stretched upwards (SY in generate_df4_bbmodel.py, 1.13.5) to match,
+        # and widened by the same ratio (1.13.6): the coach is 52px wide, the DF4B (and so the whole consist) 52 * SY = 61.5px.
+        assert abs(width-(52 if name == 'yw22c' else 52*SY)) < 1 and abs(height-84) < 1, f'Outside the specified loading gauge: {name}'
         if name == 'df4b':
             assert 336 <= length <= 352, f'21 cells of 16px plus the nose and pilot, not {length}px'
             clear = cab_headroom(boxes, 32)
@@ -231,7 +232,7 @@ if __name__ == '__main__':
             # pilot cell starts 16px above the track block base) to the headlamp top; the apron and pilot are the lowest 12px.
             front = high[1] - 16
             print(f'DF4B cab front: {width:.1f}px wide, {front:.1f}px from pilot to headlamp top ({width/front:.2f}), apron+pilot {12/front:.0%}')
-            assert 0.68 <= width / front <= 0.76 and 0.14 <= 12 / front <= 0.19, 'The cab front is too tall or its apron too big for the photos'
+            assert 0.80 <= width / front <= 0.90 and 0.14 <= 12 / front <= 0.19, 'The cab front is too tall or its apron too big for the photos'
             # The side skin is a bulged mesh: its outer face sits further in at the eave (y 32) than at the window sill (y 16).
             wall = trains.assets['platform_doors'].read('assets/platform_doors/models/block/stock/df4_cab_wall.obj').decode()
             outer = {}

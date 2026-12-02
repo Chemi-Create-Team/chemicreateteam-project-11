@@ -152,14 +152,14 @@ def coach():
             put(blocks, (x, 5, z), part("yw22c_eave", outward))
             if z in (0, 23):
                 direction = {(0, 0): "north", (2, 0): "east", (2, 23): "south", (0, 23): "west"}[x, z]
-                for y in (2, 3, 4):
-                    put(blocks, (x, y, z), part("yw22c_end", direction))
+                for y in (2, 3, 4):   # the top one follows the roof shoulder (1.13.6)
+                    put(blocks, (x, y, z), part("yw22c_end_top" if y == 4 else "yw22c_end", direction))
             elif z in (1, 22):
                 # Hinged towards the nearer end of the car so the opened leaf rests against the vestibule wall.
                 door(blocks, x, z, outward, "north" if z == 1 else "south")
-                put(blocks, (wall_x(x), 4, z), part("yw22c_side", outward))
+                put(blocks, (wall_x(x), 4, z), part("yw22c_upper_side", outward))
             else:
-                put(blocks, (wall_x(x), 4, z), part("yw22c_side", outward))
+                put(blocks, (wall_x(x), 4, z), part("yw22c_upper_side", outward))
                 put(blocks, (wall_x(x), 2, z), part("yw22c_marked_side" if z == 4 else "yw22c_side", outward))
                 put(blocks, (wall_x(x), 3, z), part(upper_wall(x, z), outward))
         crown = "yw22c_vented_roof" if z in (4, 8, 12, 16, 20) else "yw22c_roof"

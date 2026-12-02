@@ -620,16 +620,24 @@ def cab_groups():
 
 
 # 1.13.5: the body above the floor is stretched upwards so the DF4B stands as tall as the YW22C (about 84px above the rail
-# instead of 75px). The design above is kept in its photo-matched proportions and only the finished meshes are scaled in y;
-# the floor row (y < 0: pilot, skirts) stays as it is and the block rows do not move, so a cell's model reaches further up.
+# instead of 75px); 1.13.6: it is widened by the same ratio (52px -> 61.5px), so the loco is the photo-matched design scaled by SY
+# in height and width. The design above is kept as it is and only the finished meshes are scaled: heights above the floor
+# (the floor row, y < 0, keeps its height) and every across-the-train coordinate about the centre line. The length and the
+# block cells do not change, so a cell's model reaches further up and out.
 SY = 1.1833
 
 
-def stretch(mesh, ybase=0.0):
-    """Mesh with every height y (local, ybase above the floor top) above the floor scaled by SY."""
+def stretch(mesh, ybase=0.0, axis=0, centre=24.0):
+    """Mesh scaled by SY: heights (local y, ybase above the floor top) above the floor, and coordinate `axis` about `centre`
+    (the train's centre line in this mesh's frame: x 24 for the cab and roof meshes, z 40 for the side walls and skirts in
+    their wall cell, z 24 for the door leaves in their floor cell)."""
     out = Mesh()
     f = lambda y: (max(y + ybase, 0.0) * SY + min(y + ybase, 0.0)) - ybase
-    out.faces = [{**face, 'v': [(p[0], f(p[1]), p[2]) for p in face['v']]} for face in mesh.faces]
+    def g(p):
+        q = [p[0], f(p[1]), p[2]]
+        q[axis] = centre + (p[axis] - centre) * SY
+        return tuple(q)
+    out.faces = [{**face, 'v': [g(p) for p in face['v']]} for face in mesh.faces]
     return out
 
 

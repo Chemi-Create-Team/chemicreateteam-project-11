@@ -65,12 +65,12 @@ SKIRTS = {'skirt': d.skirt, 'tank_side': equipment, 'battery_side': equipment, '
 def groups():
     out = []
     for name, (make, ybase) in WALLS.items():
-        out.append((f'df4_{name}', (0, 0, 0), stretch(skin(d.shifted(make()), ybase, zshift=16), ybase)))
+        out.append((f'df4_{name}', (0, 0, 0), stretch(skin(d.shifted(make()), ybase, zshift=16), ybase, 2, 40.0)))
     for name, make in SKIRTS.items():
-        out.append((f'df4_{name}', (0, 0, 0), stretch(skin(make(), -16, rigid=True), -16)))
+        out.append((f'df4_{name}', (0, 0, 0), stretch(skin(make(), -16, rigid=True), -16, 2, 40.0)))
     for half, ybase in (('lower', 0), ('upper', 16)):
         for hinge in ('left', 'right'):
-            out.append((f'df4_door_{half}_{hinge}', (0, 0, 0), stretch(skin(d.door_leaf(half, hinge), ybase), ybase)))
+            out.append((f'df4_door_{half}_{hinge}', (0, 0, 0), stretch(skin(d.door_leaf(half, hinge), ybase), ybase, 2, 24.0)))
     return out
 
 

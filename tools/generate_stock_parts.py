@@ -86,6 +86,7 @@ parts = [
     ("yw22c_aisle_window_left","YW22C Corridor Window (Left Half)","YW22C形 通路側窓（左半分）","side"),
     ("yw22c_aisle_window_right","YW22C Corridor Window (Right Half)","YW22C形 通路側窓（右半分）","side"),
     ("yw22c_end","YW22C Vestibule Corner","YW22C形 デッキ妻角","end"),
+    ("yw22c_end_top","YW22C Upper Vestibule Corner","YW22C形 デッキ妻角（屋根下）","end"),
     ("yw22c_eave","YW22C Curved Roof Shoulder","YW22C形 丸屋根肩部","eave"),
     ("yw22c_roof","YW22C Roof Crown","YW22C形 丸屋根中央部","roof"),
     ("yw22c_vented_roof","YW22C Roof Vent","YW22C形 通風器付き屋根","roof"),
@@ -119,7 +120,7 @@ WINDOWS = ("yw22c_window_right","yw22c_aisle_window_left","yw22c_aisle_window_ri
 # Roof parts grow 2px at a car end with no neighbour (see CappedStockPartBlock): model family, and the axis it extends along.
 CAPPED = {"yw22c_roof":"yw22c_roof","yw22c_vented_roof":"yw22c_roof","yw22c_eave":"yw22c_eave"}
 # Corner blocks drawn for the port side; the starboard block (turned 90 degrees) uses the model mirrored across the diagonal.
-CORNERS = ("df4_windscreen", "df4_visor")
+CORNERS = ("df4_windscreen", "df4_visor", "yw22c_end_top")
 # Parts with an extra boolean state and the model it selects: skirt = the dark underframe band of a floor-level side panel,
 # header = the plain wall over a door / windscreen (see SkirtedStockPartBlock, HeaderStockPartBlock).
 FLAGGED = {"df4_side":("skirt","platform_doors:block/stock/df4_skirt"), "yw22c_side":("skirt","platform_doors:block/stock/stock_skirt"),
