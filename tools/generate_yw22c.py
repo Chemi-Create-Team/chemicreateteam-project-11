@@ -197,19 +197,21 @@ EAVE_PROFILE = [(-2,-.4,-1.35,1.45),(-.4,1.25,.15,3.15),(1.25,3.3,1.7,4.7),
 def drop(y):
     return 8.55 - (8.55 - y) * (8.55 + 7.35) / (8.55 + 1.35)
 
-# 1.15 roof (row-3 local y; 48px above the row-0 base): crown top 19.9 (about 68px), the shoulder falls to 4.9 (52.9px) at the outer
+# 1.15 roof (row-3 local y; 48px above the row-0 base): crown top 19.9 (about 68px), the shoulder falls to 8.9 (56.9px; 4.9 before
+# 1.15.5, the side skin above the windows now reaches 4px higher) at the outer
 # skin 5.2px outside the floor edge. top_at(c): c = px across from the floor edge (the car's centre line is 24).
 CROWN = 19.9
 def top_at(c):
-    return CROWN - 15*((24-c)/29.2)**2
+    return CROWN - 11*((24-c)/29.2)**2   # 1.15.5: 4px flatter shoulder (was 15)
 EAVE_EDGES = (-5.2, -3.4, -1.6, 0, 1.8, 3.8, 6, 8.5, 11.5, 16)
 
 def eave_flats():
-    # (from, to, bottom, top) across the car. Over the wall (c < 1.5) nothing may reach below the ceiling line (local 4 = 52px).
+    # (from, to, bottom, top) across the car. Over the wall (c < 1.5) the flats start at the ceiling line (local 4 = 52px), so
+    # the side skin runs up unbroken to the gutter.
     flats = []
     for a, b in zip(EAVE_EDGES, EAVE_EDGES[1:]):
         lo = 16.0 if b >= 16 else top_at(a) - 2.2   # the last flat reaches down to meet the crown's underside
-        flats.append((a, b, round(max(lo, 4) if a < IN else lo, 2), round(top_at(b - (b-a)/4), 2)))
+        flats.append((a, b, 4 if a < IN else round(lo, 2), round(top_at(b - (b-a)/4), 2)))   # wall flats stand on the 52px skin
     return flats
 
 def eave(x0=0, x1=16):
