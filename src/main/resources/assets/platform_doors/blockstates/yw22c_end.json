@@ -24,7 +24,7 @@
         "header": "false"
       },
       "apply": {
-        "model": "platform_doors:block/stock/yw22c_end",
+        "model": "platform_doors:block/stock/yw22c_end_s",
         "y": 90
       }
     },
@@ -64,7 +64,7 @@
         "header": "false"
       },
       "apply": {
-        "model": "platform_doors:block/stock/yw22c_end",
+        "model": "platform_doors:block/stock/yw22c_end_s",
         "y": 270
       }
     },

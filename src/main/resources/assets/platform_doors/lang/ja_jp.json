@@ -59,5 +59,15 @@
   "block.platform_doors.df4_visor": "東風4B形 運転室前面屋根角",
   "block.platform_doors.df4_cab_roof_edge": "東風4B形 運転室屋根肩部",
   "block.platform_doors.df4_cab_roof": "東風4B形 運転室屋根中央部",
-  "block.platform_doors.yw22c_end_top": "YW22C形 デッキ妻角（屋根下）"
+  "block.platform_doors.yw22c_end_top": "YW22C形 デッキ妻角（屋根下）",
+  "platform_doors.bogey.yw22c_two_axle": "YW22C形 二軸台車",
+  "block.platform_doors.yw22c_battery_box": "YW22C形 蓄電池箱付き裾板",
+  "block.platform_doors.yw22c_water_tank": "YW22C形 水タンク付き裾板",
+  "block.platform_doors.yw22c_air_reservoir": "YW22C形 空気だめ付き裾板",
+  "block.platform_doors.yw22c_pipe_box": "YW22C形 配管箱付き裾板",
+  "block.platform_doors.yw22c_door_step": "YW22C形 乗降ステップ",
+  "block.platform_doors.yw22c_door_pocket": "YW22C形 乗降口（手すり付き）",
+  "block.platform_doors.yw22c_door_pocket_top": "YW22C形 乗降口上部",
+  "block.platform_doors.yw22c_garland_roof": "YW22C形 ガーランド形通風器付き屋根",
+  "block.platform_doors.df4_bogie_skirt": "東風4B形 台車部裾板"
 }

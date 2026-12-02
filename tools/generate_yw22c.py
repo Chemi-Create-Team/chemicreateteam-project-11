@@ -11,7 +11,8 @@ TEXTURES = ASSETS / "textures/block/stock"
 FACES = ("north", "south", "west", "east", "up", "down")
 PALETTE = {
     "paint": (32, 81, 56), "lining": (202, 196, 169), "steel": (130, 139, 141),
-    "silver": (175, 183, 179), "gasket": (41, 51, 48), "band": (241, 175, 21),
+    "silver": (208, 214, 212), "gasket": (41, 51, 48), "band": (255, 194, 0),
+    "under": (46, 48, 48), "rubber": (30, 32, 32),
     "wood": (134, 94, 63), "sheet": (214, 214, 186), "quilt": (83, 123, 112),
     "pillow": (221, 214, 194), "ceramic": (191, 194, 180), "water": (107, 152, 149),
 }
@@ -96,7 +97,7 @@ def side(marked):
     # Same stamped panel inside and out, with the painted stripes restricted to the exterior.
     parts = [box((0,0,-1.65),(16,16,1.5),"paint",{"south":"lining"}),
              box((0,.3,-1.85),(16,1.1,-1.65),"steel"),
-             box((0,12.8,-1.9),(16,13.6,-1.65),"band"),box((0,14.3,-1.9),(16,15,-1.65),"band"),
+             box((0,11.2,-1.9),(16,12.8,-1.65),"band"),box((0,13.9,-1.9),(16,15.4,-1.65),"band"),
              box((0,.45,1.5),(16,1.1,1.8),"gasket")]
     if marked:
         # Looking at the north face, increasing x is to the viewer's left.
@@ -131,6 +132,7 @@ def window(aisle, right):
     for x, y, X, Y in [(0,0,11,.8),(0,15.2,11,16),(10.2,.8,11,15.2)]:
         put(x,y,-1.72,X,Y,1.52,"silver")
     put(0,.8,-.68,10.2,15.2,-.36,"glass")
+    put(0,9.6,-1.72,10.2,10.4,-.3,"silver")   # meeting rail of the two-pane (lower lifting) sash
     # Drawn pleats at the outer end leave sight lines through the glazing.
     for x, X, y, z in [(9.4,10.2,1.3,.42),(8.95,9.4,1.8,.67),(8.4,8.95,2.3,.38)]:
         put(x,y,z,X,15.2,z+.35,"pillow")
@@ -142,12 +144,23 @@ def window(aisle, right):
         put(.2,-8.95,2.6,9.3,-5.1,3.15,"quilt")
     return parts
 
+BELLOWS = -6   # gangway bellows stand 4px proud of the end face (-2); a coupled pair still leaves an 8px gap
+
+def bellows(x0, x1, y0, y1):
+    # Folded rubber diaphragm: dark body with lighter fold lines, a steel face frame at the outer end.
+    el = [box((x0,y0,BELLOWS+.6),(x1,y1,-2),"rubber"), box((x0,y0,BELLOWS),(x1,y1,BELLOWS+.6),"steel")]
+    for z in (-2.9, -3.9, -4.9):
+        el.append(box((x0,y0,z-.25),(x1,y1,z),"gasket"))
+    return el
+
 def end_header():
     # Plain end wall over a gangway door: same skin as the corner cheeks, same face line as the end corners.
-    return [box((0,0,-2),(16,16,1.5),"paint",{"south":"lining"})]
+    return [box((0,0,-2),(16,16,1.5),"paint",{"south":"lining"})] + bellows(0, 16, 0, 3)
 
-def end_wall():
+def end_wall(with_bellows=False, axis=0):
     # Northwest corner. The other end cheeks use the three quarter-turn rotations.
+    # with_bellows: the door-height corners carry the side posts of the gangway bellows at the gangway edge: model x 12.5..16
+    # for the north/south-facing corners, model z 12.5..16 (end face at model x -2) for the east/west ones (model end_s).
     parts = [box((-2,0,-2),(12.5,16,1.5),"paint",{"south":"lining"}),
              box((-2,0,1.5),(1.5,16,12.5),"paint",{"east":"lining"})]
     # Each cheek borders both the center gangway and an adjacent vestibule door.
@@ -157,6 +170,13 @@ def end_wall():
     for start, end, outer in folds:
         parts.append(box((start,0,outer),(end,16,1.75),"paint"))
         parts.append(box((outer,0,start),(1.75,16,end),"paint"))
+    if with_bellows:
+        posts = bellows(12.5, 16, 0, 16)
+        if axis == 2:
+            for e in posts:
+                (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+                e.update(box((z0, y0, x0), (z1, y1, x1), e["faces"]["north"]["texture"][1:]))
+        parts += posts
     return parts
 
 # Rounded roof shoulder: seven flats (across from the outer face at -2 to the aisle side at 16, bottom, top). 1.13.6: the shoulder
@@ -169,8 +189,14 @@ def drop(y):
 def eave(x0=0, x1=16):
     # Seven flats follow the rounded roof shoulder without extending into the aisle.
     # The inward (south) faces are inside the car below the ceiling line, so they get the interior lining as well.
-    return [box((x0,drop(low),minz),(x1,drop(high),maxz),"steel",{"down":"lining","south":"lining"})
-            for minz,maxz,low,high in EAVE_PROFILE]
+    # 1.14: the lowest flat is the body side up to a dark rain-gutter groove, so the roof/side boundary reads as a step.
+    (minz, maxz, low, high), rest = EAVE_PROFILE[0], EAVE_PROFILE[1:]
+    gutter = drop(high) - .9
+    return [box((x0,drop(low),minz),(x1,gutter,maxz),"paint",{"down":"lining","south":"lining"}),
+            box((x0,gutter,minz+.6),(x1,drop(high),maxz),"gasket",{"down":"lining","south":"lining"}),
+            box((x0,gutter-.35,minz),(x1,gutter,minz+.6),"silver")] + [
+            box((x0,drop(low),minz),(x1,drop(high),maxz),"steel",{"down":"lining","south":"lining"})
+            for minz,maxz,low,high in rest]
 
 def end_top(axis=0):
     # Vestibule corner in the row under the eave: the end wall stops under each shoulder flat (its bottom, one row up), so
@@ -194,7 +220,12 @@ def roof(vent, z0=0, z1=16):
     parts = [box((0,6.85,z0),(3,8.8,z1),"steel",{"down":"lining"}),
              box((3,7.1,z0),(13,9.1,z1),"steel",{"down":"lining"}),
              box((13,6.85,z0),(16,8.8,z1),"steel",{"down":"lining"})]
-    if vent:
+    if vent == "garland":
+        # 1.14: garland (mushroom) ventilator on the crown: round-ish base, wide cap with a dark gap under it.
+        parts.extend([box((5.9,9.1,5.9),(10.1,10.2,10.1),"steel"), box((6.6,9.1,5.3),(9.4,10.2,10.7),"steel"),
+                      box((5.3,9.1,6.6),(10.7,10.2,9.4),"steel"), box((6.3,10.2,6.3),(9.7,10.5,9.7),"gasket"),
+                      box((5.2,10.5,5.2),(10.8,11.2,10.8),"silver"), box((6.2,11.2,6.2),(9.8,11.6,9.8),"silver")])
+    elif vent:
         # Roof stays within the gauge. The fan grille and interior light are separate from the coach shell.
         parts.extend([box((5,9.1,5.2),(11,9.5,10.8),"silver"),
                       box((5.3,6.3,4),(10.7,7.1,12),"silver"),
@@ -202,6 +233,56 @@ def roof(vent, z0=0, z1=16):
         for z in (6,7.3,8.6):
             parts.append(box((5.6,9.5,z),(10.4,9.51,z+.55),"gasket"))
     return parts
+
+# 1.14: bogey-row wall cells. The plate is the body hem (9..16, slimmer than the old 8..16); equipment hangs inwards under
+# the floor slab (local z > 16, y < 8), below the hem line.
+HEM = 9
+def hem():
+    return [box((0,HEM,14),(16,16,16),"paint")]
+
+def battery_box():
+    el = hem()
+    for x in (.8, 8.4):
+        el += [box((x,0,16.4),(x+6.8,7.6,27),"under"), box((x-.2,6.4,16.2),(x+7,7.6,27.2),"steel"),
+               box((x+2.4,3,16.1),(x+4.4,3.8,16.4),"silver")]
+    return el
+
+def water_tank():
+    el = hem() + [box((0,-.5,18),(16,7.6,30),"under"), box((0,1,16.8),(16,6.2,31.2),"under")]
+    for x in (1, 7.5, 14):
+        el.append(box((x,-.8,17.8),(x+1,7.6,30.2),"steel"))
+    return el + [box((3,4.6,16.4),(5,5.6,16.8),"silver")]
+
+def air_reservoir():
+    el = hem() + [box((.5,1.2,17.8),(15.5,6.4,23),"under"), box((.5,2,17),(15.5,5.6,23.8),"under")]
+    for x in (1.5, 13.5):
+        el.append(box((x,.9,17.6),(x+1,7.6,23.2),"steel"))
+    return el
+
+def pipe_box():
+    el = hem() + [box((0,3.4,17),(16,7.6,25),"under")]
+    for z in (16.2, 16.9):
+        el.append(box((0,2,z),(16,2.6,z+.5),"steel"))
+    return el + [box((6,3.8,16.6),(10,7,17),"steel")]
+
+def door_step():
+    # Under the vestibule door: open bottom of the hem with two treads (no part outside the 52px body line, z >= 14).
+    return [box((0,HEM,14),(1.4,16,16),"paint"), box((14.6,HEM,14),(16,16,16),"paint"),
+            box((1.4,10.2,14.2),(14.6,11,16),"steel"), box((1.4,11,15.8),(14.6,16,16),"under"),
+            box((1.4,2.4,14.2),(14.6,3.2,18),"steel"), box((1.4,3.2,17.6),(14.6,8,18),"under"),
+            box((.6,2.4,14.4),(1.4,10.2,15.2),"silver"), box((14.6,2.4,14.4),(15.4,10.2,15.2),"silver")]
+
+def door_pocket(upper):
+    # The empty wall cell in front of a vestibule door: jambs in body paint and a vertical grab iron each side.
+    el = [box((0,0,14),(1.2,16,16),"paint",{"south":"lining"}), box((14.8,0,14),(16,16,16),"paint",{"south":"lining"})]
+    y0, y1 = (2, 16) if not upper else (0, 10)
+    for x in (1.8, 13.6):
+        el += [box((x,y0,14.1),(x+.6,y1,14.7),"silver")]
+        for y in ((y0+.5, y1-1.1) if not upper else (y1-1.1,)):
+            el.append(box((x,y,14.7),(x+.6,y+.6,16),"silver"))
+    if upper:
+        el.append(box((0,14.8,14),(16,16,16),"paint"))
+    return el
 
 def berth(upper):
     parts = []
@@ -244,13 +325,16 @@ def main():
         ("eave_cap_a",eave(-2,0),"steel"),("eave_cap_b",eave(16,18),"steel"),
         ("roof_cap_a",roof(False,-2,0),"steel"),("roof_cap_b",roof(False,16,18),"steel"),
         ("end_header",end_header(),"paint"),
-        ("end",end_wall(),"paint"),("end_top",end_top(),"paint"),("end_top_s",end_top(2),"paint"),
-        ("eave",eave(),"steel"),("roof",roof(False),"steel"),("vented_roof",roof(True),"steel"),
+        ("end",end_wall(True),"paint"),("end_s",end_wall(True,2),"paint"),("end_top",end_top(),"paint"),("end_top_s",end_top(2),"paint"),
+        ("eave",eave(),"steel"),("roof",roof(False),"steel"),("vented_roof",roof(True),"steel"),("garland_roof",roof("garland"),"steel"),
+        ("battery_box",battery_box(),"under"),("water_tank",water_tank(),"under"),("air_reservoir",air_reservoir(),"under"),
+        ("pipe_box",pipe_box(),"under"),("door_step",door_step(),"steel"),
+        ("door_pocket",door_pocket(False),"paint"),("door_pocket_top",door_pocket(True),"paint"),
         ("lower_berth",berth(False),"quilt"),("upper_berth",berth(True),"quilt"),("washstand",washstand(),"ceramic")]:
         model(name,parts,particle)
     # Wall pieces standing in the outer cell, drawn 16px along local z.
     model("lower_side_plate",lower_plate(0,8),"paint")
-    model("lower_side_plate_top",lower_plate(8,16),"paint")
+    model("lower_side_plate_top",lower_plate(HEM,16),"paint")
     for name,parts in [("side",side(False)),("upper_side",plain_side()),("marked_side",side(True)),
                        *((f"{kind}_{half}",window(kind=="aisle_window",half=="right"))
                          for kind in ("window","aisle_window") for half in ("left","right"))]:

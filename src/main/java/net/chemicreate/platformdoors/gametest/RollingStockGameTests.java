@@ -87,6 +87,8 @@ public final class RollingStockGameTests {
                 "Four bogeys participate in the train");
             h.assertTrue(train.carriages.get(0).leadingBogey().bogeyData.getString("BogeyStyle").equals("platform_doors:df4_three_axle"),
                 "The three-axle style remains on the assembled undercarriage");
+            h.assertTrue(train.carriages.get(1).leadingBogey().bogeyData.getString("BogeyStyle").equals("platform_doors:yw22c_two_axle"),
+                "The coach runs on its two-axle bogeys");
             station.exitAssemblyMode();
             h.startSequence().thenExecuteAfter(6, () -> checkBoardingAndDrive(h, train, placedBlocks));
         });
@@ -104,8 +106,11 @@ public final class RollingStockGameTests {
             }
             for (int x : new int[] {0, 4}) {
                 var edge = level.getBlockState(coach.offset(x, 1, z));
-                h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(edge.getBlock()).getPath().equals("yw22c_lower_side_plate"),
-                    "Floor-level outer cell holds the upper half of the coach lower side plate at " + coach.offset(x, 1, z));
+                var hem = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(edge.getBlock()).getPath();
+                // 1.14: underfloor equipment between the bogies and the door steps are hem pieces too.
+                h.assertTrue(hem.equals("yw22c_lower_side_plate") || java.util.Set.of("yw22c_battery_box", "yw22c_water_tank",
+                        "yw22c_air_reservoir", "yw22c_pipe_box", "yw22c_door_step").contains(hem),
+                    "Floor-level outer cell holds the coach hem (lower side plate or an underfloor piece) at " + coach.offset(x, 1, z));
             }
         }
         for (int z = 2; z <= 21; z++) {
@@ -191,10 +196,13 @@ public final class RollingStockGameTests {
                 registry.get(ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, id))));
         h.assertTrue(shoulders.size() == 42 && shoulders.stream().allMatch(b -> b.pos().getY() == 3),
             "Both roof shoulders of all 21 cells sit directly on the two-block body at height 3: " + shoulders.size());
-        var concrete = template.filterBlocks(BlockPos.ZERO, settings, Blocks.GRAY_CONCRETE);
-        // 21 x 3 cubes minus the outer two of each end cell (the curved cab front narrows there), the pilot cells and the two bogey
-        // cells: the floor is level with the bogey blocks, one block above the rail, at height 0.
-        h.assertTrue(concrete.size() == 55 && concrete.stream().allMatch(b -> b.pos().getY() == 0), "Three-wide grey floor");
+        var floor = template.filterBlocks(BlockPos.ZERO, settings, Blocks.DEEPSLATE_TILE_SLAB);
+        // 21 x 3 cells minus the outer two of each end cell (the curved cab front narrows there), the pilot cells and the two bogey
+        // cells: the floor is level with the bogey blocks, one block above the rail, at height 0. Top slabs since 1.14, so the
+        // bogies show under the body.
+        h.assertTrue(floor.size() == 55 && floor.stream().allMatch(b -> b.pos().getY() == 0
+            && b.state().getValue(net.minecraft.world.level.block.SlabBlock.TYPE) == net.minecraft.world.level.block.state.properties.SlabType.TOP),
+            "Three-wide top-slab floor");
         h.succeed();
     }
 

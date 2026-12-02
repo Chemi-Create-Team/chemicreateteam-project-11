@@ -50,6 +50,15 @@
     "platform_doors:df4_visor",
     "platform_doors:df4_cab_roof_edge",
     "platform_doors:df4_cab_roof",
-    "platform_doors:yw22c_end_top"
+    "platform_doors:yw22c_end_top",
+    "platform_doors:yw22c_battery_box",
+    "platform_doors:yw22c_water_tank",
+    "platform_doors:yw22c_air_reservoir",
+    "platform_doors:yw22c_pipe_box",
+    "platform_doors:yw22c_door_step",
+    "platform_doors:yw22c_door_pocket",
+    "platform_doors:yw22c_door_pocket_top",
+    "platform_doors:yw22c_garland_roof",
+    "platform_doors:df4_bogie_skirt"
   ]
 }

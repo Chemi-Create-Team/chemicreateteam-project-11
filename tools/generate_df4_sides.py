@@ -59,7 +59,9 @@ def skin(elements, ybase, rigid=False, zshift=0.0):
 WALLS = {'side': (d.sidewall, 0), 'cooling_intake': (d.cooling_intake, 0), 'hatch': (d.hatch, 0),
          'grille': (d.upper_louvre, 16), 'cab_window': (d.cab_window, 16), 'cab_wall': (d.plain_upper, 16)}
 equipment = lambda: d.skirt(10)   # the equipment variants carry a shorter green side over the solebar; the tank etc. hang below
-SKIRTS = {'skirt': d.skirt, 'tank_side': equipment, 'battery_side': equipment, 'reservoir_side': equipment}
+# 1.14 bogie_skirt: solebar 10..13px, just over the bogie frame (9.8px) and the wheel tops (10.6px), so a bogie turning on a
+# curve passes under it.
+SKIRTS = {'skirt': d.skirt, 'bogie_skirt': lambda: d.skirt(13), 'tank_side': equipment, 'battery_side': equipment, 'reservoir_side': equipment}
 
 
 def groups():

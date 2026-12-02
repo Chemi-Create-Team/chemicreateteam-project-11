@@ -1,6 +1,11 @@
-"""DF4B three-axle bogie: a static cast frame (OBJ) and a rotating wheelset (OBJ). Units: blocks, bogey origin as Create's.
+"""Bogies drawn instead of Create's small bogey: a static frame (OBJ) and a rotating wheelset (OBJ) per style.
+Units: blocks, bogey origin as Create's (rail head at y 0.354, tread on it).
 
-Axle height 0.75, axle pitch 1.5, wheel radius 0.45, everything inside Create's small bogey envelope (|x|<=1.1875, y<=1.5).
+DF4B three-axle (1.14): wheel radius 0.66 (1,050 mm), axle height 1.01, pitch 1.55.
+YW22C two-axle (1.14): wheel radius 0.63 (915 mm), axle height 0.98, pitch 0.95 (wheelbase 1.9).
+The wheel tops (1.67 / 1.61) reach 2-3px above the bogey cell's half height, behind the body hem.
+Keep these numbers in step with Df4BogeyRenderer and check_train_geometry.py.
+The DF4B bogie stays within 2.48 blocks of its centre along the car (pilot cell and equipment clear) and 1.33 across.
 """
 from pathlib import Path
 import json, math
@@ -9,12 +14,11 @@ from PIL import Image
 ASSETS = Path(__file__).resolve().parents[1] / "src/main/resources/assets/platform_doors"
 MODELS, TEXTURES = ASSETS / "models/block", ASSETS / "textures/block/df4_bogie"
 TEXTURES.mkdir(parents=True, exist_ok=True)
-AX = (-1.5, 0.0, 1.5)
-H = 0.75
+H = 0.75   # default ring centre; the wheelsets are built around y=0
 
 COLORS = {"frame": (38, 40, 42), "box": (58, 56, 52), "spring": (150, 154, 156), "motor": (52, 62, 74),
           "tyre": (70, 72, 72), "web": (48, 50, 52), "rubber": (22, 22, 24), "shoe": (92, 56, 40),
-          "pipe": (84, 86, 88), "red": (160, 52, 38)}
+          "pipe": (84, 86, 88), "red": (178, 50, 36), "steel": (112, 114, 114), "sand": (66, 70, 64)}
 for name, c in COLORS.items():
     im = Image.new("RGB", (4, 4), c)
     for x in range(4):
@@ -86,56 +90,98 @@ class Obj:
             "model": f"platform_doors:models/block/{name}.obj"}, indent=2) + "\n")
         return sorted({m for m, _, _ in self.faces})
 
-# ---- rotating wheelset (centred on its axle; rotated about x by Create's wheel angle) ----
-w = Obj()
-w.cyl("web", [-1.1, 0, 0], [1.1, 0, 0], .07, 8)
-for s in (-1, 1):
-    X = lambda a, b: (min(s*a, s*b), max(s*a, s*b))
-    w.ring("tyre", *X(.86, 1.04), .37, .45, cy=0)                    # tyre
-    w.ring("tyre", *X(.84, .89), .44, .50, cy=0)                     # flange on the inner face
-    w.cyl("web", [s*.93, 0, 0], [s*.99, 0, 0], .39, 16)        # disc web
-    w.cyl("tyre", [s*.90, 0, 0], [s*1.04, 0, 0], .15, 12)      # hub
-    for k in range(8):                                         # spoke ribs
-        a = 2*math.pi*k/8 + math.pi/8
-        w.cyl("tyre", [s*1.0, .12*math.cos(a), .12*math.sin(a)], [s*1.0, .37*math.cos(a), .37*math.sin(a)], .035, 4)
-w.write("df4_bogie_wheelset", COLORS)
 
-# ---- static frame ----
+def wheelset(name, r, web):
+    """Wheelset centred on its axle (rotated about x by the renderer); tread at |x| .86..1.04 as Create's gauge."""
+    w = Obj()
+    w.cyl("steel", [-1.1, 0, 0], [1.1, 0, 0], .08, 8)
+    for s in (-1, 1):
+        X = lambda a, b: (min(s*a, s*b), max(s*a, s*b))
+        w.ring("tyre", *X(.86, 1.04), r - .09, r, cy=0, n=20)              # tyre
+        w.ring("tyre", *X(.84, .89), r - .02, r + .05, cy=0, n=20)         # flange on the inner face
+        w.cyl(web, [s*.93, 0, 0], [s*.99, 0, 0], r - .07, 20)              # disc / spoked centre
+        w.cyl(web, [s*.90, 0, 0], [s*1.05, 0, 0], .17, 12)                 # hub
+        for k in range(10):                                                # spokes
+            a = 2*math.pi*k/10 + math.pi/10
+            w.cyl(web, [s*1.0, .14*math.cos(a), .14*math.sin(a)], [s*1.0, (r-.09)*math.cos(a), (r-.09)*math.sin(a)], .03, 4)
+    w.write(name, COLORS)
+
+def brake(f, s, X, a, r, h, top):
+    for dz in (-1, 1):                                                     # tread brake shoes on hangers
+        zs = a + dz*(r + .02)
+        f.box("shoe", *X(.86, 1.04), h-.18, h+.18, *sorted((zs, zs + dz*.07)))
+        f.cyl("frame", [s*.98, top, zs + dz*.04], [s*.98, h+.18, zs + dz*.04], .025, 4)
+
+# ---- DF4B three-axle: outside cast frame over big red wheels, axle boxes in guards, coil springs, sandboxes ----
+R, H4, P = .66, 1.01, 1.55
+AX = (-P, 0.0, P)
+wheelset("df4_bogie_wheelset", R, "red")
 f = Obj()
 for s in (-1, 1):
     X = lambda a, b: (min(s*a, s*b), max(s*a, s*b))
-    f.box("frame", *X(.60, .80), 1.08, 1.46, -1.78, 1.78)                      # cast side beam, inside the wheels
-    for z in (-1, 1):                                                           # drooping beam ends
-        f.box("frame", *X(.60, .80), .90, 1.46, *sorted((z*1.78, z*1.96)))
-    f.box("frame", *X(1.12, 1.19), 1.36, 1.50, -1.9, 1.9)                       # thin outer top rail
+    f.box("frame", *X(1.08, 1.28), 1.34, 1.62, -2.25, 2.25)                 # deep outer side frame above the wheels (top 9.8px: under the skirt)
+    f.box("frame", *X(1.08, 1.28), 1.10, 1.34, -.62, .62)                    # dropped centre (motor nose suspension)
+    for z in (-1, 1):
+        f.box("frame", *X(1.08, 1.28), 1.08, 1.62, *sorted((z*2.25, z*2.36)))  # drooping frame ends
+        f.box("sand", *X(.9, 1.2), 1.12, 1.56, *sorted((z*2.36, z*2.48)))      # sandbox on each end
+        f.cyl("pipe", [s*1.0, 1.12, z*2.42], [s*.95, .48, z*(P+R+.06)], .03, 6)  # sand pipe to the outer tread
+    f.box("frame", *X(.62, .80), 1.18, 1.50, -2.2, 2.2)                       # inner longitudinal
     for a in AX:
-        f.box("box", *X(1.04, 1.19), H-.17, H+.17, a-.17, a+.17)                # axle box
-        f.box("box", *X(1.15, 1.19), H-.06, H+.06, a-.06, a+.06)                 # grease cap (still < 1.1875+)
-        for dz in (-.26, .26):                                                  # horn guides
-            f.box("frame", *X(1.04, 1.19), .62, 1.30, a+dz-.03, a+dz+.03)
-        f.cyl("spring", [s*1.06, .96, a], [s*1.06, 1.19, a], .095, 10)          # coil: core ...
-        for k in range(5):                                                      # ... with winding rings
-            y = .955 + k*.05
-            f.cyl("spring", [s*1.06, y, a], [s*1.06, y+.032, a], .11, 10)
-        f.cyl("motor", [s*.12, H, a], [s*.80, H, a], .28, 12)                   # traction motor
-        f.cyl("frame", [s*.60, H, a], [s*.82, H, a], .31, 12)                   # gear case
-        for dz in (-1, 1):                                                      # tread brake shoes + hangers
-            zs = a + dz*.5
-            f.box("shoe", *X(.86, 1.04), H-.14, H+.14, *sorted((zs, zs + dz*.05)))
-            f.cyl("frame", [s*.98, 1.18, zs + dz*.03], [s*.98, H+.14, zs + dz*.03], .02, 4)
-    for z0 in (-.75, .75):                                                      # brake cylinders + rigging between axles
-        f.cyl("frame", [s*1.0, 1.02, z0-.2], [s*1.0, 1.02, z0+.2], .085, 10)
-        f.cyl("red", [s*1.0, 1.02, z0+.2], [s*1.0, 1.02, z0+.26], .09, 10)
-        f.cyl("pipe", [s*1.0, 1.02, z0-.2], [s*1.0, .78, z0-.45 if z0 < 0 else z0-.2], .02, 4)
-    f.cyl("pipe", [s*1.0, H, -.5], [s*1.0, H, .5], .018, 4)                     # pull rods between shoes
-    f.cyl("pipe", [s*1.0, H, 1.0], [s*1.0, H, 1.95], .018, 4)
-    f.cyl("pipe", [s*1.0, H, -1.95], [s*1.0, H, -1.0], .018, 4)
-    for z in (-1, 1):                                                           # sand pipes to the outer wheels
-        f.cyl("pipe", [s*.97, 1.2, z*1.78], [s*.97, .36, z*1.86], .028, 6)
-    for z0 in (-.75, .75):                                                      # secondary rubber side bearers
-        f.cyl("rubber", [s*.78, 1.26, z0], [s*.78, 1.50, z0], .12, 10)
-f.box("frame", -1.12, 1.12, 1.02, 1.28, -.9, -.6)                               # transoms
-f.box("frame", -1.12, 1.12, 1.02, 1.28, .6, .9)
-f.box("frame", -.6, .6, 1.28, 1.40, -.2, .2)                                    # centre pivot saddle
-f.cyl("rubber", [0, 1.28, 0], [0, 1.50, 0], .2, 12)
+        f.box("box", *X(1.06, 1.30), H4-.2, H4+.2, a-.2, a+.2)                # axle box
+        f.box("steel", *X(1.26, 1.33), H4-.08, H4+.08, a-.08, a+.08)          # end cover
+        for dz in (-.27, .27):                                                # axle guards (pedestal jaws)
+            f.box("frame", *X(1.06, 1.30), H4-.34, 1.36, a+dz-.05, a+dz+.05)
+        f.box("frame", *X(1.06, 1.30), H4-.40, H4-.32, a-.32, a+.32)           # guard tie bar
+        f.cyl("spring", [s*1.17, H4+.2, a], [s*1.17, 1.34, a], .1, 10)        # axle-box coil spring
+        for k in range(4):
+            y = H4 + .22 + k*.045
+            f.cyl("spring", [s*1.17, y, a], [s*1.17, y+.028, a], .125, 10)
+        f.cyl("motor", [s*.12, H4, a], [s*.78, H4, a], .32, 12)                 # traction motor
+        f.cyl("frame", [s*.60, H4, a], [s*.82, H4, a], .36, 12)                 # gear case
+        brake(f, s, X, a, R, H4, 1.36)
+    for z0 in (-P/2, P/2):                                                    # equalising beam + brake cylinder
+        f.box("frame", *X(1.10, 1.24), H4+.24, H4+.34, z0-.62, z0+.62)
+        f.cyl("frame", [s*1.0, 1.16, z0-.2], [s*1.0, 1.16, z0+.2], .09, 10)
+        f.cyl("red", [s*1.0, 1.16, z0+.2], [s*1.0, 1.16, z0+.26], .095, 10)
+        f.cyl("rubber", [s*.78, 1.50, z0], [s*.78, 1.62, z0], .13, 10)        # secondary rubber side bearers
+f.box("frame", -1.12, 1.12, 1.20, 1.46, -1.0, -.6)                              # transoms
+f.box("frame", -1.12, 1.12, 1.20, 1.46, .6, 1.0)
+f.box("frame", -.6, .6, 1.46, 1.56, -.22, .22)                                  # centre pivot saddle
+f.cyl("rubber", [0, 1.46, 0], [0, 1.62, 0], .2, 12)
+for z in (-1, 1):                                                               # end beams
+    f.box("frame", -1.12, 1.12, 1.30, 1.52, *sorted((z*2.16, z*2.32)))
 f.write("df4_bogie_frame", COLORS)
+
+# ---- YW22C two-axle (209-type): fish-belly cast side frame, axle-box springs, bolster coils, tread brakes ----
+R, H2, P = .63, .98, .95
+AX = (-P, P)
+wheelset("yw22c_bogie_wheelset", R, "web")
+f = Obj()
+for s in (-1, 1):
+    X = lambda a, b: (min(s*a, s*b), max(s*a, s*b))
+    f.box("frame", *X(1.08, 1.24), 1.30, 1.56, -1.38, 1.38)                 # side frame top chord
+    f.box("frame", *X(1.08, 1.24), 1.00, 1.30, -.42, .42)                    # fish belly between the axles
+    for z in (-1, 1):
+        f.box("frame", *X(1.08, 1.24), 1.12, 1.30, *sorted((z*.42, z*.62)))
+        f.box("frame", *X(1.08, 1.24), 1.22, 1.56, *sorted((z*1.38, z*1.5)))  # frame end
+    for a in AX:
+        f.box("box", *X(1.06, 1.28), H2-.17, H2+.17, a-.17, a+.17)            # axle box
+        f.box("steel", *X(1.24, 1.31), H2-.07, H2+.07, a-.07, a+.07)
+        for dz in (-.23, .23):                                                # guide posts
+            f.box("frame", *X(1.08, 1.24), H2-.24, 1.30, a+dz-.04, a+dz+.04)
+        f.cyl("spring", [s*1.16, H2+.17, a], [s*1.16, 1.30, a], .09, 10)
+        for k in range(3):
+            f.cyl("spring", [s*1.16, H2+.19+k*.045, a], [s*1.16, H2+.217+k*.045, a], .11, 10)
+        brake(f, s, X, a, R, H2, 1.32)
+    for dz in (-.2, .2):                                                       # bolster (secondary) coil springs
+        f.cyl("spring", [s*1.16, 1.0, dz], [s*1.16, 1.34, dz], .1, 10)
+        for k in range(5):
+            f.cyl("spring", [s*1.16, 1.02+k*.06, dz], [s*1.16, 1.05+k*.06, dz], .12, 10)
+    f.cyl("rubber", [s*1.16, 1.34, 0], [s*1.16, 1.5, 0], .09, 8)               # hydraulic damper
+    f.cyl("rubber", [s*.82, 1.44, 0], [s*.82, 1.56, 0], .12, 10)               # side bearer
+f.box("frame", -1.12, 1.12, 1.12, 1.36, -.3, .3)                                # transom / bolster
+f.box("frame", -.5, .5, 1.36, 1.48, -.2, .2)
+f.cyl("rubber", [0, 1.40, 0], [0, 1.56, 0], .18, 12)
+for z in (-1, 1):                                                               # brake beams
+    f.cyl("pipe", [-1.0, H2+.1, z*(P - R - .02)], [1.0, H2+.1, z*(P - R - .02)], .03, 6)
+f.write("yw22c_bogie_frame", COLORS)

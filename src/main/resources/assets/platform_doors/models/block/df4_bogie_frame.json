@@ -13,6 +13,8 @@
     "shoe": "platform_doors:block/df4_bogie/shoe",
     "pipe": "platform_doors:block/df4_bogie/pipe",
     "red": "platform_doors:block/df4_bogie/red",
+    "steel": "platform_doors:block/df4_bogie/steel",
+    "sand": "platform_doors:block/df4_bogie/sand",
     "particle": "platform_doors:block/df4_bogie/frame"
   },
   "model": "platform_doors:models/block/df4_bogie_frame.obj"

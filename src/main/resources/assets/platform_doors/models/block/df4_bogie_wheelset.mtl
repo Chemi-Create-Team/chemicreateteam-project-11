@@ -28,3 +28,9 @@ map_Kd #pipe
 newmtl red
 map_Kd #red
 
+newmtl steel
+map_Kd #steel
+
+newmtl sand
+map_Kd #sand
+

@@ -25,6 +25,10 @@ shapes = {
     "side": [[0, 0, 14, 16, 16, 16]],
     # Lower half of a 2px plate against the south edge (north = outside); the top-half shape is this one raised 8px in Java.
     "lower_plate": [[0, 0, 14, 16, 8, 16]],
+    # 1.14 coach hem pieces in the bogey row (upper 7px of the plate; equipment under the floor has no shape) and the
+    # door pocket jambs in front of a vestibule door (the gap between them is the way in).
+    "under_plate": [[0, 9, 14, 16, 16, 16]],
+    "pocket": [[0, 0, 14, 1.2, 16, 16], [14.8, 0, 14, 16, 16, 16]],
     "right_cheek": walls(2) + [[14.5, 0, -2, 18, 16, 16]],
     # The windscreen leans back in small steps (about 9 degrees overall). Corner blocks are turned across the diagonal for the other side, so their
     # shapes are symmetric under swapping x and z.
@@ -54,6 +58,7 @@ parts = [
     ("stock_equipment","Underframe Equipment Cabinet","床下機器箱","equipment"),
     ("stock_tank","Underframe Tank","床下タンク","tank"),
     ("df4_side","DF4B Side Panel","東風4B形 側板","side"),
+    ("df4_bogie_skirt","DF4B Bogie Skirt Panel","東風4B形 台車部裾板","side"),
     ("df4_tank_side","DF4B Fuel Tank Side Panel","東風4B形 燃料タンク付き側板","side"),
     ("df4_battery_side","DF4B Battery Box Side Panel","東風4B形 蓄電池箱付き側板","side"),
     ("df4_reservoir_side","DF4B Air Reservoir Side Panel","東風4B形 空気だめ付き側板","side"),
@@ -80,6 +85,13 @@ parts = [
     ("yw22c_side","YW22C Coach Side","YW22C形 客車側板","side"),
     ("yw22c_upper_side","Coach Upper Side Panel","客車上部側板","side"),
     ("yw22c_lower_side_plate","Coach Lower Side Plate","客車下部側板","lower_plate"),
+    ("yw22c_battery_box","YW22C Battery Box Hem","YW22C形 蓄電池箱付き裾板","under_plate"),
+    ("yw22c_water_tank","YW22C Water Tank Hem","YW22C形 水タンク付き裾板","under_plate"),
+    ("yw22c_air_reservoir","YW22C Air Reservoir Hem","YW22C形 空気だめ付き裾板","under_plate"),
+    ("yw22c_pipe_box","YW22C Pipe Box Hem","YW22C形 配管箱付き裾板","under_plate"),
+    ("yw22c_door_step","YW22C Door Step","YW22C形 乗降ステップ","under_plate"),
+    ("yw22c_door_pocket","YW22C Door Pocket with Grab Irons","YW22C形 乗降口（手すり付き）","pocket"),
+    ("yw22c_door_pocket_top","YW22C Upper Door Pocket","YW22C形 乗降口上部","pocket"),
     ("yw22c_marked_side","YW22C Lettered Coach Side","YW22C形 表記入り側板","side"),
     ("yw22c_window_left","YW22C Compartment Window (Left Half)","YW22C形 寝台室窓（左半分）","side"),
     ("yw22c_window_right","YW22C Compartment Window (Right Half)","YW22C形 寝台室窓（右半分）","side"),
@@ -90,6 +102,7 @@ parts = [
     ("yw22c_eave","YW22C Curved Roof Shoulder","YW22C形 丸屋根肩部","eave"),
     ("yw22c_roof","YW22C Roof Crown","YW22C形 丸屋根中央部","roof"),
     ("yw22c_vented_roof","YW22C Roof Vent","YW22C形 通風器付き屋根","roof"),
+    ("yw22c_garland_roof","YW22C Garland Ventilator Roof","YW22C形 ガーランド形通風器付き屋根","roof"),
     ("yw22c_lower_berth","YW22C Lower and Middle Berths","YW22C形 下段・中段寝台","lower_berth"),
     ("yw22c_upper_berth","YW22C Upper Berth","YW22C形 上段寝台","upper_berth"),
     ("yw22c_washstand","YW22C Washstand","YW22C形 洗面台","washstand"),
@@ -118,7 +131,7 @@ craft = {
 }
 WINDOWS = ("yw22c_window_right","yw22c_aisle_window_left","yw22c_aisle_window_right")
 # Roof parts grow 2px at a car end with no neighbour (see CappedStockPartBlock): model family, and the axis it extends along.
-CAPPED = {"yw22c_roof":"yw22c_roof","yw22c_vented_roof":"yw22c_roof","yw22c_eave":"yw22c_eave"}
+CAPPED = {"yw22c_roof":"yw22c_roof","yw22c_vented_roof":"yw22c_roof","yw22c_garland_roof":"yw22c_roof","yw22c_eave":"yw22c_eave"}
 # Corner blocks drawn for the port side; the starboard block (turned 90 degrees) uses the model mirrored across the diagonal.
 CORNERS = ("df4_windscreen", "df4_visor", "yw22c_end_top")
 # Parts with an extra boolean state and the model it selects: skirt = the dark underframe band of a floor-level side panel,
@@ -152,7 +165,9 @@ def generate():
         elif key in FLAGGED:
             flag, flagged = FLAGGED[key]
             cases = [({flag:"false"},model),({flag:"true"},flagged)]
-            state = {"multipart":[{"when":{"facing":face,**when},"apply":{"model":m,**({"y":angle} if angle else {})}}
+            # The YW22C corner's gangway bellows post sits on the other model edge when the corner is turned east/west.
+            side = lambda m, face: m + "_s" if key == "yw22c_end" and m == model and face in ("east","west") else m
+            state = {"multipart":[{"when":{"facing":face,**when},"apply":{"model":side(m,face),**({"y":angle} if angle else {})}}
                                   for angle,face in turns for when,m in cases]}
         elif key in CORNERS:
             state = {"variants":{"facing="+face:{"model":model+("_s" if face in ("east","west") else ""),**({"y":angle} if angle else {})}
@@ -178,6 +193,7 @@ def generate():
         s=json.loads(path.read_text())
         s["itemGroup.platform_doors.rolling_stock"]=tab
         s["platform_doors.bogey.df4_three_axle"]="東風4B形 三軸台車" if lang=="ja_jp" else "DF4B Three-Axle Bogey"
+        s["platform_doors.bogey.yw22c_two_axle"]="YW22C形 二軸台車" if lang=="ja_jp" else "YW22C Two-Axle Bogey"
         s.update({"block.platform_doors."+p[0]:p[i] for p in parts})
         write(path,s)
     path=ROOT/"data/minecraft/tags/block/mineable/pickaxe.json"

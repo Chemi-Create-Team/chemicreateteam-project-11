@@ -109,15 +109,17 @@ class Trains:
         return boxes
 
     @cache
-    def running_gear(self, three_axle):
-        if three_axle:
-            # DF4B bogey: generated static frame OBJ plus three wheelsets (tools/generate_df4_bogie.py).
+    def running_gear(self, style):
+        if style != 'create:standard':
+            # Mod bogeys: generated static frame OBJ plus wheelsets (tools/generate_df4_bogie.py, Df4BogeyRenderer).
+            prefix, height, axles = {'platform_doors:df4_three_axle': ('df4_bogie', 1.01, (-1.55, 0, 1.55)),
+                                     'platform_doors:yw22c_two_axle': ('yw22c_bogie', .98, (-.95, .95))}[style]
             result = []
-            for name, positions in (('frame', (0,)), ('wheelset', (-1.5, 0, 1.5))):
-                obj = self.assets['platform_doors'].read(f'assets/platform_doors/models/block/df4_bogie_{name}.obj')
+            for name, positions in (('frame', (0,)), ('wheelset', axles)):
+                obj = self.assets['platform_doors'].read(f'assets/platform_doors/models/block/{prefix}_{name}.obj')
                 verts = [tuple(map(float, line.split()[1:4])) for line in obj.splitlines() if line.startswith(b'v ')]
                 for pos in positions:
-                    dy, dz = (0, 0) if name == 'frame' else (.75, pos)
+                    dy, dz = (0, 0) if name == 'frame' else (height, pos)
                     result.append(bounds((8+16*x, -16.125+16*(y+dy), 8+16*(z+dz)) for x,y,z in verts))
             return result
         # The native small bogey frame and wheels are rendered from OBJ partials by a BER.
@@ -167,8 +169,8 @@ class Trains:
             if block_id == 'create:small_bogey':
                 assert props['axis'] == 'z'
                 style = block.get('nbt', {}).get('BogeyData', {}).get('BogeyStyle', 'create:standard')
-                assert style in ('create:standard','platform_doors:df4_three_axle')
-                visuals += self.running_gear(style != 'create:standard')
+                assert style in ('create:standard','platform_doors:df4_three_axle','platform_doors:yw22c_two_axle')
+                visuals += self.running_gear(style)
             def world(box):
                 return [[p[0]+16*x,p[1]+16*(y+1),p[2]+16*z] for p in box]
             body.extend(world(box) for box in visuals)
@@ -215,6 +217,14 @@ if __name__ == '__main__':
     track = trains.variant('create:track', {'shape':'zo'})
     rail_head = merge(trains.geometry(track['model'], track.get('y',0)))[1][1]
     print(f'Rail head: {rail_head:.5f}px above track block base')
+    # 1.14 bogies: the frames stay under the lowest body edge over them (DF4B bogie skirt solebar 10px, YW22C hem 9px above
+    # the bogey cell base), so a bogie turning against the body on a curve never cuts into it; the wheel tread sits on the rail.
+    for prefix, hem, axle, radius in (('df4_bogie', 10, 1.01, .66), ('yw22c_bogie', 9, .98, .63)):
+        obj = trains.assets['platform_doors'].read(f'assets/platform_doors/models/block/{prefix}_frame.obj')
+        top = max(-16.125 + 16*float(line.split()[2]) for line in obj.splitlines() if line.startswith(b'v '))
+        tread = -16.125 + 16*(axle - radius) - (rail_head - 16)
+        print(f'{prefix}: frame top {top:.2f}px under the {hem}px body edge, tread {tread:+.2f}px from the rail head')
+        assert top < hem and abs(tread) < .2
     for name in ('df4b','yw22c','df4b_yw22c'):
         (low, high), boxes = trains.measure(name)
         width, length, height = high[0]-low[0], high[2]-low[2], high[1]-rail_head
@@ -222,7 +232,8 @@ if __name__ == '__main__':
         # Both cars stand 84px above the rail with their floors level with the bogey blocks: the YW22C has a three-block interior,
         # the DF4B a two-block one whose body above the floor is stretched upwards (SY in generate_df4_bbmodel.py, 1.13.5) to match,
         # and widened by the same ratio (1.13.6): the coach is 52px wide, the DF4B (and so the whole consist) 52 * SY = 61.5px.
-        assert abs(width-(52 if name == 'yw22c' else 52*SY)) < 1 and abs(height-84) < 1, f'Outside the specified loading gauge: {name}'
+        # 1.14: the YW22C's garland ventilators stand about 2.1px over the 84px roof crown.
+        assert abs(width-(52 if name == 'yw22c' else 52*SY)) < 1 and abs(height-(84 if name == 'df4b' else 86.06)) < 1, f'Outside the specified loading gauge: {name}'
         if name == 'df4b':
             assert 336 <= length <= 352, f'21 cells of 16px plus the nose and pilot, not {length}px'
             clear = cab_headroom(boxes, 32)
@@ -245,7 +256,7 @@ if __name__ == '__main__':
             print(f'DF4B side skin tucks in {tuck:.2f}px from the sill band to the eave')
             assert tuck <= 1.5, 'The DF4B body side must be vertical; only the eave rounds into the roof'
         if name == 'yw22c':
-            assert abs(length-388) < .5, f'24 cells of 16px plus the 2px end walls, not {length}px'
+            assert abs(length-396) < .5, f'24 cells of 16px plus the 2px end walls and the 4px gangway bellows, not {length}px'
             width = aisle_width(boxes)
             print(f'Straight sleeper aisle at standing height: {width:.2f}px (player 9.60px)')
             assert width >= 9.6

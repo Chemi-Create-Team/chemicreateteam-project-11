@@ -44,7 +44,7 @@ public final class StockParts {
     ).apply(builder, (props, id) -> create(props, Objects.requireNonNull(PROFILES.get(id), id))));
 
     /** Roof crowns run along local z, eave shoulders along local x; both grow 2px at a car end with no stock neighbour. */
-    private static final Set<String> ROOFS = Set.of("yw22c_roof", "yw22c_vented_roof");
+    private static final Set<String> ROOFS = Set.of("yw22c_roof", "yw22c_vented_roof", "yw22c_garland_roof");
     private static final Set<String> EAVES = Set.of("yw22c_eave");
 
     /** Parts with a plain-wall header state, and that wall's box (north-facing, in model px). */

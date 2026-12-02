@@ -186,7 +186,13 @@ final class DevShot {
             case 1600 -> shot(mc, "c_new.png");
             case 1610 -> cam(server, -5, -57.6, 74.2, -150, 6);
             case 1670 -> shot(mc, "c_end.png");
-            case 1680 -> mc.stop();
+            case 1680 -> cam(server, -3.0, -57.0, 46.5, -90, 6);
+            case 1740 -> shot(mc, "coupling_side.png");
+            case 1750 -> cam(server, -1.5, -55.4, 50.5, -150, 22);
+            case 1810 -> shot(mc, "coupling_high.png");
+            case 1820 -> cam(server, -2.0, -57.0, 64.0, -25, 8);
+            case 1880 -> shot(mc, "c_door.png");
+            case 1890 -> mc.stop();
             default -> { }
         }
     }

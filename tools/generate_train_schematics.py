@@ -9,6 +9,7 @@ OUT = Path(__file__).resolve().parents[1] / "src/main/resources/data/platform_do
 
 
 FLOOR = ("minecraft:gray_concrete", ())  # the interior floor: an ordinary grey smooth block
+SLAB = ("minecraft:deepslate_tile_slab", (("type", "top"), ("waterlogged", "false")))  # what FLOOR becomes in the floor row
 
 
 def part(name, facing, **flags):
@@ -30,7 +31,7 @@ def wall_x(x):
 
 
 # Roof parts and the length axis they grow along when they have no neighbour (model-local x for eaves, z for roofs).
-ROOFS = {"yw22c_roof", "yw22c_vented_roof"}
+ROOFS = {"yw22c_roof", "yw22c_vented_roof", "yw22c_garland_roof"}
 EAVES = {"yw22c_eave"}
 STEP = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
 CLOCKWISE = {"north": "east", "east": "south", "south": "west", "west": "north"}
@@ -83,8 +84,13 @@ def locomotive():
     for z in (0, length - 1):
         del blocks[-1, 1, z], blocks[3, 1, z], blocks[0, 1, z], blocks[2, 1, z]
     # Underframe between the bogies, from the side panels: battery boxes, the fuel tank, air reservoirs (light grey).
-    for z in range(5, 16):
-        name = "df4_battery_side" if z in (5, 6) else "df4_reservoir_side" if z in (14, 15) else "df4_tank_side"
+    # 1.14: the bigger three-axle bogies (wheels and sandboxes reach 2.48 blocks from the bogey centre) show under a shallow
+    # skirt (cells 1..6 and 14..19); the equipment moved inwards to stay clear of them, also on curves.
+    for z in range(1, 20):
+        if 7 <= z <= 13:
+            name = "df4_battery_side" if z in (7, 8) else "df4_reservoir_side" if z in (12, 13) else "df4_tank_side"
+        else:
+            name = "df4_bogie_skirt"
         blocks[-1, 1, z], blocks[3, 1, z] = part(name, "west"), part(name, "east")
     for z, end, driver, marker, port, starboard in (
         (0, "north", 0, 2, "north", "east"), (20, "south", 2, 0, "south", "west")
@@ -129,6 +135,10 @@ def locomotive():
     for z in (0, 3, 17, length - 1):
         del blocks[1, 1, z]
     blocks = {(x, y - 1 if y else 0, z): state for (x, y, z), state in blocks.items()}
+    # 1.14: top slabs like the coach's, so the bigger bogies show under the shallow skirt instead of behind full floor cubes.
+    for pos, state in blocks.items():
+        if state == FLOOR:
+            blocks[pos] = SLAB
     return blocks, length, "platform_doors:df4_three_axle"
 
 
@@ -162,7 +172,8 @@ def coach():
                 put(blocks, (wall_x(x), 4, z), part("yw22c_upper_side", outward))
                 put(blocks, (wall_x(x), 2, z), part("yw22c_marked_side" if z == 4 else "yw22c_side", outward))
                 put(blocks, (wall_x(x), 3, z), part(upper_wall(x, z), outward))
-        crown = "yw22c_vented_roof" if z in (4, 8, 12, 16, 20) else "yw22c_roof"
+        # 1.14: garland ventilators on every other crown cell between the vestibules, fan grilles kept at 4/12/20.
+        crown = "yw22c_vented_roof" if z in (4, 12, 20) else "yw22c_garland_roof" if z % 2 == 0 and 2 <= z <= 20 else "yw22c_roof"
         put(blocks, (1, 5, z), part(crown, "north"))
     door(blocks, 1, 0, "north", "west")
     door(blocks, 1, length - 1, "south", "west")
@@ -184,10 +195,20 @@ def coach():
     # plate, so the bogeys show under an 8px body band and the floor top stays where it was.
     for (x, y, z), state in list(blocks.items()):
         if y == 0 and state == FLOOR:
-            blocks[x, y, z] = ("minecraft:deepslate_tile_slab", (("type", "top"), ("waterlogged", "false")))
+            blocks[x, y, z] = SLAB
         elif y == 0 and state[0] == "platform_doors:yw22c_side":
             blocks[x, y, z] = part("yw22c_lower_side_plate", dict(state[1])["facing"], half="top")
-    return blocks, length, None
+    # 1.14: underfloor equipment between the bogies (both sides alike), steps under the vestibule doors, and door pockets
+    # with grab irons in the wall cells in front of the doors.
+    under = {6: "battery_box", 7: "battery_box", 9: "water_tank", 10: "water_tank", 11: "water_tank",
+             13: "air_reservoir", 15: "pipe_box", 16: "pipe_box", 1: "door_step", 22: "door_step"}
+    for x, outward in ((-1, "west"), (3, "east")):
+        for z, name in under.items():
+            blocks[x, 0, z] = part("yw22c_" + name, outward)
+        for z in (1, length - 2):
+            blocks[x, 1, z] = part("yw22c_door_pocket", outward)
+            blocks[x, 2, z] = part("yw22c_door_pocket_top", outward)
+    return blocks, length, "platform_doors:yw22c_two_axle"
 
 
 def cap_roofs(car):

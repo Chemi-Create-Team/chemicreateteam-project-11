@@ -416,6 +416,13 @@ def pilot_details():
            # red brake-pipe hoses hanging either side of the coupler, with their dark cocks
            box((1.2, 1.6, -0.9), (2.2, 8.6, 0.1), 'red'), box((13.8, 1.6, -0.9), (14.8, 8.6, 0.1), 'red'),
            box((1.0, 8.6, -1.0), (2.4, 9.8, 0.6), 'seal'), box((13.6, 8.6, -1.0), (15.0, 9.8, 0.6), 'seal')]
+    # 1.14 coupled-end fittings: a grab handrail across the pilot top on standoffs, two jumper receptacles and the looped
+    # multiple-unit jumper cable hanging between them (all within 2.4px of the pilot face).
+    el += [box((.6, 12.4, -2.4), (15.4, 13.1, -1.7), 'metal')]
+    el += [box((x, 12.4, -1.7), (x + .7, 13.1, 0), 'metal') for x in (.9, 7.65, 14.4)]
+    for x in (4.2, 10.4):
+        el += [box((x, 10.4, -1.4), (x + 1.4, 11.9, 0), 'cast'), box((x + .35, 7.6, -1.9), (x + 1.05, 10.4, -1.2), 'seal')]
+    el += [box((4.55, 7.0, -1.9), (11.45, 7.6, -1.2), 'seal')]
     return el
 
 

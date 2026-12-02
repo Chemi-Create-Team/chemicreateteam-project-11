@@ -21,22 +21,47 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * The DF4B three-axle bogey: a static cast frame (side beams, axle boxes, springs, motors, brake rigging) and three
- * spoked wheelsets that follow Create's wheel angle. Nothing of Create's standard small bogey is drawn.
+ * Rolling-stock bogeys drawn on Create's small bogey block: a static frame (side frames, axle boxes, springs, brake
+ * rigging) and spoked wheelsets that follow Create's wheel angle. Nothing of Create's standard small bogey is drawn.
+ * DF4B: three axles; YW22C: two axles. Numbers match tools/generate_df4_bogie.py.
  */
 public final class Df4BogeyRenderer implements BogeyRenderer {
-    private static final float AXLE_PITCH = 1.5f;
-    private static final float AXLE_HEIGHT = 12f / 16f;
+    /** Create turns the wheel angle for the small bogey's 6.5px radius; bigger wheels turn slower. */
+    private static final float CREATE_RADIUS = 6.5f / 16f;
     /** Loaded early by PlatformDoorClient so the models are registered before baking. */
     public static final PartialModel FRAME = partial("df4_bogie_frame");
     public static final PartialModel WHEELSET = partial("df4_bogie_wheelset");
+    public static final PartialModel COACH_FRAME = partial("yw22c_bogie_frame");
+    public static final PartialModel COACH_WHEELSET = partial("yw22c_bogie_wheelset");
+
+    private final PartialModel frameModel, wheelModel;
+    private final float[] axles;
+    private final float axleHeight, spin;
+
+    private Df4BogeyRenderer(PartialModel frame, PartialModel wheels, float height, float radius, float... axles) {
+        frameModel = frame;
+        wheelModel = wheels;
+        axleHeight = height;
+        spin = CREATE_RADIUS / radius;
+        this.axles = axles;
+    }
 
     private static PartialModel partial(String name) {
         return PartialModel.of(ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "block/" + name));
     }
 
     public static BogeyStyle.SizeRenderer create() {
-        return new BogeyStyle.SizeRenderer(new Df4BogeyRenderer(), Visual::new);
+        var r = new Df4BogeyRenderer(FRAME, WHEELSET, 1.01f, .66f, -1.55f, 0f, 1.55f);
+        return new BogeyStyle.SizeRenderer(r, r.visual());
+    }
+
+    public static BogeyStyle.SizeRenderer createCoach() {
+        var r = new Df4BogeyRenderer(COACH_FRAME, COACH_WHEELSET, .98f, .63f, -.95f, .95f);
+        return new BogeyStyle.SizeRenderer(r, r.visual());
+    }
+
+    private com.simibubi.create.content.trains.bogey.BogeyVisualizer visual() {
+        return (ctx, partialTick, moving) -> new Visual(ctx);
     }
 
     @Override
@@ -44,31 +69,32 @@ public final class Df4BogeyRenderer implements BogeyRenderer {
                        MultiBufferSource buffers, int light, int overlay, boolean moving) {
         var buffer = buffers.getBuffer(RenderType.cutoutMipped());
         var state = Blocks.AIR.defaultBlockState();
-        CachedBuffers.partial(FRAME, state).light(light).overlay(overlay).renderInto(pose, buffer);
-        var wheelset = CachedBuffers.partial(WHEELSET, state);
-        for (int axle = -1; axle <= 1; axle++) {
-            wheelset.translate(0, AXLE_HEIGHT, axle * AXLE_PITCH).rotateXDegrees(angle)
+        CachedBuffers.partial(frameModel, state).light(light).overlay(overlay).renderInto(pose, buffer);
+        var wheelset = CachedBuffers.partial(wheelModel, state);
+        for (float z : axles) {
+            wheelset.translate(0, axleHeight, z).rotateXDegrees(angle * spin)
                 .light(light).overlay(overlay).renderInto(pose, buffer);
         }
     }
 
-    private static final class Visual implements BogeyVisual {
+    private final class Visual implements BogeyVisual {
         private final TransformedInstance frame;
         private final TransformedInstance[] wheelsets;
 
-        Visual(VisualizationContext ctx, float partialTick, boolean moving) {
+        Visual(VisualizationContext ctx) {
             var provider = ctx.instancerProvider();
-            frame = provider.instancer(InstanceTypes.TRANSFORMED, SpecialModels.smoothLit(FRAME)).createInstance();
-            var wheels = provider.instancer(InstanceTypes.TRANSFORMED, SpecialModels.smoothLit(WHEELSET));
-            wheelsets = new TransformedInstance[]{wheels.createInstance(), wheels.createInstance(), wheels.createInstance()};
+            frame = provider.instancer(InstanceTypes.TRANSFORMED, SpecialModels.smoothLit(frameModel)).createInstance();
+            var wheels = provider.instancer(InstanceTypes.TRANSFORMED, SpecialModels.smoothLit(wheelModel));
+            wheelsets = new TransformedInstance[axles.length];
+            for (int i = 0; i < axles.length; i++) wheelsets[i] = wheels.createInstance();
         }
 
         @Override
         public void update(CompoundTag data, float angle, PoseStack pose) {
             frame.setTransform(pose).setChanged();
             for (int i = 0; i < wheelsets.length; i++) {
-                wheelsets[i].setTransform(pose).translate(0, AXLE_HEIGHT, (i - 1) * AXLE_PITCH)
-                    .rotateXDegrees(angle).setChanged();
+                wheelsets[i].setTransform(pose).translate(0, axleHeight, axles[i])
+                    .rotateXDegrees(angle * spin).setChanged();
             }
         }
 

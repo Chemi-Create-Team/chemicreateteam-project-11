@@ -59,5 +59,15 @@
   "block.platform_doors.df4_visor": "DF4B Cab Front Roof Corner",
   "block.platform_doors.df4_cab_roof_edge": "DF4B Cab Roof Shoulder",
   "block.platform_doors.df4_cab_roof": "DF4B Cab Roof Crown",
-  "block.platform_doors.yw22c_end_top": "YW22C Upper Vestibule Corner"
+  "block.platform_doors.yw22c_end_top": "YW22C Upper Vestibule Corner",
+  "platform_doors.bogey.yw22c_two_axle": "YW22C Two-Axle Bogey",
+  "block.platform_doors.yw22c_battery_box": "YW22C Battery Box Hem",
+  "block.platform_doors.yw22c_water_tank": "YW22C Water Tank Hem",
+  "block.platform_doors.yw22c_air_reservoir": "YW22C Air Reservoir Hem",
+  "block.platform_doors.yw22c_pipe_box": "YW22C Pipe Box Hem",
+  "block.platform_doors.yw22c_door_step": "YW22C Door Step",
+  "block.platform_doors.yw22c_door_pocket": "YW22C Door Pocket with Grab Irons",
+  "block.platform_doors.yw22c_door_pocket_top": "YW22C Upper Door Pocket",
+  "block.platform_doors.yw22c_garland_roof": "YW22C Garland Ventilator Roof",
+  "block.platform_doors.df4_bogie_skirt": "DF4B Bogie Skirt Panel"
 }
