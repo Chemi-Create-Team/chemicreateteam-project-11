@@ -108,7 +108,7 @@ def locomotive():
         put(blocks, (1, 3, z), part("df4_windscreen_center", end))
     cabs = (1, 2, 3, length - 4, length - 3, length - 2)
     last = length - 1
-    # Hood upper row (z 4..19, mirror symmetric): square windows (W) alternating with mesh louvres (M), the small window (S,
+    # Hood upper row (z 4..19, mirror symmetric): square windows (W) alternating with the louvred grille panels (M), the small window (S,
     # straddling the two middle cells, front half then rear half) in the centre.
     upper = dict(zip(range(4, 20), "WMWMMMMSsMMMMWMW"))
     for z in range(length):
@@ -130,7 +130,7 @@ def locomotive():
             else:
                 kind = upper[z]
                 # Seen from outside the west wall's lower-z block is on the left, so the two halves swap on the east wall.
-                top = {"W": "df4_side_window", "M": "df4_mesh_louvre",
+                top = {"W": "df4_side_window", "M": "df4_grille",
                        "S": "df4_small_window_l" if x == 0 else "df4_small_window",
                        "s": "df4_small_window" if x == 0 else "df4_small_window_l"}[kind]
             put(blocks, (wall_x(x), 3, z), part(top, outward))
