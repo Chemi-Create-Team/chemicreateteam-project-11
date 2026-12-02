@@ -44,7 +44,9 @@ final class DevShot {
     private static final boolean LOCO = System.getProperty("platform_doors.loco") != null;
     /** With -Dplatform_doors.yz22=1 the YZ22 seat coach alone (trains/yz22) is placed and shot: side, aisle, a bay, the end, the lettering. */
     private static final boolean YZ22 = System.getProperty("platform_doors.yz22") != null;
-    private static final String TRAIN = YZ22 ? "trains/yz22" : "trains/df4b_yw22c";
+    /** Station target track: the first bogey of the DF4B is in cell 5 since 1.15.0 (the lone YZ22's in cell 3). */
+    private static final BlockPos TARGET = BASE.offset(2, -1, YZ22 ? 2 : 4);
+    private static final String TRAIN = YZ22 ? "trains/yz22" : MAKE != null ? "trains/df4b_yw22c_yz22" : "trains/df4b_yw22c";
     private static int tick = -1, wait;
     private static boolean created;
 
@@ -237,7 +239,7 @@ final class DevShot {
         }
     }
 
-    /** The delivery world: straight track, a Create station on it, a platform, and the unassembled DF4B + YW22C blocks. */
+    /** The delivery world: straight track, a Create station on it, a platform, and the unassembled DF4B + YW22C + YZ22 blocks. */
     private static void makeWorld(net.minecraft.server.MinecraftServer server) {
         var level = server.overworld();
         for (var rule : new String[] {"doDaylightCycle", "doWeatherCycle", "doMobSpawning"}) command(server, "gamerule " + rule + " false");
@@ -248,9 +250,9 @@ final class DevShot {
         // Platform beside the train at door-sill height (floor top = BASE.y + 2). The station sits in a pit at its edge.
         var stone = net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState();
         var line = net.minecraft.world.level.block.Blocks.YELLOW_CONCRETE.defaultBlockState();
-        var stationPos = BASE.offset(2, -1, 2).east(3);
+        var stationPos = TARGET.east(3);
         for (int x = stationPos.getX(); x <= stationPos.getX() + 4; x++)
-            for (int z = 18; z <= 75; z++)
+            for (int z = 18; z <= 106; z++)
                 for (int y = BASE.getY() - 1; y <= BASE.getY() + 1; y++) {
                     var pos = new BlockPos(x, y, z);
                     if (pos.equals(stationPos) || x == stationPos.getX() && z == stationPos.getZ() && y > stationPos.getY()) continue;
@@ -322,8 +324,8 @@ final class DevShot {
 
     private static void trackAndStation(net.minecraft.server.MinecraftServer server) {
         var level = server.overworld();
-        var target = BASE.offset(2, -1, 2);
-        for (int z = 0; z < 82; z++)
+        var target = TARGET;
+        for (int z = 0; z < 120; z++)
             level.setBlockAndUpdate(new BlockPos(BASE.getX() + 2, BASE.getY() - 1, z),
                 AllBlocks.TRACK.getDefaultState().setValue(TrackBlock.SHAPE, TrackShape.ZO));
         var stationPos = target.east(3);
@@ -410,13 +412,13 @@ final class DevShot {
     }
 
     private static void stationDoors(net.minecraft.server.MinecraftServer server, DoorControl mode) {
-        var station = (StationBlockEntity) server.overworld().getBlockEntity(BASE.offset(2, -1, 2).east(3));
+        var station = (StationBlockEntity) server.overworld().getBlockEntity(TARGET.east(3));
         station.getBehaviour(DoorControlBehaviour.TYPE).set(mode);
     }
 
     private static void assemble(net.minecraft.server.MinecraftServer server, boolean place) {
         var level = server.overworld();
-        var station = (StationBlockEntity) level.getBlockEntity(BASE.offset(2, -1, 2).east(3));
+        var station = (StationBlockEntity) level.getBlockEntity(TARGET.east(3));
         station.enterAssemblyMode(null);
         if (place) {
             var template = level.getStructureManager().getOrCreate(
