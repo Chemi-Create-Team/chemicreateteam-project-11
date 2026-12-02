@@ -438,28 +438,27 @@ LAMP_U, LAMP_Y = (16.8, 23.8), (8.8, 12.6)   # marker lamp boxes at the outer en
 
 
 def lamp_boxes(m):
-    """Raised light-metal lamp boxes on the curved front: a box set on the chord between the two u ends (so it stands proud of
-    the skin by ~1.5 px everywhere and is buried behind it), with a dark seal panel, a round red lamp inside and a white
+    """Raised light-metal lamp boxes facing straight ahead: a box square to the track whose face stands ~1.5 px proud of the
+    curved skin and whose back is buried in it, with a dark seal panel, a round red lamp inside and a white
     lens outside on its face."""
     yc = sum(LAMP_Y) / 2
     pts = plan(yc, us=LAMP_U)
     for (pa, pb) in ((pts[1], pts[2]), (pts[-2], pts[-3])):   # (outer, inner) on the west and on the east half
-        ax = unit((pb[0] - pa[0], 0.0, pb[1] - pa[1]))          # along the chord, outer -> inner
-        n = (ax[2], 0.0, -ax[0]) if pa[0] < pb[0] else (-ax[2], 0.0, ax[0])
-        if n[2] > 0:
-            n = mul(n, -1)                                       # outward = towards -z (the front)
-        L = length(sub((pb[0], 0, pb[1]), (pa[0], 0, pa[1])))
-        o = (pa[0], 0.0, pa[1])
-        # how far the skin stands in front of the chord inside the box's footprint
-        bulge = 0.0
+        ax = (1.0 if pb[0] > pa[0] else -1.0, 0.0, 0.0)         # square to the track: the lamp faces straight ahead (photo)
+        n = (0.0, 0.0, -1.0)
+        L = abs(pb[0] - pa[0])
+        o = (pa[0], 0.0, 0.0)
+        # the skin's depth range inside the box's footprint: the face stands 1.5 px proud of its most forward point, the
+        # back is buried 0.5 px behind its rearmost point
+        cs_ = []
         for i in range(9):
             u = LAMP_U[1] + (LAMP_U[0] - LAMP_U[1]) * i / 8
             for y in (LAMP_Y[0], 9.0, yc, LAMP_Y[1]):
                 q = plan(y, us=(u,))[1]
-                q = (q[0] if pa[0] < 24 else 48 - q[0], 0.0, q[1])
-                bulge = max(bulge, dot(sub(q, o), n))
+                cs_.append(-q[1])
+        bulge, deep = max(cs_), min(cs_)
         P = lambda a, b, c: add(add(add(o, mul(ax, a)), (0.0, b, 0.0)), mul(n, c))
-        front, back = bulge + 1.5, -1.5
+        front, back = bulge + 1.5, deep - 0.5
         y0, y1 = LAMP_Y
         def box(a0, a1, b0, b1, c0, c1, tex, face_tex=None):
             cs = [P(a, b, c) for a in (a0, a1) for b in (b0, b1) for c in (c0, c1)]
