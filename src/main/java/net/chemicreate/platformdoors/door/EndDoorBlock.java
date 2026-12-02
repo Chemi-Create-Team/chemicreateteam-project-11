@@ -21,11 +21,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * (x2,z0) west/right; (x2,z27) west/left. All Create train-door behaviour comes from {@link SwingDoorBlock}.
  */
 public class EndDoorBlock extends SwingDoorBlock {
-    /** [facing index][right][open]; model frame facing=south, hinge=right: wall x0..4, leaf z0..3 (open: x4..7, z0..11). */
+    /** [facing index][right][open]; model frame facing=south, hinge=right: wall x0..4, leaf z0..3 (open: the leaf is drawn at x4..7 but has no collision). */
     private static final VoxelShape[][][] SHAPES = new VoxelShape[4][2][2];
     private static final double[][][] BOXES = {
         {{0, 0, 4, 16}, {4, 0, 16, 3}},      // closed: wall + leaf
-        {{0, 0, 4, 16}, {4, 0, 7, 11}}};     // open: wall + leaf along the wall
+        {{0, 0, 4, 16}}};                    // open: wall only (with the leaf box only 9px stayed free, under the 9.6px player)
 
     static {
         for (var facing : Direction.Plane.HORIZONTAL)

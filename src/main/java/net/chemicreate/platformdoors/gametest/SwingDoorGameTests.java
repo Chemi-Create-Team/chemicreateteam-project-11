@@ -136,8 +136,8 @@ public final class SwingDoorGameTests {
             h.assertTrue(occupied(closed, leaf, wall, 0, .5 - 2. / 16) && occupied(closed, leaf, wall, edge, -.2)
                 && !occupied(closed, leaf, wall, 0, -.2), "Closed end door is L shaped at corner " + i);
             h.assertTrue(occupied(open, leaf, wall, 0, .5 - 2. / 16) && !occupied(open, leaf, wall, edge, -.2)
-                && occupied(open, leaf, wall, .5 - 5. / 16, .5 - 5.5 / 16) && !occupied(open, leaf, wall, 0, -.2),
-                "Open end door keeps the wall and the leaf lies along it, side opening clear, at corner " + i);
+                && !occupied(open, leaf, wall, .5 - 5. / 16, .5 - 4.5 / 16) && !occupied(open, leaf, wall, 0, -.2),
+                "Open end door keeps only the wall: the 12px beside it stay clear for the 9.6px player, at corner " + i);
         }
         h.succeed();
     }

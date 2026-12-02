@@ -271,7 +271,9 @@ final class DevShot {
     private static void worldTick(Minecraft mc, net.minecraft.server.MinecraftServer server) {
         switch (tick) {
             case 1 -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1200, 720);
-            case 80 -> { command(server, "gamemode spectator @p"); cam(server, -17.5, -55.5, 62, -90, 3); }
+            case 20 -> { command(server, "gamemode spectator @p"); cam(server, 2.5, -58.3, 55.5, 0, 25); }
+            case 70 -> shot(mc, "inside_before.png");
+            case 80 -> cam(server, -17.5, -55.5, 62, -90, 3);
             case 140 -> shot(mc, "world_before.png");
             case 150 -> server.execute(() -> assemble(server, false));
             case 230 -> cam(server, -17.5, -55.5, 62, -90, 3);
@@ -286,7 +288,11 @@ final class DevShot {
             case 570 -> shot(mc, "coach_end.png");
             case 580 -> cam(server, -5.5, -59.0, 51.5, -90, 6);
             case 640 -> shot(mc, "coach_underframe.png");
-            case 650 -> mc.stop();
+            case 650 -> cam(server, 2.5, -58.3, 82.5, 0, 10);
+            case 710 -> shot(mc, "yz22_inside.png");
+            case 720 -> cam(server, 1.5, -58.0, 48.5, 135, 45);
+            case 780 -> shot(mc, "vestibule.png");
+            case 790 -> mc.stop();
             default -> { }
         }
     }
