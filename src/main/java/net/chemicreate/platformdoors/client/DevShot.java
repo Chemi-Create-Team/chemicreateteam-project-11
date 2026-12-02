@@ -247,16 +247,18 @@ final class DevShot {
         command(server, "time set 6000");
         command(server, "weather clear");
         trackAndStation(server);
-        // Platform beside the train at door-sill height (floor top = BASE.y + 2). The station sits in a pit at its edge.
+        loop(level);
+        // Platform beside the train: blocks BASE.y-1..BASE.y, top at BASE.y + 1, 4px above the coach floor (BASE.y + 12px); one
+        // block lower than before. The station sits in a pit at its edge.
         var stone = net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState();
         var line = net.minecraft.world.level.block.Blocks.YELLOW_CONCRETE.defaultBlockState();
         var stationPos = TARGET.east(3);
         for (int x = stationPos.getX(); x <= stationPos.getX() + 4; x++)
             for (int z = 18; z <= 106; z++)
-                for (int y = BASE.getY() - 1; y <= BASE.getY() + 1; y++) {
+                for (int y = BASE.getY() - 1; y <= BASE.getY(); y++) {
                     var pos = new BlockPos(x, y, z);
                     if (pos.equals(stationPos) || x == stationPos.getX() && z == stationPos.getZ() && y > stationPos.getY()) continue;
-                    level.setBlockAndUpdate(pos, x == stationPos.getX() && y == BASE.getY() + 1 ? line : stone);
+                    level.setBlockAndUpdate(pos, x == stationPos.getX() && y == BASE.getY() ? line : stone);
                 }
         var template = level.getStructureManager().getOrCreate(
             ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, TRAIN));
@@ -265,6 +267,45 @@ final class DevShot {
         command(server, "setworldspawn -6 -60 40");
         command(server, "gamemode creative @p");
         command(server, "tp @p -6.5 -60 40.5 -90 4");
+    }
+
+    /**
+     * Closes the station's straight (x = BASE.x + 2, z 0..119) into a loop: a parallel straight 40 blocks west, short cross
+     * straights at z -15 and 134, and four 90-degree Create curves of radius 15 between them.
+     */
+    private static void loop(net.minecraft.server.level.ServerLevel level) {
+        int y = BASE.getY() - 1, e = BASE.getX() + 2, w = e - 40, s = 0, n = 119, r = 15;
+        for (int z = s; z <= n; z++) track(level, new BlockPos(w, y, z), TrackShape.ZO);
+        for (int x = w + r; x <= e - r; x++) {
+            track(level, new BlockPos(x, y, s - r), TrackShape.XO);
+            track(level, new BlockPos(x, y, n + r), TrackShape.XO);
+        }
+        var px = new net.minecraft.world.phys.Vec3(1, 0, 0); var pz = new net.minecraft.world.phys.Vec3(0, 0, 1);
+        curve(level, new BlockPos(e, y, n), pz, new BlockPos(e - r, y, n + r), px);
+        curve(level, new BlockPos(w + r, y, n + r), px.reverse(), new BlockPos(w, y, n), pz);
+        curve(level, new BlockPos(w, y, s), pz.reverse(), new BlockPos(w + r, y, s - r), px.reverse());
+        curve(level, new BlockPos(e - r, y, s - r), px, new BlockPos(e, y, s), pz.reverse());
+    }
+
+    private static void track(net.minecraft.server.level.ServerLevel level, BlockPos pos, TrackShape shape) {
+        level.setBlockAndUpdate(pos, AllBlocks.TRACK.getDefaultState().setValue(TrackBlock.SHAPE, shape));
+    }
+
+    /** A Create curve between two straight track ends, as TrackPlacement builds it; each axis points from its end into the curve. */
+    private static void curve(net.minecraft.server.level.ServerLevel level, BlockPos a, net.minecraft.world.phys.Vec3 axisA,
+                              BlockPos b, net.minecraft.world.phys.Vec3 axisB) {
+        for (var pos : new BlockPos[] {a, b})
+            level.setBlock(pos, level.getBlockState(pos).setValue(TrackBlock.HAS_BE, true), 3);
+        var up = new net.minecraft.world.phys.Vec3(0, 1, 0);
+        var bc = new com.simibubi.create.content.trains.track.BezierConnection(net.createmod.catnip.data.Couple.create(a, b),
+            net.createmod.catnip.data.Couple.create(net.minecraft.world.phys.Vec3.atBottomCenterOf(a).add(axisA.scale(.5)),
+                net.minecraft.world.phys.Vec3.atBottomCenterOf(b).add(axisB.scale(.5))),
+            net.createmod.catnip.data.Couple.create(axisA, axisB), net.createmod.catnip.data.Couple.create(up, up), true, false,
+            com.simibubi.create.content.trains.track.TrackMaterial.ANDESITE);
+        ((com.simibubi.create.content.trains.track.TrackBlockEntity) level.getBlockEntity(a)).addConnection(bc);
+        ((com.simibubi.create.content.trains.track.TrackBlockEntity) level.getBlockEntity(b)).addConnection(bc.secondary());
+        for (var pos : new BlockPos[] {a, b})
+            com.simibubi.create.content.trains.track.TrackPropagator.onRailAdded(level, pos, level.getBlockState(pos));
     }
 
     /** Opened delivery world: show the loaded blocks, assemble at the station like a player would, and take the shots. */
@@ -292,7 +333,13 @@ final class DevShot {
             case 710 -> shot(mc, "yz22_inside.png");
             case 720 -> cam(server, 1.5, -58.0, 48.5, 135, 45);
             case 780 -> shot(mc, "vestibule.png");
-            case 790 -> mc.stop();
+            case 790 -> {
+                System.out.println("[DEVSHOT] track graphs: " + com.simibubi.create.Create.RAILWAYS.trackNetworks.values().stream()
+                    .map(g -> g.getNodes().size() + " nodes").toList());
+                cam(server, -19, 75, 60, 0, 90);
+            }
+            case 870 -> shot(mc, "loop_top.png");
+            case 880 -> mc.stop();
             default -> { }
         }
     }
