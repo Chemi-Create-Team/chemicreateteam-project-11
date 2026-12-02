@@ -96,7 +96,8 @@ public final class HardSeatGameTests {
         h.setBlock(pos.east(4), com.simibubi.create.AllBlocks.SEATS.get(DyeColor.BLUE).get());
         var reference = new BearingContraption(false, Direction.UP);
         reference.assemble(h.getLevel(), h.absolutePos(pos.east(4).below()));
-        h.assertTrue(contraption.getSeats().size() == reference.getSeats().size() && contraption.getBlocks().size() == 1,
+        // Exactly one seat on each side: equal counts alone would also pass if neither seat were recognised.
+        h.assertTrue(contraption.getSeats().size() == 1 && reference.getSeats().size() == 1 && contraption.getBlocks().size() == 1,
             "The contraption lists the seat like Create's own: " + contraption.getSeats().size() + " vs " + reference.getSeats().size()
             + ", blocks " + contraption.getBlocks().size());
         h.succeed();
