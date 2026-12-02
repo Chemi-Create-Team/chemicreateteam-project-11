@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "steel": "platform_doors:block/stock/yw_steel",
+    "lining": "platform_doors:block/stock/yw_lining",
+    "particle": "platform_doors:block/stock/yw_steel"
+  },
+  "model": "platform_doors:models/block/stock/yw22c_roof_cap_a.obj"
+}

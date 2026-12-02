@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "steel": "platform_doors:block/stock/yw_steel",
+    "particle": "#steel"
+  },
+  "elements": []
+}

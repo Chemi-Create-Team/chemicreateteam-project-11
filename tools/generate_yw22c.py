@@ -223,8 +223,7 @@ def eave(x0=0, x1=16):
     parts = [box((x0,lo,a0),(x1,gutter,b0),"paint",{"down":"lining","south":"lining"}),
              box((x0,gutter,a0+.6),(x1,hi,b0),"gasket",{"down":"lining","south":"lining"}),
              box((x0,gutter-.35,a0),(x1,gutter,a0+.6),"silver")]
-    parts += [box((x0,lo,a),(x1,hi,b),"steel",{"down":"lining","south":"lining"}) for a, b, lo, hi in flats[1:]]
-    return parts
+    return parts   # 1.15.7: the shoulder itself is the smooth mesh of shell("eave")
 
 def eave_plate(end):
     # End plate (cap models) closing the space under the shoulder at a car end, flush with the end wall below it.
@@ -257,9 +256,7 @@ def lift(parts, dy):
     return parts
 
 def roof(vent, z0=0, z1=16):
-    parts = [box((0,6.85,z0),(3,8.8,z1),"steel",{"down":"lining"}),
-             box((3,7.1,z0),(13,9.1,z1),"steel",{"down":"lining"}),
-             box((13,6.85,z0),(16,8.8,z1),"steel",{"down":"lining"})]
+    parts = []   # 1.15.7: the crown is the smooth mesh of shell("roof"); only the ventilators stay boxes
     if vent == "garland":
         # 1.14: garland (mushroom) ventilator on the crown: round-ish base, wide cap with a dark gap under it.
         parts.extend([box((5.9,9.1,5.9),(10.1,10.2,10.1),"steel"), box((6.6,9.1,5.3),(9.4,10.2,10.7),"steel"),
@@ -368,17 +365,108 @@ def coach_floor():
     # The floor is a full cell for collision (0..12); only the 8..12 slab is drawn so the underframe stays visible from outside.
     return [box((0,8,0),(16,12,16),"under",{"up":"floor"})]
 
+# ---- 1.15.7 smooth roof shell (OBJ) -------------------------------------------------------------------------------------------
+# The roof section as a closed loop in (c, y): c = px across from the floor edge (centre line 24), y = row-3 local px. The outer
+# surface is top_at(c), the ceiling lining runs 2.2px under it; over the wall (c < IN) the shoulder stands on the 52px skin (y 4).
+STEP = 1.0
+def samples(a, b):
+    n = max(1, round((b - a) / STEP))
+    return [a + (b - a) * i / n for i in range(n + 1)]
+
+def section(kind):
+    """CCW loop [(c, y, material or None)]; the material belongs to the edge leaving that point (None = hidden joint)."""
+    if kind == "eave":
+        c0 = EAVE_EDGES[1]   # the gutter box covers the outer skin up to here
+        loop = [(c0, 4, None), (IN, 4, "lining")]
+        loop += [(c, top_at(c) - 2.2, "lining") for c in samples(IN, 16)]
+        loop[-1] = (16, top_at(16) - 2.2, None)
+        loop += [(c, top_at(c), "steel") for c in reversed(samples(c0, 16))]
+        loop[-1] = (c0, top_at(c0), "steel")   # the outer edge face down to the skin
+        return loop
+    loop = [(c, top_at(c) - 2.2, "lining") for c in samples(16, 32)]
+    loop[-1] = (32, top_at(32) - 2.2, None)
+    loop += [(c, top_at(c), "steel") for c in reversed(samples(16, 32))]
+    loop[-1] = (16, top_at(16), None)
+    return loop
+
+def shell(name, kind, z0=0, z1=16, cap=None):
+    """Sweep section(kind) along the car from z0 to z1 (px) and write <name>.obj/.mtl/_mesh.json; cap = along-position of an end face."""
+    loop = section(kind)
+    # eave cell: x along, z across (c); roof cell: x across (c - 16), z along.
+    D = (lambda c, y, t: (t, y, c)) if kind == "eave" else (lambda c, y, t: (c, y, t))   # directions
+    P = (lambda c, y, t: (t, y, c)) if kind == "eave" else (lambda c, y, t: (c - 16, y, t))   # points
+    cmin, cmax = min(p[0] for p in loop), max(p[0] for p in loop)
+    ymin, ymax = min(p[1] for p in loop), max(p[1] for p in loop)
+    V, T, N, F = [], [], [], []
+    def face(pts, uvs, normal, mat):
+        a, b, c = pts[0], pts[1], pts[2]
+        u = [b[i] - a[i] for i in range(3)]; v = [c[i] - a[i] for i in range(3)]
+        cr = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]]
+        if sum(cr[i] * normal[i] for i in range(3)) < 0: pts, uvs = pts[::-1], uvs[::-1]
+        L = sum(x*x for x in normal) ** .5
+        N.append(tuple(x / L for x in normal))
+        idx = []
+        for p, t in zip(pts, uvs):
+            V.append(tuple(x / 16 for x in p)); T.append(t); idx.append(len(V))
+        F.append((mat, idx, len(N)))
+    for i, (c, y, mat) in enumerate(loop):
+        c2, y2, _ = loop[(i + 1) % len(loop)]
+        if mat is None or (c, y) == (c2, y2): continue
+        n2 = (y2 - y, -(c2 - c))   # outward normal of a CCW loop edge
+        normal = D(n2[0], n2[1], 0)
+        uvs = lambda t: ((t - z0) / (z1 - z0), (c - cmin) / (cmax - cmin)), lambda t: ((t - z0) / (z1 - z0), (c2 - cmin) / (cmax - cmin))
+        face([P(c, y, z0), P(c2, y2, z0), P(c2, y2, z1), P(c, y, z1)],
+             [uvs[0](z0), uvs[1](z0), uvs[1](z1), uvs[0](z1)], normal, mat)
+    if cap is not None:
+        # End face at the car end: strips between the outer curve and the lining (or the 52px skin over the wall).
+        normal = D(0, 0, -1 if cap <= z0 else 1)
+        c_lo, c_hi = (EAVE_EDGES[1], 16) if kind == "eave" else (16, 32)
+        cs = sorted(set(samples(c_lo, c_hi)) | ({IN} if kind == "eave" else set()))
+        def low(c, left):   # left: c is the left end of its strip
+            return 4 if kind == "eave" and (c < IN or (c == IN and not left)) else top_at(c) - 2.2
+        uv = lambda c, y: ((c - cmin) / (cmax - cmin), (y - ymin) / (ymax - ymin))
+        for ca, cb in zip(cs, cs[1:]):
+            ia, ib, ya, yb = low(ca, True), low(cb, False), top_at(ca), top_at(cb)
+            face([P(ca, ia, cap), P(cb, ib, cap), P(cb, yb, cap), P(ca, ya, cap)],
+                 [uv(ca, ia), uv(cb, ib), uv(cb, yb), uv(ca, ya)], normal, "lining")
+    out = [f"o {name}", f"mtllib {name}.mtl"]
+    out += [f"v {x:.5f} {y:.5f} {z:.5f}" for x, y, z in V]
+    out += [f"vt {u:.5f} {v:.5f}" for u, v in T]
+    out += [f"vn {x:.5f} {y:.5f} {z:.5f}" for x, y, z in N]
+    for mat in ("steel", "lining"):
+        out.append(f"usemtl {mat}")
+        out += ["f " + " ".join(f"{i}/{i}/{n}" for i in idx) for m, idx, n in F if m == mat]
+    (MODELS / f"{name}.obj").write_text("\n".join(out) + "\n")
+    (MODELS / f"{name}.mtl").write_text("".join(f"newmtl {m}\nmap_Kd #{m}\n\n" for m in ("steel", "lining")))
+    tex = {m: "platform_doors:block/stock/yw_" + m for m in ("steel", "lining")}
+    (MODELS / f"{name}_mesh.json").write_text(json.dumps({"parent": "minecraft:block/block", "loader": "neoforge:obj", "flip_v": True,
+        "render_type": "minecraft:cutout", "textures": {**tex, "particle": tex["steel"]},
+        "model": f"platform_doors:models/block/stock/{name}.obj"}, indent=2) + "\n")
+
+def smooth(name, kind, parts, particle, z0=0, z1=16, cap=None):
+    """Composite <name>: the swept OBJ shell plus the JSON boxes (gutter, ventilators, end plates) as <name>_detail."""
+    full = "yw22c_" + name
+    shell(full, kind, z0, z1, cap)
+    model(name + "_detail", parts, particle)
+    (MODELS / f"{full}.json").write_text(json.dumps({"parent": "minecraft:block/block", "loader": "neoforge:composite",
+        "render_type": "minecraft:cutout", "textures": {"particle": "platform_doors:block/stock/yw_steel"},
+        "children": {"mesh": {"parent": f"platform_doors:block/stock/{full}_mesh"},
+                     "detail": {"parent": f"platform_doors:block/stock/{full}_detail"}}}, indent=2) + "\n")
+
 def main():
     TEXTURES.mkdir(parents=True,exist_ok=True)
     MODELS.mkdir(parents=True,exist_ok=True)
     textures()
+    for name,kind,parts,z0,z1,cap in [
+        ("eave_cap_a","eave",eave(-.6,0)+eave_plate("a"),-.6,0,-.6),("eave_cap_b","eave",eave(16,16.6)+eave_plate("b"),16,16.6,16.6),
+        ("roof_cap_a","roof",roof(False,-.6,0)+[box((0,4,0),(16,18,1.6),"paint",{"south":"lining"})],-.6,0,-.6),
+        ("roof_cap_b","roof",roof(False,16,16.6)+[box((0,4,14.4),(16,18,16),"paint",{"north":"lining"})],16,16.6,16.6),
+        ("eave","eave",eave(),0,16,None),("roof","roof",roof(False),0,16,None),
+        ("vented_roof","roof",roof(True),0,16,None),("garland_roof","roof",roof("garland"),0,16,None)]:
+        smooth(name,kind,parts,"steel",z0,z1,cap)
     for name,parts,particle in [
-        ("eave_cap_a",eave(-.6,0)+eave_plate("a"),"steel"),("eave_cap_b",eave(16,16.6)+eave_plate("b"),"steel"),
-        ("roof_cap_a",roof(False,-.6,0)+[box((0,4,0),(16,18,1.6),"paint",{"south":"lining"})],"steel"),
-        ("roof_cap_b",roof(False,16,16.6)+[box((0,4,14.4),(16,18,16),"paint",{"north":"lining"})],"steel"),
         ("end_header",end_header(),"paint"),
         ("end",end_wall(True),"paint"),("end_s",end_wall(True,2),"paint"),("end_top",end_top(),"paint"),("end_top_s",end_top(2),"paint"),
-        ("eave",eave(),"steel"),("roof",roof(False),"steel"),("vented_roof",roof(True),"steel"),("garland_roof",roof("garland"),"steel"),
         ("battery_box",battery_box(),"under"),("water_tank",water_tank(),"under"),("air_reservoir",air_reservoir(),"under"),
         ("pipe_box",pipe_box(),"under"),("door_step",door_step(),"steel"),("hem",hem(),"paint"),
         ("door_pocket",door_pocket(False),"paint"),("door_pocket_top",door_pocket(True),"paint"),
