@@ -147,8 +147,6 @@ def coach():
     # berth bays 3..20 (three cells each), washstand 21, gangway doors at both ends, bogeys under cells 3 and 20.
     length = 24
     blocks = deck(length, (3, 20), "yw22c_side")
-    for z in (6, 7, 8, 10, 11, 13, 15, 16, 17):
-        put(blocks, (1, 0, z), part("stock_equipment" if z in (6, 7, 8, 13, 17) else "stock_tank", "north"))
     for z in range(length):
         for x, outward in ((0, "west"), (2, "east")):
             put(blocks, (x, 5, z), part("yw22c_eave", outward))
@@ -177,6 +175,11 @@ def coach():
     for z in (4, 10, 16):
         put(blocks, (1, 2, z), create("green_seat"))
     put(blocks, (1, 2, 21), part("yw22c_washstand", "west"))
+    # Like the DF4B (1.13.3), the floor sits level with the bogey blocks: every row above the bogeys drops by one block, the
+    # bogey cells replace the centre floor cube there, and the side skirts (which hang 8px below their cell) cover the underframe.
+    for z in (3, 20):
+        del blocks[1, 1, z]
+    blocks = {(x, y - 1 if y else 0, z): state for (x, y, z), state in blocks.items()}
     return blocks, length, None
 
 

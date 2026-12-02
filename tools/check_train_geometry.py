@@ -176,12 +176,12 @@ class Trains:
         return merge(body), collision
 
 
-def aisle_width(boxes, headroom=28.8):
-    # Largest straight strip in the corridor, floor to 1.8-block player height through bays 2..21.
+def aisle_width(boxes, headroom=28.8, floor=32):
+    # Largest straight strip in the corridor, floor (32px: level with the bogey blocks since 1.13.3) to 1.8-block player height through bays 2..21.
     # The floor is cells 1..3 (16..64px); the corridor is the outer cell 48..64 whose centre is 56. Side walls sit in cells 0 and 4.
     left, right = 48, 64
     for a,b in boxes:
-        if b[1] <= 48.00001 or a[1] >= 48 + headroom or b[2] <= 32.00001 or a[2] >= 352-.00001:
+        if b[1] <= floor + .00001 or a[1] >= floor + headroom or b[2] <= 32.00001 or a[2] >= 352-.00001:
             continue
         if b[0] <= 56:
             left = max(left,b[0])
@@ -213,8 +213,8 @@ if __name__ == '__main__':
         width, length, height = high[0]-low[0], high[2]-low[2], high[1]-rail_head
         print(f'{name}: width {width:.2f}px, length {length:.2f}px, height above rail {height:.2f}px')
         # The DF4B is 75px tall (1.13.0; 4.75 m x 3.3 m: 52px wide gives ~75px; 1.12 had 72px from a head-on photo, which looked low)
-        # proportions) with its floor level with the bogey blocks and a two-block body under its roof; the coach keeps its three-block interior (100px).
-        assert abs(width-52) < 1 and abs(height-(75 if name == 'df4b' else 100)) < 1, f'Outside the specified loading gauge: {name}'
+        # proportions) with its floor level with the bogey blocks and a two-block body under its roof; the coach does the same and keeps its three-block interior (84px).
+        assert abs(width-52) < 1 and abs(height-(75 if name == 'df4b' else 84)) < 1, f'Outside the specified loading gauge: {name}'
         if name == 'df4b':
             assert 336 <= length <= 352, f'21 cells of 16px plus the nose and pilot, not {length}px'
             clear = cab_headroom(boxes, 32)

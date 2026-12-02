@@ -55,15 +55,15 @@ public final class RollingStockGameTests {
             h.assertTrue(station.enterAssemblyMode(null), "Enter the real station assembly screen");
             var template = level.getStructureManager().getOrCreate(
                 ResourceLocation.fromNamespaceAndPath(PlatformDoors.MOD_ID, "trains/df4b_yw22c"));
-            h.assertTrue(template.getSize().equals(new net.minecraft.core.Vec3i(5, 6, 46)), "Find the downloadable consist");
+            h.assertTrue(template.getSize().equals(new net.minecraft.core.Vec3i(5, 5, 46)), "Find the downloadable consist");
             template.placeInWorld(level, base, base, new StructurePlaceSettings().addProcessor(SchematicProcessor.INSTANCE).setIgnoreEntities(false),
                 level.random, Block.UPDATE_CLIENTS);
             h.assertTrue(level.getEntitiesOfClass(SuperGlueEntity.class, new AABB(base).expandTowards(4, 4, 45)).size() == 2,
                 "Each carriage has a separate printable glue box");
             // Full player cross-section through every berth bay, including the folding-table spans.
-            var aisle = new AABB(3.04, 2.001, 24, 3.64, 4.999, 43.9).move(base); // three blocks of headroom above the floor
+            var aisle = new AABB(3.04, 1.001, 24, 3.64, 3.999, 43.9).move(base); // three blocks of headroom above the floor (level with the bogeys)
             h.assertTrue(level.noCollision(aisle), "The sleeper has a continuous side aisle with a three-block ceiling");
-            checkCoachWalls(h, base.offset(0, 0, 22));
+            checkCoachWalls(h, base.offset(0, -1, 22)); // the coach floor sits in the bogey row since 1.13.3, one row below these offsets
             var bogey = (AbstractBogeyBlockEntity) level.getBlockEntity(base.offset(2, 0, 3));
             h.assertTrue(bogey != null && bogey.getBogeyData().getString("BogeyStyle").equals("platform_doors:df4_three_axle"),
                 "Placing the schematic loads the locomotive's three-axle bogey NBT");
@@ -98,6 +98,7 @@ public final class RollingStockGameTests {
         int left = 0, glazed = 0;
         for (int z = 0; z < 24; z++) {
             for (int x : new int[] {1, 2, 3}) {
+                if (x == 2 && (z == 3 || z == 20)) continue; // bogey cell
                 h.assertTrue(level.getBlockState(coach.offset(x, 1, z)).is(net.minecraft.world.level.block.Blocks.GRAY_CONCRETE),
                     "Interior floor is plain grey concrete at " + coach.offset(x, 1, z));
             }
